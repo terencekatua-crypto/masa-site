@@ -1,37 +1,61 @@
 {
   "settings": {
+    "giving_open": false,
     "paystack_public_key": "",
-    "paystack_page_kes": "https://paystack.shop/pay/Masaelimu_ksh",
-    "paystack_page_usd": "https://paystack.shop/pay/masaelimu_usd",
+    "paystack_page_kes": "",
+    "paystack_page_usd": "",
     "web3forms_key": "",
     "whatsapp": "254722755976",
     "email": "masaelimukwaneema@gmail.com"
   },
-  "gallery": [
-    { "image": "images/outreach.webp", "alt": "Children and parents standing together outside a stone house during a MASA outreach", "alt_sw": "Watoto na wazazi wamesimama nje ya nyumba ya mawe wakati wa ziara ya MASA" },
-    { "image": "images/group.webp", "alt": "Students in maroon MASA shirts holding new books and bags", "alt_sw": "Wanafunzi waliovaa fulana za MASA wakiwa na vitabu na mifuko mipya" },
-    { "image": "images/gathering.webp", "alt": "A community meeting under the trees, families seated on blue chairs", "alt_sw": "Mkutano wa jamii chini ya miti, familia zimeketi kwenye viti vya bluu" },
-    { "image": "images/uniforms.webp", "alt": "Two boys smiling in new school uniforms", "alt_sw": "Wavulana wawili wakitabasamu wakiwa na sare mpya za shule" },
-    { "image": "images/students.webp", "alt": "A visitor holding a baby beside two students", "alt_sw": "Mgeni akiwa amembeba mtoto mchanga kando ya wanafunzi wawili" },
-    { "image": "images/mentor.webp", "alt": "A MASA team member speaking to families", "alt_sw": "Mshiriki wa MASA akizungumza na familia" }
-  ],
-  "videos": [
-    { "file": "https://masaelimu.com/wp-content/uploads/2025/09/video1.mp4", "cover": "images/video1.webp", "title": "Six siblings and a new beginning", "title_sw": "Ndugu sita na mwanzo mpya" },
-    { "file": "https://masaelimu.com/wp-content/uploads/2025/09/video-3-new.mp4", "cover": "images/video2.webp", "title": "Outreach day", "title_sw": "Siku ya ziara" },
-    { "file": "https://masaelimu.com/wp-content/uploads/2025/09/video-7-updated.mp4", "cover": "images/video3.webp", "title": "Singing together", "title_sw": "Kuimba pamoja" }
-  ],
+  "gallery": [],
   "stories": [
-    { "show": false, "name": "Bahati", "role": "Tailoring graduate", "quote": "As a young mother, I had no hope of completing my vocational training. MASA Elimu Kwa Neema provided childcare and tuition support, giving me the chance to build a future for me and my child." },
-    { "show": false, "name": "Lydia Kana", "role": "Mother", "quote": "When my husband passed away, I thought my children's education would end. MASA Elimu Kwa Neema stepped in, covering school fees and giving me skills to support my family." }
+    {
+      "show": false,
+      "name": "Bahati",
+      "role": "Tailoring graduate",
+      "quote": "As a young mother, I had no hope of completing my vocational training. MASA Elimu Kwa Neema provided childcare and tuition support, giving me the chance to build a future for me and my child."
+    },
+    {
+      "show": false,
+      "name": "Lydia Kana",
+      "role": "Mother",
+      "quote": "When my husband passed away, I thought my children's education would end. MASA Elimu Kwa Neema stepped in, covering school fees and giving me skills to support my family."
+    }
   ],
   "events": [],
   "reports": [],
   "partners": [],
   "faq": [
-    { "q": "How can I give?", "a": "By M-Pesa or card in Kenyan shillings, or by card in US dollars. Paystack handles the payment.", "q_sw": "Ninawezaje kuchangia?", "a_sw": "Kwa M-Pesa au kadi kwa shilingi za Kenya, au kwa kadi kwa dola za Marekani. Paystack hushughulikia malipo." },
-    { "q": "Does MASA see my card or M-Pesa PIN?", "a": "No. You enter those only in Paystack's secure window or on your own phone. This website never receives them.", "q_sw": "Je, MASA huona kadi yangu au PIN ya M-Pesa?", "a_sw": "Hapana. Unaziingiza tu kwenye dirisha salama la Paystack au kwenye simu yako. Tovuti hii haizipokei." },
-    { "q": "Can I choose what my gift supports?", "a": "Yes. Choose school fees, uniforms and stationery, school meals, young mothers, or wherever the need is greatest.", "q_sw": "Je, ninaweza kuchagua mchango wangu utasaidia nini?", "a_sw": "Ndiyo. Chagua karo, sare na vifaa, chakula shuleni, akina mama wachanga, au mahali penye hitaji kubwa zaidi." },
-    { "q": "Where does MASA work?", "a": "In rural Kilifi County on Kenya's coast. Our contact address is in Syokimau, Machakos.", "q_sw": "MASA inafanya kazi wapi?", "a_sw": "Vijijini katika Kaunti ya Kilifi, pwani ya Kenya. Anwani yetu ya mawasiliano iko Syokimau, Machakos." },
-    { "q": "Can I volunteer or partner with you?", "a": "Yes. Send the short form under Get involved and tell us how you would like to help.", "q_sw": "Je, ninaweza kujitolea au kushirikiana nanyi?", "a_sw": "Ndiyo. Tuma fomu fupi iliyo chini ya Shiriki na utueleze ungependa kusaidia vipi." }
+    {
+      "q": "How can I give?",
+      "a": "Online giving by M-Pesa and card is being set up. Until it opens, choose an amount on the Donate page and send it to us on WhatsApp or email, and we will reply with how.",
+      "q_sw": "Ninawezaje kuchangia?",
+      "a_sw": "Kuchangia mtandaoni kwa M-Pesa na kadi kunaandaliwa. Kwa sasa, chagua kiasi kwenye ukurasa wa Changia na ututumie kwa WhatsApp au barua pepe, nasi tutakujibu jinsi ya kufanya."
+    },
+    {
+      "q": "Will MASA see my card or M-Pesa PIN?",
+      "a": "No. When online giving opens, you will enter those only in Paystack's secure window or on your own phone.",
+      "q_sw": "Je, MASA itaona kadi yangu au PIN ya M-Pesa?",
+      "a_sw": "Hapana. Kuchangia mtandaoni kutakapofunguliwa, utaziingiza tu kwenye dirisha salama la Paystack au kwenye simu yako."
+    },
+    {
+      "q": "Can I choose what my gift supports?",
+      "a": "Yes. Choose school fees, uniforms and stationery, school meals, young mothers, or wherever the need is greatest.",
+      "q_sw": "Je, ninaweza kuchagua mchango wangu utasaidia nini?",
+      "a_sw": "Ndiyo. Chagua karo, sare na vifaa, chakula shuleni, akina mama wachanga, au mahali penye hitaji kubwa zaidi."
+    },
+    {
+      "q": "Where does MASA work?",
+      "a": "In rural Kilifi County on Kenya's coast. Our contact address is in Syokimau, Machakos.",
+      "q_sw": "MASA inafanya kazi wapi?",
+      "a_sw": "Vijijini katika Kaunti ya Kilifi, pwani ya Kenya. Anwani yetu ya mawasiliano iko Syokimau, Machakos."
+    },
+    {
+      "q": "Can I volunteer or partner with you?",
+      "a": "Yes. Send the short form under Get involved and tell us how you would like to help.",
+      "q_sw": "Je, ninaweza kujitolea au kushirikiana nanyi?",
+      "a_sw": "Ndiyo. Tuma fomu fupi iliyo chini ya Shiriki na utueleze ungependa kusaidia vipi."
+    }
   ]
 }

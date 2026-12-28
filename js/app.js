@@ -1,3 +1,4 @@
+document.documentElement.classList.add('js');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 const store = {
@@ -9,15 +10,31 @@ const el = (tag, props = {}, ...kids) => {
   n.append(...kids);
   return n;
 };
+const root = document.documentElement;
+const calm = () => root.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
+const slowNet = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType)); };
 
 let lang = store.get('lang') === 'sw' ? 'sw' : 'en';
 let data = JSON.parse($('#fallback').textContent);
 const L = (en, sw) => (lang === 'sw' ? sw : en);
 const pick = (o, k) => (lang === 'sw' && o[k + '_sw']) || o[k] || '';
 
+/* ---------- a short note that confirms what just happened (never used for errors) ---------- */
+const toast = el('div', { id: 'toast' });
+toast.setAttribute('role', 'status');
+document.body.append(toast);
+let toastTimer;
+function note(text) {
+  toast.textContent = text; toast.classList.add('show');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 4500);
+}
+async function copy(text, done) {
+  try { await navigator.clipboard.writeText(text); note(done); return true; } catch { return false; }
+}
+
 /* ---------- language ---------- */
 function applyLang() {
-  document.documentElement.lang = lang;
+  root.lang = lang;
   $$('[data-sw]').forEach(n => {
     if (n.dataset.enText === undefined) n.dataset.enText = n.innerHTML;
     if (lang === 'sw') n.textContent = n.dataset.sw; else n.innerHTML = n.dataset.enText;
@@ -26,26 +43,88 @@ function applyLang() {
     if (!n.dataset.enLabel) n.dataset.enLabel = n.getAttribute('aria-label');
     n.setAttribute('aria-label', lang === 'sw' ? n.dataset.swLabel : n.dataset.enLabel);
   });
+  $$('img[data-alt-sw]').forEach(i => { if (!i.dataset.altEn) i.dataset.altEn = i.alt; i.alt = L(i.dataset.altEn, i.dataset.altSw); });
+  $$('.zoom[data-cap]').forEach(z => z.dataset.shown = L(z.dataset.cap, z.dataset.capSw));
   const b = $('#lang');
   b.textContent = L('Kiswahili', 'English');
   b.lang = L('sw', 'en');
-  render(); chairs(); giveLabels();
+  render(); chairLine(); giveLabels(); bookCaption(); filmLabels(); prefLabels();
+  $$('[aria-invalid=true]').forEach(i => mark(i, true));
 }
-$('#lang').onclick = () => { lang = lang === 'en' ? 'sw' : 'en'; store.set('lang', lang); applyLang(); };
+$('#lang').onclick = () => { lang = lang === 'en' ? 'sw' : 'en'; store.set('lang', lang); applyLang(); note(L('You are now reading in English.', 'Sasa unasoma kwa Kiswahili.')); };
 
 /* ---------- menu, dialogs, reading settings ---------- */
 const burger = $('#burger'), menu = $('#menu');
 const setMenu = open => { menu.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
 burger.onclick = () => setMenu(!menu.classList.contains('open'));
-menu.onclick = e => e.target.closest('a') && setMenu(false);
+menu.addEventListener('click', e => e.target.closest('a,button') && setMenu(false));
 addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
-$$('[data-open]').forEach(b => b.onclick = () => $('#' + b.dataset.open).showModal());
+$$('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); $('#' + b.dataset.open).showModal(); });
 $$('[data-pref]').forEach(b => {
   const k = b.dataset.pref;
-  const set = on => { document.documentElement.classList.toggle(k, on); b.setAttribute('aria-pressed', on); };
+  b.append(el('span', { className: 'state' }));
+  const set = on => { root.classList.toggle(k, on); b.setAttribute('aria-pressed', on); prefLabels(); };
   set(store.get(k) === '1');
-  b.onclick = () => { const on = b.getAttribute('aria-pressed') !== 'true'; set(on); store.set(k, on ? '1' : '0'); };
+  b.onclick = () => {
+    const on = b.getAttribute('aria-pressed') !== 'true';
+    set(on); store.set(k, on ? '1' : '0');
+    if (on && (k === 'still' || k === 'lite')) $$('video').forEach(v => v.pause());
+  };
 });
+function prefLabels() {
+  $$('[data-pref]').forEach(b => { const s = $('.state', b); if (s) s.textContent = b.getAttribute('aria-pressed') === 'true' ? L('On', 'Imewashwa') : L('Off', 'Imezimwa'); });
+}
+$$('[data-share]').forEach(b => b.onclick = async () => {
+  const url = new URL('index.html', location.href).href, text = 'MASA Elimu Kwa Neema';
+  if (navigator.share) { try { await navigator.share({ title: text, url }); } catch {} return; }
+  if (!await copy(url, L('Link copied. Paste it anywhere to share.', 'Kiungo kimenakiliwa. Kibandike popote ili kusambaza.')))
+    window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+});
+
+/* links that leave the page say where they are going */
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[href]'); if (!a) return;
+  const h = a.getAttribute('href');
+  if (h.startsWith('https://wa.me')) note(L('Opening WhatsApp…', 'Inafungua WhatsApp…'));
+  else if (h.startsWith('mailto:')) note(L('Opening your email app. Our address is ', 'Inafungua barua pepe. Anwani yetu ni ') + data.settings.email);
+  else if (h.startsWith('tel:')) note(L('Opening your phone…', 'Inafungua simu…'));
+  else if (a.hash) setTimeout(arrive, 650);
+});
+/* arriving at a section draws the line under its heading again */
+function arrive() {
+  const h = location.hash && document.getElementById(location.hash.slice(1))?.querySelector('h2');
+  if (!h) return;
+  h.classList.remove('arrive'); void h.offsetWidth; h.classList.add('arrive');
+}
+
+/* ---------- phone touches ---------- */
+const buzz = () => { if (!calm() && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(12); };
+document.addEventListener('change', e => e.target.matches('input[type=radio]') && buzz());
+document.addEventListener('click', e => e.target.closest('[data-turn], .switch button, .dock .btn') && buzz());
+/* pull the giving panel down to close it */
+const quick = $('#quick');
+let pull = null;
+$('.grab', quick).addEventListener('pointerdown', e => { pull = e.clientY; e.target.setPointerCapture(e.pointerId); quick.style.transition = 'none'; });
+$('.grab', quick).addEventListener('pointermove', e => { if (pull !== null) quick.style.transform = `translateY(${Math.max(0, e.clientY - pull)}px)`; });
+const release = e => {
+  if (pull === null) return;
+  const far = e.clientY - pull > 90; pull = null;
+  quick.style.transition = ''; quick.style.transform = '';
+  if (far) quick.close();
+};
+$('.grab', quick).addEventListener('pointerup', release);
+$('.grab', quick).addEventListener('pointercancel', release);
+
+/* ---------- menu marks the section being read ---------- */
+const links = $$('#menu a').filter(a => a.pathname === location.pathname || (/index\.html$/.test(a.pathname) && /\/$/.test(location.pathname)));
+if (links.length) {
+  const mark = () => {
+    let current = null;
+    $$('main section[id]').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) current = s.id; });
+    links.forEach(a => { const on = a.hash === '#' + current; a.classList.toggle('here', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
+  };
+  addEventListener('scroll', mark, { passive: true }); mark();
+}
 
 /* ---------- search ---------- */
 $('#q').oninput = e => {
@@ -56,70 +135,306 @@ $('#q').oninput = e => {
   const faq = data.faq.map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, x: [f.q, f.a, f.q_sw, f.a_sw].join(' ').toLowerCase() }));
   const hits = [...(window.SEARCH || []), ...faq].filter(i => q.split(/\s+/).every(w => norm(i.x).includes(w))).slice(0, 8);
   hits.forEach(h => list.append(el('li', {}, el('a', { href: h.u, textContent: lang === 'sw' ? h.sw : h.en, onclick: () => $('#search').close() }))));
-  if (!hits.length) list.append(el('li', { textContent: L('Nothing found. Try "fees", "volunteer" or "M-Pesa".', 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".') }));
+  if (!hits.length) list.append(el('li', { textContent: L(`Nothing found for "${e.target.value.trim()}". Try "fees", "volunteer" or "M-Pesa".`, 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".') }));
 };
 
-/* ---------- editable content ---------- */
-const empty = (ul, en, sw) => ul.append(el('li', { textContent: L(en, sw) }));
-function fill(id, fn) { const n = $('#' + id); if (n) { n.textContent = ''; fn(n); } }
+/* ---------- content you can edit: hidden until there is something to show ---------- */
+function fill(listId, boxId, items, make) {
+  const list = $('#' + listId), box = $('#' + boxId);
+  if (!list || !box) return;
+  box.hidden = !items.length;
+  list.textContent = '';
+  items.forEach(i => list.append(make(i)));
+}
+function photo(g) {
+  const alt = pick(g, 'alt');
+  const b = el('button', { type: 'button', className: 'zoom' }, el('img', { src: g.image, alt, loading: 'lazy' }));
+  b.dataset.shown = alt; b.setAttribute('aria-label', L('Enlarge photo: ', 'Panua picha: ') + alt);
+  return b;
+}
 function render() {
-  fill('gallery', box => data.gallery.forEach(g => {
-    const alt = pick(g, 'alt');
-    box.append(el('button', { type: 'button', onclick: () => { const d = $('#lightbox'); $('img', d).src = g.image; $('img', d).alt = alt; $('p', d).textContent = alt; d.showModal(); } },
-      el('img', { src: g.image, alt, loading: 'lazy' })));
-  }));
-  fill('videos', box => data.videos.forEach(v => {
-    const card = el('div', { className: 'film' });
-    const play = el('button', { type: 'button' },
-      el('img', { src: v.cover, alt: '', loading: 'lazy' }), el('i'),
-      el('span', { className: 'cap', textContent: L('Play video: ', 'Cheza video: ') + pick(v, 'title') }));
-    play.onclick = () => { const vid = el('video', { src: v.file, controls: true, autoplay: true, playsInline: true, poster: v.cover }); card.replaceChildren(vid); vid.focus(); };
-    card.append(play); box.append(card);
-  }));
-  const stories = data.stories.filter(s => s.show);
-  if ($('#stories')) $('#stories').hidden = !stories.length;
-  fill('storylist', box => stories.forEach(s => box.append(el('blockquote', { textContent: pick(s, 'quote') }, el('cite', { textContent: s.name + ', ' + pick(s, 'role') })))));
-  fill('faqlist', box => data.faq.forEach(f => box.append(el('details', {}, el('summary', { textContent: pick(f, 'q') }), el('p', { textContent: pick(f, 'a') })))));
-  fill('events', ul => {
-    const today = new Date().toISOString().slice(0, 10);
-    const next = data.events.filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date));
-    next.forEach(e => {
-      const day = e.date.replaceAll('-', '');
-      const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + day + '/' + day + '&text=' + encodeURIComponent(e.title) + '&location=' + encodeURIComponent(e.place || '');
-      ul.append(el('li', {}, el('b', { textContent: new Date(e.date + 'T12:00').toLocaleDateString(L('en-KE', 'sw-KE'), { day: 'numeric', month: 'long' }) + ': ' }),
-        pick(e, 'title') + (e.place ? ', ' + e.place : '') + '. ', el('a', { href: cal, textContent: L('Add to my calendar', 'Weka kwenye kalenda') })));
+  fill('gallery', 'photos', data.gallery || [], photo);
+  fill('storylist', 'stories', (data.stories || []).filter(s => s.show), s => el('blockquote', { textContent: pick(s, 'quote') }, el('cite', { textContent: s.name + ', ' + pick(s, 'role') })));
+  const today = new Date().toISOString().slice(0, 10);
+  fill('events', 'events-box', (data.events || []).filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)), e => {
+    const day = e.date.replaceAll('-', '');
+    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + day + '/' + day + '&text=' + encodeURIComponent(e.title) + '&location=' + encodeURIComponent(e.place || '');
+    return el('li', {}, el('b', { textContent: new Date(e.date + 'T12:00').toLocaleDateString(L('en-KE', 'sw-KE'), { day: 'numeric', month: 'long' }) + ': ' }),
+      pick(e, 'title') + (e.place ? ', ' + e.place : '') + '. ', el('a', { href: cal, textContent: L('Add to my calendar', 'Weka kwenye kalenda') }));
+  });
+  fill('partners', 'partners-box', data.partners || [], p => el('li', {}, p.url ? el('a', { href: p.url, textContent: p.name }) : p.name));
+  fill('reportlist', 'reports', data.reports || [], r => el('li', {}, el('a', { href: r.file, textContent: r.title })));
+  const faq = $('#faqlist');
+  if (faq) {
+    faq.textContent = '';
+    data.faq.forEach(f => faq.append(el('details', {}, el('summary', { textContent: pick(f, 'q') }), el('p', { textContent: pick(f, 'a') }))));
+  }
+}
+
+/* ---------- the opening book ---------- */
+const book = $('#book');
+let spreads = [], at = 0, turning = false;
+const caption = i => L(spreads[i].cap, spreads[i].capSw);
+function bookCaption() { if (book) $('#bookcap').textContent = `${caption(at)} (${at + 1} / ${spreads.length || 3})`; }
+if (book) {
+  spreads = JSON.parse(book.dataset.pages);
+  const [left, right] = $$('.page', book);
+  const set = (page, i) => { const img = $('img', page); img.src = spreads[i].src; if (page === left) img.alt = L(spreads[i].alt, spreads[i].altSw); };
+  const face = (side, i, back) => el('div', { className: `page ${side}${back ? ' back' : ''}` }, el('img', { src: spreads[i].src, alt: '' }));
+  const leaf = (front, back, from, to, done) => {
+    turning = true;
+    const f = el('div', { className: 'flip' }, front, back);
+    f.style.transform = `rotateY(${from}deg)`;
+    book.append(f);
+    let ended = false;
+    const end = () => { if (ended) return; ended = true; done(); f.remove(); turning = false; };
+    if (calm()) return end();
+    f.addEventListener('transitionend', end, { once: true });
+    f.getBoundingClientRect();
+    f.style.transform = `rotateY(${to}deg)`;
+    setTimeout(end, 1300);
+  };
+  const turn = dir => {
+    if (turning) return;
+    const next = (at + dir + spreads.length) % spreads.length;
+    new Image().src = spreads[next].src;
+    const img = el('img', { src: spreads[next].src });
+    img.decode().catch(() => {}).then(() => {
+      if (turning) return;
+      if (dir > 0) {
+        const front = face('r', at), back = face('l', next, true);
+        set(right, next);
+        leaf(front, back, 0, -180, () => set(left, next));
+      } else {
+        const front = face('r', next), back = face('l', at, true);
+        set(left, next);
+        leaf(front, back, -180, 0, () => set(right, next));
+      }
+      at = next; bookCaption();
     });
-    if (!next.length) empty(ul, 'No dates announced yet. Follow us on Facebook for news.', 'Bado hakuna tarehe. Tufuate Facebook kwa habari.');
+  };
+  $$('[data-turn]').forEach(b => b.onclick = () => turn(+b.dataset.turn));
+  let x0 = null;
+  book.addEventListener('pointerdown', e => x0 = e.clientX);
+  book.addEventListener('pointerup', e => {
+    if (x0 === null) return;
+    const d = e.clientX - x0; x0 = null;
+    if (Math.abs(d) > 40) turn(d < 0 ? 1 : -1);
+    else turn(e.clientX - book.getBoundingClientRect().left > book.clientWidth / 2 ? 1 : -1);
   });
-  fill('partners', ul => {
-    data.partners.forEach(p => ul.append(el('li', {}, p.url ? el('a', { href: p.url, textContent: p.name }) : p.name)));
-    if (!data.partners.length) empty(ul, 'Want to be the first listed? Choose "Partner as an organisation".', 'Unataka kuorodheshwa wa kwanza? Chagua "Ushirikiano wa shirika".');
+  /* the cover opens once when the page arrives */
+  if (!calm() && !root.classList.contains('lite') && scrollY < 200) {
+    const cover = el('div', { className: 'page r cover' }, el('img', { src: 'images/logo-mark.svg', alt: '' }));
+    left.style.visibility = 'hidden';
+    setTimeout(() => leaf(cover, face('l', 0, true), 0, -180, () => left.style.visibility = ''), 250);
+  }
+}
+
+/* ---------- photos, full screen ---------- */
+const box = $('#lightbox');
+let shown = [], here = 0;
+function show(i) {
+  here = (i + shown.length) % shown.length;
+  const z = shown[here], src = $('img', z), img = $('figure img', box);
+  img.src = src.src; img.alt = src.alt;
+  $('figcaption', box).textContent = z.dataset.shown || src.alt;
+  $('.steps > span', box).textContent = `${here + 1} / ${shown.length}`;
+}
+document.addEventListener('click', e => {
+  const z = e.target.closest('.zoom');
+  if (!z) return;
+  shown = $$('main .zoom').filter(x => x.offsetParent);
+  show(shown.indexOf(z)); box.showModal();
+});
+$$('[data-go]', box).forEach(b => b.onclick = () => show(here + +b.dataset.go));
+box.addEventListener('keydown', e => { if (e.key === 'ArrowRight') show(here + 1); if (e.key === 'ArrowLeft') show(here - 1); });
+/* swipe sideways for the next photo, swipe down to close */
+let sx = null, sy = 0;
+box.addEventListener('pointerdown', e => { sx = e.clientX; sy = e.clientY; });
+box.addEventListener('pointerup', e => {
+  if (sx === null) return;
+  const dx = e.clientX - sx, dy = e.clientY - sy; sx = null;
+  if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(here + (dx < 0 ? 1 : -1));
+  else if (dy > 90) box.close();
+});
+
+/* ---------- videos: best part plays silently on screen, the button plays it all with sound ---------- */
+const films = $$('.film').map(fig => {
+  const v = $('video', fig), start = +fig.dataset.start, end = +fig.dataset.end;
+  const f = { v, start, end, full: false, stopped: false, seen: false };
+  v.controls = false; v.muted = true; v.loop = false;
+  const screen = el('div', { className: 'screen' });
+  v.replaceWith(screen);
+  f.play = el('button', { type: 'button' });
+  f.sound = el('button', { type: 'button' });
+  screen.append(v, el('div', { className: 'bar' }, f.play, f.sound));
+  const go = () => {
+    if (!f.full && (v.currentTime < start || v.currentTime >= end)) {
+      if (v.readyState) v.currentTime = start;
+      else v.addEventListener('loadedmetadata', () => v.currentTime = start, { once: true });
+    }
+    v.play().catch(() => filmLabels());
+  };
+  f.go = go;
+  f.play.onclick = () => { if (v.paused) { f.stopped = false; go(); } else { f.stopped = true; v.pause(); } };
+  const toggleSound = () => {
+    if (v.muted) {
+      films.forEach(o => { if (o !== f) { o.v.pause(); o.v.muted = true; o.full = false; } });
+      f.full = true; f.stopped = false; v.muted = false;
+      if (v.readyState) v.currentTime = 0;
+      v.play().catch(() => {});
+    } else { v.muted = true; f.full = false; }
+    filmLabels();
+  };
+  f.sound.onclick = toggleSound;
+  v.onclick = toggleSound;
+  v.addEventListener('timeupdate', () => { if (!f.full && v.currentTime >= end - .15) v.currentTime = start; });
+  v.addEventListener('ended', () => { f.full = false; v.muted = true; go(); filmLabels(); });
+  v.addEventListener('play', filmLabels); v.addEventListener('pause', filmLabels); v.addEventListener('playing', filmLabels);
+  v.addEventListener('waiting', () => f.play.textContent = L('Loading…', 'Inapakia…'));
+  v.addEventListener('error', () => { f.play.textContent = L('Did not load. Try again', 'Haikufunguka. Jaribu tena'); f.play.onclick = () => { v.load(); go(); }; });
+  return f;
+});
+function filmLabels() {
+  (typeof films === 'undefined' ? [] : films).forEach(f => {
+    f.play.textContent = f.v.paused ? L('Play', 'Cheza') : L('Pause', 'Simamisha');
+    f.sound.textContent = f.v.muted ? L('Watch with sound', 'Tazama na sauti') : L('Sound off', 'Zima sauti');
   });
-  fill('reportlist', ul => {
-    data.reports.forEach(r => ul.append(el('li', {}, el('a', { href: r.file, textContent: r.title }))));
-    if (!data.reports.length) empty(ul, 'No report is published yet. Write to us if you would like figures before you give.', 'Bado hakuna ripoti iliyochapishwa. Tuandikie ukitaka takwimu kabla ya kuchangia.');
+}
+const watcher = new IntersectionObserver(es => es.forEach(e => {
+  const f = films.find(x => x.v === e.target);
+  if (e.intersectionRatio >= .6) {
+    if (!f.stopped && !calm() && !slowNet() && !root.classList.contains('lite')) f.go();
+  } else if (e.intersectionRatio < .25) {
+    f.v.pause(); f.v.muted = true; f.full = false; filmLabels();
+  }
+}), { threshold: [0, .25, .6] });
+films.forEach(f => watcher.observe(f.v));
+
+/* ---------- Kenya map zooms to Kilifi as you read ---------- */
+const map = $('#kenya');
+if (map) {
+  const full = map.getAttribute('viewBox').split(' ').map(Number);
+  const k = $('#kilifi-shape').getBBox(), cx = k.x + k.width / 2, cy = k.y + k.height / 2;
+  const around = h => [cx - h * .6, cy - h / 2, h * 1.2, h];
+  const views = { kenya: full, kilifi: around(Math.max(k.width, k.height) * 1.9), near: around(Math.max(k.width, k.height) * 3.2) };
+  const tag = $('.tag', map);
+  tag.setAttribute('x', k.x + k.width * .3); tag.setAttribute('y', cy);
+  let now = full.slice(), raf = 0, name = '';
+  const paint = vb => {
+    map.setAttribute('viewBox', vb.join(' '));
+    const size = vb[3] / 17;
+    tag.style.fontSize = size + 'px'; tag.style.strokeWidth = size / 4 + 'px';
+  };
+  const go = to => {
+    cancelAnimationFrame(raf);
+    const from = now.slice(), t0 = performance.now(), ms = calm() ? 0 : 800;
+    const step = t => {
+      const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1, q = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2;
+      now = from.map((v, i) => v + (to[i] - v) * q); paint(now);
+      if (p < 1) raf = requestAnimationFrame(step);
+    };
+    raf = requestAnimationFrame(step);
+  };
+  const tales = $$('.tale'), row = $('.tales');
+  const phone = matchMedia('(max-width: 820px)');
+  const follow = () => {
+    let cur = tales[0];
+    if (phone.matches) {
+      const i = Math.round(row.scrollLeft / (tales[1].offsetLeft - tales[0].offsetLeft || 1));
+      cur = tales[Math.min(tales.length - 1, Math.max(0, i))];
+    } else tales.forEach(t => { if (t.getBoundingClientRect().top < innerHeight * .55) cur = t; });
+    const i = tales.indexOf(cur);
+    tales.forEach(t => t.classList.toggle('on', t === cur));
+    $('#talecount').textContent = `${i + 1} / ${tales.length}`;
+    $('[data-tale="-1"]').disabled = i === 0;
+    $('[data-tale="1"]').disabled = i === tales.length - 1;
+    if (cur.dataset.view !== name) { name = cur.dataset.view; go(views[name]); }
+  };
+  $$('[data-tale]').forEach(btn => btn.onclick = () => {
+    const i = tales.findIndex(t => t.classList.contains('on')) + +btn.dataset.tale;
+    row.scrollTo({ left: tales[i].offsetLeft - tales[0].offsetLeft, behavior: calm() ? 'auto' : 'smooth' });
   });
+  paint(now);
+  addEventListener('scroll', follow, { passive: true }); row.addEventListener('scroll', follow, { passive: true });
+  phone.addEventListener('change', follow); follow();
+}
+
+/* ---------- once-only reveals: bars, leaves, chairs ---------- */
+const once = (nodes, fn, threshold = .35) => {
+  const o = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { o.unobserve(e.target); fn(e.target); } }), { threshold });
+  nodes.forEach(n => o.observe(n));
+};
+once($$('.chart'), c => c.classList.add('seen'), .15);
+once($$('.stage'), s => s.classList.add('seen'), .25);
+const bars = $('.bars');
+if (bars) {
+  const name = e => {
+    const i = e.target.closest('i'); if (!i) return;
+    $$('i', bars).forEach(x => x.classList.toggle('pick', x === i));
+    $('#readout').textContent = i.dataset.t;
+  };
+  bars.addEventListener('pointerover', name); bars.addEventListener('click', name);
+}
+const tree = $('#tree');
+if (tree) {
+  const grow = () => {
+    const r = tree.getBoundingClientRect();
+    tree.style.setProperty('--grow', calm() ? 1 : Math.min(1, Math.max(.04, (innerHeight * .75 - r.top) / r.height)));
+  };
+  addEventListener('scroll', grow, { passive: true }); grow();
 }
 
 /* ---------- 100 chairs ---------- */
-function chairs() {
-  const room = $('#room'); if (!room) return;
-  const b = $('.switch [aria-pressed=true]');
-  if (!room.children.length) room.innerHTML = '<svg viewBox="0 0 24 32"><use href="#chair"/></svg>'.repeat(100);
+const room = $('#room');
+let seating = 0;
+const chosenN = () => +$('.switch [aria-pressed=true]').dataset.n;
+function seat(n) {
   [...room.children].forEach((c, i) => {
-    const full = i < +b.dataset.n;
+    const full = i < n;
+    if (c.classList.contains('full') === full) return;
     c.classList.toggle('full', full);
     c.firstElementChild.setAttribute('href', full ? '#seated' : '#chair');
   });
+  $('#count').textContent = n;
+}
+function chairLine() {
+  if (!room) return;
+  const b = $('.switch [aria-pressed=true]');
   $('#chairline').textContent = L(b.dataset.en, b.dataset.swt);
 }
-$$('.switch button').forEach(b => b.onclick = () => { $$('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b)); chairs(); });
+function seatSlowly(from) {
+  clearInterval(seating);
+  const to = chosenN();
+  if (calm()) return seat(to);
+  let n = Math.min(from, to);
+  seat(n);
+  seating = setInterval(() => { if (n >= to) return clearInterval(seating); seat(++n); }, 45);
+}
+if (room) {
+  room.innerHTML = '<svg viewBox="0 0 24 32"><use href="#chair"/></svg>'.repeat(100);
+  seat(chosenN());
+  if (room.getBoundingClientRect().top > innerHeight && !calm()) { seat(0); once([room], () => seatSlowly(0), .1); }
+  $$('.switch button').forEach(b => b.onclick = () => {
+    const before = chosenN();
+    $$('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b));
+    chairLine(); seatSlowly(before);
+  });
+}
 
 /* ---------- giving ---------- */
 const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100] };
 const money = (cur, n) => (cur === 'KES' ? 'KSh ' : 'US$ ') + Number(n).toLocaleString('en-KE');
-const giveForms = $$('#strip, #donate');
+const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
+/* "closed" until giving_open is true in data/content.json and there is a key or a page to pay on */
+function mode() {
+  const s = data.settings;
+  if (!s.giving_open) return 'closed';
+  if (s.paystack_public_key) return 'popup';
+  return s.paystack_page_kes && s.paystack_page_usd ? 'page' : 'closed';
+}
+const wish = (cur, amount, purpose) => `Hello MASA, I would like to give ${money(cur, amount)} for: ${purpose}. Please tell me how.`;
 function drawAmounts(f, want) {
   const cur = f.elements.cur.value, box = $('[data-amounts]', f);
   box.textContent = '';
@@ -129,15 +444,20 @@ function drawAmounts(f, want) {
 }
 function giveLabels() {
   giveForms.forEach(f => {
-    const { cur, amount } = chosen(f);
-    const usePopup = !!data.settings.paystack_public_key;
-    const b = $('[data-givelabel]', f);
-    if (f.id === 'donate') {
-      $('#details').hidden = $('#details').inert = !usePopup;
-      $('#handoff').hidden = usePopup;
+    const { cur, amount } = chosen(f), m = mode(), b = $('[data-givelabel]', f);
+    if (f.classList.contains('strip')) {
+      b.textContent = amount > 0 ? L('Continue with ', 'Endelea na ') + money(cur, amount) : L('Choose an amount', 'Chagua kiasi');
+      return;
     }
-    if (f.id === 'donate' && !usePopup) b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
-    else b.textContent = amount > 0 ? L('Give ', 'Changia ') + money(cur, amount) : L('Choose an amount', 'Chagua kiasi');
+    $('#details').hidden = $('#details').inert = m !== 'popup';
+    $('#handoff').hidden = m !== 'page';
+    $('#closed').hidden = m !== 'closed';
+    const mail = $('#bymail');
+    mail.hidden = m !== 'closed' || !amount;
+    mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value));
+    if (m === 'page') b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
+    else if (!(amount > 0)) b.textContent = L('Choose an amount', 'Chagua kiasi');
+    else b.textContent = m === 'popup' ? L('Give ', 'Changia ') + money(cur, amount) : L('Send this on WhatsApp: ', 'Tuma kwa WhatsApp: ') + money(cur, amount);
   });
 }
 giveForms.forEach(f => {
@@ -146,7 +466,7 @@ giveForms.forEach(f => {
     if (AMOUNTS[q.get('cur')]) f.elements.cur.value = q.get('cur');
     if (q.get('for')) f.elements.for.value = q.get('for');
   }
-  const amt = f.id === 'donate' ? Number(q.get('amount') || q.get('other')) : 0;
+  const amt = f.id === 'donate' ? Number(q.get('other') || q.get('amount')) : 0;
   drawAmounts(f, amt);
   if (amt && !AMOUNTS[f.elements.cur.value].includes(amt)) { f.elements.other.value = amt; $$('[name=amount]', f).forEach(r => r.checked = false); }
   f.addEventListener('input', e => {
@@ -158,29 +478,66 @@ giveForms.forEach(f => {
   });
 });
 
-function say(form, text, kind) { const s = $('.status', form); s.textContent = text; s.className = 'status ' + (kind || ''); }
+/* ---------- forms: a tick on each finished field ---------- */
+const valid = i => {
+  const v = i.value.trim();
+  if (i.type === 'email') return /^\S+@\S+\.\S+$/.test(v);
+  if (i.name === 'contact') return /^\S+@\S+\.\S+$/.test(v) || v.replace(/\D/g, '').length >= 9;
+  return v.length > 1;
+};
+const HELP = {
+  name: ['Type your name.', 'Andika jina lako.'],
+  contact: ['Type a phone number (9 digits or more) or an email address.', 'Andika nambari ya simu (tarakimu 9 au zaidi) au barua pepe.'],
+  email: ['Type an email address, like name@example.com.', 'Andika barua pepe, kama jina@mfano.com.'],
+  message: ['Write your message.', 'Andika ujumbe wako.']
+};
+function mark(i, show) {
+  const label = i.closest('label'), ok = valid(i), bad = show && !ok;
+  label.classList.toggle('ok', ok);
+  $('.err', label).textContent = bad ? L(...HELP[i.name]) : '';
+  i.setAttribute('aria-invalid', bad);
+}
+$$('.send [required], #details [required]').forEach((i, n) => {
+  const err = el('span', { className: 'err', id: 'err' + n });
+  i.after(err); i.setAttribute('aria-describedby', err.id);
+  i.addEventListener('blur', () => mark(i, i.value.trim() !== ''));
+  i.addEventListener('input', () => { if (i.getAttribute('aria-invalid') === 'true' || i.closest('label').classList.contains('ok')) mark(i, i.getAttribute('aria-invalid') === 'true'); });
+});
+/* kinds: ok (it went), wait (one more step is yours), bad (it did not go) */
+function say(form, text, kind, keep) {
+  const s = $('.status', form); s.textContent = text; s.className = 'status ' + (kind || '');
+  if (keep) s.append(el('button', { type: 'button', className: 'linklike', textContent: L('Copy my message', 'Nakili ujumbe wangu'),
+    onclick: () => copy(keep, L('Message copied. Paste it into WhatsApp or an email.', 'Ujumbe umenakiliwa. Ubandike kwenye WhatsApp au barua pepe.')) }));
+  if (text) s.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+}
 function invalid(form) {
-  const bad = $$('[required]', form).filter(i => !i.closest('[inert]') && (!i.value.trim() || (i.type === 'email' && !/^\S+@\S+\.\S+$/.test(i.value))));
-  $$('[required]', form).forEach(i => i.setAttribute('aria-invalid', bad.includes(i)));
-  if (bad.length) {
-    bad[0].focus();
-    say(form, L('Please fill in: ', 'Tafadhali jaza: ') + bad.map(i => i.closest('label').firstElementChild?.textContent || i.name).join(', '), 'bad');
-  }
+  const fields = $$('[required]', form).filter(i => !i.closest('[inert]'));
+  fields.forEach(i => mark(i, true));
+  const bad = fields.filter(i => !valid(i));
+  if (bad.length) { bad[0].focus(); say(form, L('Not sent. Fix the fields marked in red.', 'Haijatumwa. Rekebisha sehemu zilizo na rangi nyekundu.'), 'bad'); }
   return bad.length > 0;
 }
-const loadScript = src => new Promise((ok, no) => document.head.append(el('script', { src, onload: ok, onerror: () => { no(new Error('load')); } })));
+/* a working button says so and cannot be pressed twice */
+function working(btn, text) { btn.disabled = true; btn.classList.add('busy'); btn.textContent = text; }
+function rest(btn, html) { btn.disabled = false; btn.classList.remove('busy'); if (html !== undefined) btn.innerHTML = html; }
+const loadScript = src => new Promise((ok, no) => document.head.append(el('script', { src, onload: ok, onerror: () => no(new Error('load')) })));
 
 const donate = $('#donate');
 if (donate) donate.onsubmit = async e => {
   e.preventDefault();
-  const s = data.settings, { cur, amount } = chosen(donate), f = donate.elements;
-  if (!s.paystack_public_key) { location.href = cur === 'KES' ? s.paystack_page_kes : s.paystack_page_usd; return; }
+  const s = data.settings, { cur, amount } = chosen(donate), f = donate.elements, m = mode();
+  if (m === 'page') { location.href = cur === 'KES' ? s.paystack_page_kes : s.paystack_page_usd; return; }
   if (!(amount >= 1)) { say(donate, L('Choose or type an amount.', 'Chagua au andika kiasi.'), 'bad'); f.other.focus(); return; }
+  if (m === 'closed') {
+    window.open('https://wa.me/' + s.whatsapp + '?text=' + encodeURIComponent(wish(cur, amount, f.for.value)), '_blank', 'noopener');
+    say(donate, L('Not sent yet. WhatsApp should open with your message written: press Send there. You have not been charged.', 'Bado haijatumwa. WhatsApp itafunguka na ujumbe wako: bonyeza Tuma huko. Hujatozwa.'), 'wait', wish(cur, amount, f.for.value));
+    return;
+  }
   if (invalid(donate)) return;
   const btn = $('[data-givelabel]', donate);
-  btn.disabled = true;
-  say(donate, L('Opening Paystack…', 'Inafungua Paystack…'));
-  const done = () => { btn.disabled = false; };
+  working(btn, L('Opening Paystack…', 'Inafungua Paystack…'));
+  say(donate, '');
+  const done = () => { rest(btn); giveLabels(); };
   try {
     if (!window.PaystackPop) await loadScript('https://js.paystack.co/v2/inline.js');
     new window.PaystackPop().newTransaction({
@@ -191,9 +548,9 @@ if (donate) donate.onsubmit = async e => {
       onLoad: () => say(donate, ''),
       onSuccess: tx => {
         done(); donate.hidden = true;
-        const box = $('#thanks'); box.hidden = false;
+        const t = $('#thanks'); t.hidden = false;
         $('#receipt').textContent = money(cur, amount) + ' · ' + L('Reference: ', 'Kumbukumbu: ') + tx.reference;
-        box.focus(); box.scrollIntoView({ block: 'center' });
+        t.focus(); t.scrollIntoView({ block: 'center' });
       },
       onCancel: () => { done(); say(donate, L('The payment window was closed before we got a confirmation. If M-Pesa sent you a payment message, do not pay again; message us on WhatsApp.', 'Dirisha la malipo lilifungwa kabla ya uthibitisho. Ukipata ujumbe wa M-Pesa wa malipo, usilipe tena; tutumie ujumbe WhatsApp.'), 'bad'); },
       onError: err => { done(); say(donate, L('Paystack could not start the payment: ', 'Paystack haikuweza kuanza malipo: ') + err.message, 'bad'); }
@@ -212,23 +569,31 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
   const body = Object.entries(fields).map(([k, v]) => k + ': ' + v).join('\n');
   if (!s.web3forms_key) {
     location.href = 'mailto:' + s.email + '?subject=' + encodeURIComponent(form.dataset.subject) + '&body=' + encodeURIComponent(body);
-    say(form, L('Nothing is sent yet. Your email app should open: press Send there. No email app? Write to ' + s.email + '.', 'Bado haijatumwa. Programu yako ya barua pepe itafunguka: bonyeza Tuma hapo. Huna programu? Andikia ' + s.email + '.'), 'bad');
+    say(form, L('Not sent yet. Your email app should open: press Send there. No email app? Write to ' + s.email + '.', 'Bado haijatumwa. Programu ya barua pepe itafunguka: bonyeza Tuma hapo. Huna programu? Andikia ' + s.email + '.'), 'wait', body);
     return;
   }
-  btn.disabled = true; say(form, L('Sending…', 'Inatuma…'));
+  const label = btn.innerHTML;
+  working(btn, L('Sending…', 'Inatuma…')); say(form, '');
   try {
     const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: s.web3forms_key, subject: form.dataset.subject, ...fields }) });
     if (!(await r.json()).success) throw new Error();
-    form.reset();
-    say(form, L('Received. Thank you, we will be in touch.', 'Tumepokea. Asante, tutawasiliana nawe.'), 'ok');
+    form.reset(); $$('label', form).forEach(l => l.classList.remove('ok'));
+    say(form, L('Sent. Thank you, we will be in touch.', 'Imetumwa. Asante, tutawasiliana nawe.'), 'ok');
   } catch {
-    say(form, L('That did not send. Please try again, or message us on WhatsApp.', 'Haikutumwa. Jaribu tena, au tutumie ujumbe WhatsApp.'), 'bad');
+    say(form, navigator.onLine
+      ? L('Not sent. Your words are still here: press the button again, or send them on WhatsApp.', 'Haikutumwa. Maneno yako bado yako hapa: bonyeza tena, au yatume kwa WhatsApp.')
+      : L('Not sent: you are offline. Your words are still here. Press the button again when you are back.', 'Haikutumwa: huna mtandao. Maneno yako bado yako hapa. Bonyeza tena ukiunganishwa.'), 'bad', body);
   }
-  btn.disabled = false;
+  rest(btn, label);
 });
 
 /* phone donate bar stays out of the way while the giving strip is on screen */
-if ($('#strip')) new IntersectionObserver(([e]) => $('.dock').classList.toggle('away', e.isIntersecting || e.boundingClientRect.top > 0)).observe($('#strip'));
+const donateOnScreen = new Set();
+const dockWatch = new IntersectionObserver(es => {
+  es.forEach(e => donateOnScreen[e.isIntersecting ? 'add' : 'delete'](e.target));
+  $('.dock').classList.toggle('away', donateOnScreen.size > 0);
+});
+$$('.hero .actions, .strip, .story .btn, .last .btn').forEach(n => dockWatch.observe(n));
 
 /* ---------- start ---------- */
 applyLang();
