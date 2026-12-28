@@ -1,0 +1,24 @@
+# Look
+
+A school exercise book opened in Kilifi: MASA's maroon, real photographs and pages that turn.
+
+Learned from: the MASA mark (leaf, open book, red sweep), the MASA banner (sun orange), ruled school exercise books.
+
+- Type: Young Serif for headings, Atkinson Hyperlegible for reading and controls.
+- Colour: maroon #96102a, deep maroon #4d0a19, sun #f7a941, ink #231b1d, white. Blue only for the school chairs.
+- Pictures: MASA's own photographs and videos, large, never stock. Phone numbers, names on forms and documents are blurred.
+- Shape: leaf corners (two round, two sharp) on buttons, photos and frames.
+- Motion: it answers the reader. The book turns, the map closes in on Kilifi, chairs fill, the tree grows. All of it stops with "Stop movement" or the device's reduced motion setting.
+- Feedback: every tap changes something visible. Forms say "Sent", "Not sent yet" or "Not sent", never only silence.
+- Phone: its own thumb bar, a pull-up giving panel, swipe cards for the map, swipe to close photos.
+- Signature: the opening book.
+
+## Chosen on purpose
+
+- red-accent: maroon is the MASA mark itself, not a borrowed accent.
+- full-colour-sections: deep maroon and sun orange mark the change of chapter, the way an exercise book has coloured dividers.
+- hand-drawn-stroke: the line under headings is the red sweep from the logo, drawn in sun orange.
+- margin-line: the red line on the message forms is the margin of a school exercise book.
+- leaf-shapes: corners come from the leaves in the logo.
+- fuller-copy: the owner asked for more words with feeling. They stay factual, with a source for every number.
+- no-paper-texture: discussed, then left out, because grain added to look crafted reads as a template.
