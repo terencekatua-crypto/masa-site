@@ -22,6 +22,7 @@ content:
           - { name: paystack_public_key, label: "Paystack PUBLIC key, starts with pk_ (never paste a key that starts with sk_)", type: string }
           - { name: paystack_page_kes, label: Paystack payment page link for shillings, type: string }
           - { name: paystack_page_usd, label: Paystack payment page link for dollars, type: string }
+          - { name: paypal_link, label: "PayPal donation link (dollars), from MASA's own PayPal account", type: string }
           - { name: web3forms_key, label: Web3Forms access key for the message forms, type: string }
           - { name: whatsapp, label: "WhatsApp number, digits only, e.g. 254722755976", type: string }
           - { name: email, label: Contact email, type: string }
@@ -33,6 +34,7 @@ content:
           - { name: image, label: Photo, type: image, options: { media: photos } }
           - { name: alt, label: What the photo shows (English), type: string }
           - { name: alt_sw, label: What the photo shows (Kiswahili), type: string }
+          - { name: alt_pl, label: What the photo shows (Polish), type: string }
       - name: stories
         label: Stories
         type: object
@@ -42,6 +44,10 @@ content:
           - { name: name, label: Name, type: string }
           - { name: role, label: Who they are, type: string }
           - { name: quote, label: Their words, type: text }
+          - { name: role_sw, label: Who they are (Kiswahili), type: string }
+          - { name: quote_sw, label: Their words (Kiswahili), type: text }
+          - { name: role_pl, label: Who they are (Polish), type: string }
+          - { name: quote_pl, label: Their words (Polish), type: text }
       - name: events
         label: Events (past dates hide themselves)
         type: object
@@ -50,6 +56,7 @@ content:
           - { name: date, label: Date, type: date }
           - { name: title, label: Title (English), type: string }
           - { name: title_sw, label: Title (Kiswahili), type: string }
+          - { name: title_pl, label: Title (Polish), type: string }
           - { name: place, label: Place, type: string }
       - name: reports
         label: Reports and accounts
@@ -74,3 +81,5 @@ content:
           - { name: a, label: Answer (English), type: text }
           - { name: q_sw, label: Question (Kiswahili), type: string }
           - { name: a_sw, label: Answer (Kiswahili), type: text }
+          - { name: q_pl, label: Question (Polish), type: string }
+          - { name: a_pl, label: Answer (Polish), type: text }

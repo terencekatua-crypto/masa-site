@@ -12,12 +12,46 @@ const el = (tag, props = {}, ...kids) => {
 };
 const root = document.documentElement;
 const calm = () => root.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
-const slowNet = () => { const c = navigator.connection; return !!c && (c.saveData || /2g|3g/.test(c.effectiveType)); };
 
-let lang = store.get('lang') === 'sw' ? 'sw' : 'en';
+const LANGS = ['en', 'sw', 'pl'];
+let lang = LANGS.includes(store.get('lang')) ? store.get('lang') : (/^pl\b/i.test(navigator.language || '') ? 'pl' : 'en');
 let data = JSON.parse($('#fallback').textContent);
-const L = (en, sw) => (lang === 'sw' ? sw : en);
-const pick = (o, k) => (lang === 'sw' && o[k + '_sw']) || o[k] || '';
+const PL = {
+  'On': 'Włączone', 'Off': 'Wyłączone',
+  'Link copied. Paste it anywhere to share.': 'Link skopiowany. Wklej go, gdzie chcesz.',
+  'Opening WhatsApp…': 'Otwieramy WhatsApp…',
+  'Opening your email app. Our address is ': 'Otwieramy pocztę. Nasz adres to ',
+  'Opening your phone…': 'Otwieramy telefon…',
+  'Enlarge photo: ': 'Powiększ zdjęcie: ',
+  'Add to my calendar': 'Dodaj do kalendarza',
+  'Loading…': 'Wczytywanie…',
+  'Did not load. Try again': 'Nie wczytało się. Spróbuj ponownie',
+  'Play': 'Odtwórz', 'Pause': 'Pauza', 'Watch with sound': 'Obejrzyj z dźwiękiem', 'Sound off': 'Wycisz',
+  'Pause the pages': 'Zatrzymaj strony', 'Let the pages turn': 'Niech strony się przewracają',
+  'Continue with ': 'Dalej z kwotą ', 'Choose an amount': 'Wybierz kwotę',
+  'Continue to Paystack': 'Przejdź do Paystack', 'Give ': 'Wpłać ', 'Send this on WhatsApp: ': 'Wyślij na WhatsApp: ',
+  'Type your name.': 'Wpisz imię i nazwisko.',
+  'Type a phone number (9 digits or more) or an email address.': 'Wpisz numer telefonu (co najmniej 9 cyfr) lub adres e-mail.',
+  'Type an email address, like name@example.com.': 'Wpisz adres e-mail, np. imie@przyklad.pl.',
+  'Write your message.': 'Napisz wiadomość.',
+  'Copy my message': 'Skopiuj moją wiadomość',
+  'Message copied. Paste it into WhatsApp or an email.': 'Wiadomość skopiowana. Wklej ją w WhatsApp lub e-mailu.',
+  'Not sent. Fix the fields marked in red.': 'Nie wysłano. Popraw pola zaznaczone na czerwono.',
+  'Choose or type an amount.': 'Wybierz lub wpisz kwotę.',
+  'Not sent yet. WhatsApp should open with your message written: press Send there. You have not been charged.': 'Jeszcze nie wysłano. Powinien otworzyć się WhatsApp z gotową wiadomością: naciśnij tam „Wyślij”. Nic nie pobrano.',
+  'Opening Paystack…': 'Otwieramy Paystack…',
+  'Reference: ': 'Numer potwierdzenia: ',
+  'The payment window was closed before we got a confirmation. If M-Pesa sent you a payment message, do not pay again; message us on WhatsApp.': 'Okno płatności zamknięto, zanim dostaliśmy potwierdzenie. Jeśli przyszła wiadomość M-Pesa o płatności, nie płać ponownie; napisz do nas na WhatsApp.',
+  'Paystack could not start the payment: ': 'Paystack nie mógł rozpocząć płatności: ',
+  'The payment window did not load. Check your connection and press the button again.': 'Okno płatności się nie wczytało. Sprawdź internet i naciśnij przycisk jeszcze raz.',
+  'Sending…': 'Wysyłanie…',
+  'Sent. Thank you, we will be in touch.': 'Wysłano. Dziękujemy, odezwiemy się.',
+  'Not sent. Your words are still here: press the button again, or send them on WhatsApp.': 'Nie wysłano. Twoja treść wciąż tu jest: naciśnij ponownie albo wyślij ją przez WhatsApp.',
+  'Not sent: you are offline. Your words are still here. Press the button again when you are back.': 'Nie wysłano: brak internetu. Twoja treść wciąż tu jest. Naciśnij ponownie, gdy wróci połączenie.'
+};
+/* English, Kiswahili, Polish */
+const L = (en, sw, pl) => lang === 'sw' ? sw : lang === 'pl' ? (pl ?? PL[en] ?? en) : en;
+const pick = (o, k) => (lang !== 'en' && o[k + '_' + lang]) || o[k] || '';
 
 /* ---------- a short note that confirms what just happened (never used for errors) ---------- */
 const toast = el('div', { id: 'toast' });
@@ -35,23 +69,26 @@ async function copy(text, done) {
 /* ---------- language ---------- */
 function applyLang() {
   root.lang = lang;
+  $$('.status').forEach(x => { x.textContent = ''; x.className = 'status'; });
+  if ($('#switched')) $('#switched').textContent = '';
   $$('[data-sw]').forEach(n => {
     if (n.dataset.enText === undefined) n.dataset.enText = n.innerHTML;
-    if (lang === 'sw') n.textContent = n.dataset.sw; else n.innerHTML = n.dataset.enText;
+    if (lang === 'en') n.innerHTML = n.dataset.enText; else n.textContent = n.dataset[lang];
   });
   $$('[data-sw-label]').forEach(n => {
     if (!n.dataset.enLabel) n.dataset.enLabel = n.getAttribute('aria-label');
-    n.setAttribute('aria-label', lang === 'sw' ? n.dataset.swLabel : n.dataset.enLabel);
+    n.setAttribute('aria-label', L(n.dataset.enLabel, n.dataset.swLabel, n.dataset.plLabel));
   });
-  $$('img[data-alt-sw]').forEach(i => { if (!i.dataset.altEn) i.dataset.altEn = i.alt; i.alt = L(i.dataset.altEn, i.dataset.altSw); });
-  $$('.zoom[data-cap]').forEach(z => z.dataset.shown = L(z.dataset.cap, z.dataset.capSw));
-  const b = $('#lang');
-  b.textContent = L('Kiswahili', 'English');
-  b.lang = L('sw', 'en');
-  render(); chairLine(); giveLabels(); bookCaption(); filmLabels(); prefLabels();
+  $$('img[data-alt-sw]').forEach(i => { if (!i.dataset.altEn) i.dataset.altEn = i.alt; i.alt = L(i.dataset.altEn, i.dataset.altSw, i.dataset.altPl); });
+  $$('.zoom[data-cap]').forEach(z => z.dataset.shown = L(z.dataset.cap, z.dataset.capSw, z.dataset.capPl));
+  $('#lang').value = lang;
+  render(); chairLine(); giveLabels(); bookCaption(); autoLabel(); filmLabels(); prefLabels();
   $$('[aria-invalid=true]').forEach(i => mark(i, true));
 }
-$('#lang').onclick = () => { lang = lang === 'en' ? 'sw' : 'en'; store.set('lang', lang); applyLang(); note(L('You are now reading in English.', 'Sasa unasoma kwa Kiswahili.')); };
+$('#lang').onchange = e => {
+  lang = e.target.value; store.set('lang', lang); applyLang();
+  note(L('You are now reading in English.', 'Sasa unasoma kwa Kiswahili.', 'Czytasz teraz po polsku.'));
+};
 
 /* ---------- menu, dialogs, reading settings ---------- */
 const burger = $('#burger'), menu = $('#menu');
@@ -87,6 +124,7 @@ document.addEventListener('click', e => {
   const h = a.getAttribute('href');
   if (h.startsWith('https://wa.me')) note(L('Opening WhatsApp…', 'Inafungua WhatsApp…'));
   else if (h.startsWith('mailto:')) note(L('Opening your email app. Our address is ', 'Inafungua barua pepe. Anwani yetu ni ') + data.settings.email);
+  else if (a.dataset.social) note(L('Opening ', 'Inafungua ', 'Otwieramy ') + a.dataset.social + '…');
   else if (h.startsWith('tel:')) note(L('Opening your phone…', 'Inafungua simu…'));
   else if (a.hash) setTimeout(arrive, 650);
 });
@@ -118,12 +156,13 @@ $('.grab', quick).addEventListener('pointercancel', release);
 /* ---------- menu marks the section being read ---------- */
 const links = $$('#menu a').filter(a => a.pathname === location.pathname || (/index\.html$/.test(a.pathname) && /\/$/.test(location.pathname)));
 if (links.length) {
-  const mark = () => {
-    let current = null;
-    $$('main section[id]').forEach(s => { if (s.getBoundingClientRect().top < innerHeight * .4) current = s.id; });
+  const seen = new Set(), sections = $$('main section[id]');
+  const spy = new IntersectionObserver(es => {
+    es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target));
+    const current = sections.filter(x => seen.has(x)).pop()?.id;
     links.forEach(a => { const on = a.hash === '#' + current; a.classList.toggle('here', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
-  };
-  addEventListener('scroll', mark, { passive: true }); mark();
+  }, { rootMargin: '-35% 0px -60% 0px' });
+  sections.forEach(x => spy.observe(x));
 }
 
 /* ---------- search ---------- */
@@ -132,10 +171,10 @@ $('#q').oninput = e => {
   const q = norm(e.target.value.trim()), list = $('#results');
   list.textContent = '';
   if (q.length < 2) return;
-  const faq = data.faq.map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, x: [f.q, f.a, f.q_sw, f.a_sw].join(' ').toLowerCase() }));
+  const faq = data.faq.map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, pl: f.q_pl || f.q, x: [f.q, f.a, f.q_sw, f.a_sw, f.q_pl, f.a_pl].join(' ').toLowerCase() }));
   const hits = [...(window.SEARCH || []), ...faq].filter(i => q.split(/\s+/).every(w => norm(i.x).includes(w))).slice(0, 8);
-  hits.forEach(h => list.append(el('li', {}, el('a', { href: h.u, textContent: lang === 'sw' ? h.sw : h.en, onclick: () => $('#search').close() }))));
-  if (!hits.length) list.append(el('li', { textContent: L(`Nothing found for "${e.target.value.trim()}". Try "fees", "volunteer" or "M-Pesa".`, 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".') }));
+  hits.forEach(h => list.append(el('li', {}, el('a', { href: h.u, textContent: h[lang] || h.en, onclick: () => $('#search').close() }))));
+  if (!hits.length) list.append(el('li', { textContent: L(`Nothing found for "${e.target.value.trim()}". Try "fees", "volunteer" or "M-Pesa".`, 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".', `Brak wyników dla "${e.target.value.trim()}". Spróbuj "czesne", "wolontariat" lub "M-Pesa".`) }));
 };
 
 /* ---------- content you can edit: hidden until there is something to show ---------- */
@@ -148,7 +187,7 @@ function fill(listId, boxId, items, make) {
 }
 function photo(g) {
   const alt = pick(g, 'alt');
-  const b = el('button', { type: 'button', className: 'zoom' }, el('img', { src: g.image, alt, loading: 'lazy' }));
+  const b = el('button', { type: 'button', className: 'zoom' }, el('img', { src: g.image, alt, loading: 'lazy', decoding: 'async' }));
   b.dataset.shown = alt; b.setAttribute('aria-label', L('Enlarge photo: ', 'Panua picha: ') + alt);
   return b;
 }
@@ -158,8 +197,8 @@ function render() {
   const today = new Date().toISOString().slice(0, 10);
   fill('events', 'events-box', (data.events || []).filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)), e => {
     const day = e.date.replaceAll('-', '');
-    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + day + '/' + day + '&text=' + encodeURIComponent(e.title) + '&location=' + encodeURIComponent(e.place || '');
-    return el('li', {}, el('b', { textContent: new Date(e.date + 'T12:00').toLocaleDateString(L('en-KE', 'sw-KE'), { day: 'numeric', month: 'long' }) + ': ' }),
+    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + day + '/' + day + '&text=' + encodeURIComponent(pick(e, 'title')) + '&location=' + encodeURIComponent(e.place || '');
+    return el('li', {}, el('b', { textContent: new Date(e.date + 'T12:00').toLocaleDateString(L('en-KE', 'sw-KE', 'pl-PL'), { day: 'numeric', month: 'long' }) + ': ' }),
       pick(e, 'title') + (e.place ? ', ' + e.place : '') + '. ', el('a', { href: cal, textContent: L('Add to my calendar', 'Weka kwenye kalenda') }));
   });
   fill('partners', 'partners-box', data.partners || [], p => el('li', {}, p.url ? el('a', { href: p.url, textContent: p.name }) : p.name));
@@ -174,13 +213,21 @@ function render() {
 /* ---------- the opening book ---------- */
 const book = $('#book');
 let spreads = [], at = 0, turning = false;
-const caption = i => L(spreads[i].cap, spreads[i].capSw);
+const caption = i => L(spreads[i].cap, spreads[i].capSw, spreads[i].capPl);
 function bookCaption() { if (book) $('#bookcap').textContent = `${caption(at)} (${at + 1} / ${spreads.length || 3})`; }
+let paused = false;
+function autoLabel() {
+  const b = $('#bookauto'); if (!b) return;
+  b.textContent = paused ? L('Let the pages turn', 'Acha kurasa zifunguke') : L('Pause the pages', 'Simamisha kurasa');
+  b.setAttribute('aria-pressed', paused);
+}
+const bigScreen = matchMedia('(min-width: 821px)');
+const source = i => bigScreen.matches ? spreads[i].src : spreads[i].small;
 if (book) {
   spreads = JSON.parse(book.dataset.pages);
   const [left, right] = $$('.page', book);
-  const set = (page, i) => { const img = $('img', page); img.src = spreads[i].src; if (page === left) img.alt = L(spreads[i].alt, spreads[i].altSw); };
-  const face = (side, i, back) => el('div', { className: `page ${side}${back ? ' back' : ''}` }, el('img', { src: spreads[i].src, alt: '' }));
+  const set = (page, i) => { const img = $('img', page); img.removeAttribute('srcset'); img.src = source(i); if (page === left) img.alt = L(spreads[i].alt, spreads[i].altSw, spreads[i].altPl); };
+  const face = (side, i, back) => el('div', { className: `page ${side}${back ? ' back' : ''}` }, el('img', { src: source(i), alt: '' }));
   const leaf = (front, back, from, to, done) => {
     turning = true;
     const f = el('div', { className: 'flip' }, front, back);
@@ -197,8 +244,7 @@ if (book) {
   const turn = dir => {
     if (turning) return;
     const next = (at + dir + spreads.length) % spreads.length;
-    new Image().src = spreads[next].src;
-    const img = el('img', { src: spreads[next].src });
+    const img = el('img', { src: source(next) });
     img.decode().catch(() => {}).then(() => {
       if (turning) return;
       if (dir > 0) {
@@ -213,14 +259,30 @@ if (book) {
       at = next; bookCaption();
     });
   };
-  $$('[data-turn]').forEach(b => b.onclick = () => turn(+b.dataset.turn));
+  let timer = 0, onScreen = false, hovering = false;
+  const schedule = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (onScreen && !paused && !hovering && !document.hidden && !calm() && !root.classList.contains('lite') && !book.parentElement.matches(':focus-within')) { $('#bookcap').setAttribute('aria-live', 'off'); turn(1); }
+      schedule();
+    }, 4500);
+  };
+  const byHand = dir => { $('#bookcap').setAttribute('aria-live', 'polite'); turn(dir); schedule(); };
+  $$('[data-turn]').forEach(b => b.onclick = e => { byHand(+b.dataset.turn); if (e.detail) b.blur(); });
+  const auto = $('#bookauto');
+  auto.hidden = false;
+  auto.onclick = e => { paused = !paused; autoLabel(); if (!paused) turn(1); schedule(); if (e.detail) auto.blur(); };
+  new IntersectionObserver(es => onScreen = es[0].isIntersecting, { threshold: .4 }).observe(book);
+  book.addEventListener('pointerenter', e => hovering = e.pointerType === 'mouse');
+  book.addEventListener('pointerleave', () => hovering = false);
+  schedule();
   let x0 = null;
   book.addEventListener('pointerdown', e => x0 = e.clientX);
   book.addEventListener('pointerup', e => {
     if (x0 === null) return;
     const d = e.clientX - x0; x0 = null;
-    if (Math.abs(d) > 40) turn(d < 0 ? 1 : -1);
-    else turn(e.clientX - book.getBoundingClientRect().left > book.clientWidth / 2 ? 1 : -1);
+    if (Math.abs(d) > 40) byHand(d < 0 ? 1 : -1);
+    else byHand(e.clientX - book.getBoundingClientRect().left > book.clientWidth / 2 ? 1 : -1);
   });
   /* the cover opens once when the page arrives */
   if (!calm() && !root.classList.contains('lite') && scrollY < 200) {
@@ -258,106 +320,97 @@ box.addEventListener('pointerup', e => {
   else if (dy > 90) box.close();
 });
 
-/* ---------- videos: best part plays silently on screen, the button plays it all with sound ---------- */
+/* ---------- videos: a light silent copy loops by itself; the button plays all of it with sound ---------- */
+const mayAutoplay = () => {
+  const c = navigator.connection;
+  return !calm() && !root.classList.contains('lite') && !(c && (c.saveData || c.effectiveType === 'slow-2g' || c.effectiveType === '2g'));
+};
 const films = $$('.film').map(fig => {
-  const v = $('video', fig), start = +fig.dataset.start, end = +fig.dataset.end;
-  const f = { v, start, end, full: false, stopped: false, seen: false };
-  v.controls = false; v.muted = true; v.loop = false;
+  const v = $('video', fig), loop = fig.dataset.loop, whole = fig.hasAttribute('data-full') ? v.getAttribute('src') : null;
+  const f = { v, loop, whole, full: false, stopped: false, visible: false, wait: 0 };
+  v.controls = false; v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.loop = true;
+  if (whole) v.src = loop;
   const screen = el('div', { className: 'screen' });
   v.replaceWith(screen);
   f.play = el('button', { type: 'button' });
-  f.sound = el('button', { type: 'button' });
-  screen.append(v, el('div', { className: 'bar' }, f.play, f.sound));
-  const go = () => {
-    if (!f.full && (v.currentTime < start || v.currentTime >= end)) {
-      if (v.readyState) v.currentTime = start;
-      else v.addEventListener('loadedmetadata', () => v.currentTime = start, { once: true });
-    }
-    v.play().catch(() => filmLabels());
+  screen.append(v, el('div', { className: 'bar' }, f.play));
+  f.go = () => v.play().catch(() => filmLabels());
+  const quiet = () => {
+    if (!f.full) return;
+    f.full = false; v.muted = true; v.loop = true; v.src = loop;
   };
-  f.go = go;
-  f.play.onclick = () => { if (v.paused) { f.stopped = false; go(); } else { f.stopped = true; v.pause(); } };
-  const toggleSound = () => {
-    if (v.muted) {
-      films.forEach(o => { if (o !== f) { o.v.pause(); o.v.muted = true; o.full = false; } });
-      f.full = true; f.stopped = false; v.muted = false;
-      if (v.readyState) v.currentTime = 0;
-      v.play().catch(() => {});
-    } else { v.muted = true; f.full = false; }
-    filmLabels();
-  };
-  f.sound.onclick = toggleSound;
-  v.onclick = toggleSound;
-  v.addEventListener('timeupdate', () => { if (!f.full && v.currentTime >= end - .15) v.currentTime = start; });
-  v.addEventListener('ended', () => { f.full = false; v.muted = true; go(); filmLabels(); });
+  f.quiet = quiet;
+  f.play.onclick = e => { if (v.paused) { f.stopped = false; f.go(); } else { f.stopped = true; v.pause(); } if (e.detail) f.play.blur(); };
+  if (whole) {
+    f.sound = el('button', { type: 'button' });
+    f.play.after(f.sound);
+    const toggleSound = e => {
+      if (!f.full) {
+        films.forEach(o => { if (o !== f) { o.v.pause(); o.quiet(); } });
+        f.full = true; f.stopped = false; v.loop = false; v.src = whole; v.muted = false;
+        v.play().catch(() => {});
+      } else { quiet(); f.go(); }
+      filmLabels(); if (e.detail) f.sound.blur();
+    };
+    f.sound.onclick = toggleSound;
+    v.onclick = toggleSound;
+  } else v.onclick = () => f.play.click();
+  v.addEventListener('ended', () => { quiet(); f.go(); filmLabels(); });
   v.addEventListener('play', filmLabels); v.addEventListener('pause', filmLabels); v.addEventListener('playing', filmLabels);
   v.addEventListener('waiting', () => f.play.textContent = L('Loading…', 'Inapakia…'));
-  v.addEventListener('error', () => { f.play.textContent = L('Did not load. Try again', 'Haikufunguka. Jaribu tena'); f.play.onclick = () => { v.load(); go(); }; });
+  v.addEventListener('error', () => { f.play.textContent = L('Did not load. Try again', 'Haikufunguka. Jaribu tena'); f.play.onclick = () => { v.load(); f.go(); }; });
   return f;
 });
 function filmLabels() {
   (typeof films === 'undefined' ? [] : films).forEach(f => {
     f.play.textContent = f.v.paused ? L('Play', 'Cheza') : L('Pause', 'Simamisha');
-    f.sound.textContent = f.v.muted ? L('Watch with sound', 'Tazama na sauti') : L('Sound off', 'Zima sauti');
+    if (f.sound) f.sound.textContent = f.full ? L('Sound off', 'Zima sauti') : L('Watch with sound', 'Tazama na sauti');
   });
 }
+/* a film starts once it has stayed on screen for a moment, so flicking past never stutters */
 const watcher = new IntersectionObserver(es => es.forEach(e => {
   const f = films.find(x => x.v === e.target);
-  if (e.intersectionRatio >= .6) {
-    if (!f.stopped && !calm() && !slowNet() && !root.classList.contains('lite')) f.go();
-  } else if (e.intersectionRatio < .25) {
-    f.v.pause(); f.v.muted = true; f.full = false; filmLabels();
-  }
-}), { threshold: [0, .25, .6] });
+  f.visible = e.intersectionRatio >= .35;
+  clearTimeout(f.wait);
+  if (f.visible) f.wait = setTimeout(() => { if (f.visible && !f.stopped && mayAutoplay()) f.go(); }, 180);
+  else if (e.intersectionRatio < .15) { f.v.pause(); f.quiet(); filmLabels(); }
+}), { threshold: [0, .15, .35, .6] });
 films.forEach(f => watcher.observe(f.v));
+/* some phones only allow video after a first touch: try again then */
+const nudge = () => films.forEach(f => { if (f.visible && f.v.paused && !f.stopped && mayAutoplay()) f.go(); });
+['touchend', 'click'].forEach(t => document.addEventListener(t, nudge, { once: true, passive: true }));
 
-/* ---------- Kenya map zooms to Kilifi as you read ---------- */
+/* ---------- Kenya map: the whole country, or close to Kilifi ---------- */
 const map = $('#kenya');
 if (map) {
   const full = map.getAttribute('viewBox').split(' ').map(Number);
   const k = $('#kilifi-shape').getBBox(), cx = k.x + k.width / 2, cy = k.y + k.height / 2;
-  const around = h => [cx - h * .6, cy - h / 2, h * 1.2, h];
-  const views = { kenya: full, kilifi: around(Math.max(k.width, k.height) * 1.9), near: around(Math.max(k.width, k.height) * 3.2) };
-  const tag = $('.tag', map);
-  tag.setAttribute('x', k.x + k.width * .3); tag.setAttribute('y', cy);
-  let now = full.slice(), raf = 0, name = '';
+  const n = $('#nairobi-shape').getBBox();
+  const h = Math.max(k.width, k.height) * 2.1;
+  const views = { kenya: full, kilifi: [cx - h * .62, cy - h / 2, h * 1.2, h] };
+  const tk = $('#tag-kilifi'), tn = $('#tag-nairobi');
+  tk.setAttribute('x', k.x + k.width * .3); tk.setAttribute('y', cy);
+  tn.setAttribute('x', n.x - 4); tn.setAttribute('y', n.y + n.height);
+  let now = full.slice(), raf = 0, touched = false;
   const paint = vb => {
     map.setAttribute('viewBox', vb.join(' '));
-    const size = vb[3] / 17;
-    tag.style.fontSize = size + 'px'; tag.style.strokeWidth = size / 4 + 'px';
+    const size = vb[3] / 19;
+    [tk, tn].forEach(t => { t.style.fontSize = size + 'px'; t.style.strokeWidth = size / 4 + 'px'; });
   };
-  const go = to => {
+  const go = name => {
     cancelAnimationFrame(raf);
-    const from = now.slice(), t0 = performance.now(), ms = calm() ? 0 : 800;
+    $$('.views button').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === name));
+    const to = views[name], from = now.slice(), t0 = performance.now(), ms = calm() ? 0 : 600;
     const step = t => {
-      const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1, q = p < .5 ? 2 * p * p : 1 - 2 * (1 - p) ** 2;
+      const p = ms ? Math.min(1, Math.max(0, (t - t0) / ms)) : 1, q = 1 - (1 - p) ** 3;
       now = from.map((v, i) => v + (to[i] - v) * q); paint(now);
       if (p < 1) raf = requestAnimationFrame(step);
     };
     raf = requestAnimationFrame(step);
   };
-  const tales = $$('.tale'), row = $('.tales');
-  const phone = matchMedia('(max-width: 820px)');
-  const follow = () => {
-    let cur = tales[0];
-    if (phone.matches) {
-      const i = Math.round(row.scrollLeft / (tales[1].offsetLeft - tales[0].offsetLeft || 1));
-      cur = tales[Math.min(tales.length - 1, Math.max(0, i))];
-    } else tales.forEach(t => { if (t.getBoundingClientRect().top < innerHeight * .55) cur = t; });
-    const i = tales.indexOf(cur);
-    tales.forEach(t => t.classList.toggle('on', t === cur));
-    $('#talecount').textContent = `${i + 1} / ${tales.length}`;
-    $('[data-tale="-1"]').disabled = i === 0;
-    $('[data-tale="1"]').disabled = i === tales.length - 1;
-    if (cur.dataset.view !== name) { name = cur.dataset.view; go(views[name]); }
-  };
-  $$('[data-tale]').forEach(btn => btn.onclick = () => {
-    const i = tales.findIndex(t => t.classList.contains('on')) + +btn.dataset.tale;
-    row.scrollTo({ left: tales[i].offsetLeft - tales[0].offsetLeft, behavior: calm() ? 'auto' : 'smooth' });
-  });
+  $$('.views button').forEach(b => b.onclick = () => { touched = true; go(b.dataset.view); });
   paint(now);
-  addEventListener('scroll', follow, { passive: true }); row.addEventListener('scroll', follow, { passive: true });
-  phone.addEventListener('change', follow); follow();
+  if (!calm()) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(() => touched || go('kilifi'), 1400); } }, { threshold: .7 }).observe(map);
 }
 
 /* ---------- once-only reveals: bars, leaves, chairs ---------- */
@@ -377,13 +430,7 @@ if (bars) {
   bars.addEventListener('pointerover', name); bars.addEventListener('click', name);
 }
 const tree = $('#tree');
-if (tree) {
-  const grow = () => {
-    const r = tree.getBoundingClientRect();
-    tree.style.setProperty('--grow', calm() ? 1 : Math.min(1, Math.max(.04, (innerHeight * .75 - r.top) / r.height)));
-  };
-  addEventListener('scroll', grow, { passive: true }); grow();
-}
+if (tree) once([tree], t => t.classList.add('grown'), 0);
 
 /* ---------- 100 chairs ---------- */
 const room = $('#room');
@@ -401,7 +448,7 @@ function seat(n) {
 function chairLine() {
   if (!room) return;
   const b = $('.switch [aria-pressed=true]');
-  $('#chairline').textContent = L(b.dataset.en, b.dataset.swt);
+  $('#chairline').textContent = L(b.dataset.en, b.dataset.swt, b.dataset.plt);
 }
 function seatSlowly(from) {
   clearInterval(seating);
@@ -428,13 +475,34 @@ const money = (cur, n) => (cur === 'KES' ? 'KSh ' : 'US$ ') + Number(n).toLocale
 const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
 /* "closed" until giving_open is true in data/content.json and there is a key or a page to pay on */
-function mode() {
+const method = f => f?.elements.method?.value || '';
+function mode(f) {
   const s = data.settings;
   if (!s.giving_open) return 'closed';
+  if (method(f) === 'paypal') return s.paypal_link ? 'paypal' : 'closed';
   if (s.paystack_public_key) return 'popup';
   return s.paystack_page_kes && s.paystack_page_usd ? 'page' : 'closed';
 }
-const wish = (cur, amount, purpose) => `Hello MASA, I would like to give ${money(cur, amount)} for: ${purpose}. Please tell me how.`;
+const BY = { mpesa: 'M-Pesa', card: 'credit or debit card', paypal: 'PayPal' };
+const wish = (cur, amount, purpose, how) => `Hello MASA, I would like to give ${money(cur, amount)}${how ? ' by ' + BY[how] : ''} for: ${purpose}. Please tell me how.`;
+/* M-Pesa takes shillings and PayPal takes dollars: change the other choice to match, and say so */
+function match(f, changed) {
+  if (!f.elements.method) return;
+  const cur = f.elements.cur.value, how = method(f);
+  let said = '';
+  if ((how === 'mpesa' && cur === 'USD') || (how === 'paypal' && cur === 'KES')) {
+    if (changed === 'method') {
+      f.elements.cur.value = how === 'paypal' ? 'USD' : 'KES'; f.elements.other.value = ''; drawAmounts(f);
+      said = how === 'paypal' ? L('PayPal takes dollars, so we switched to US$.', 'PayPal inapokea dola, kwa hivyo tumebadilisha kuwa US$.', 'PayPal przyjmuje dolary, więc zmieniliśmy walutę na US$.')
+        : L('M-Pesa takes shillings, so we switched to KSh.', 'M-Pesa inapokea shilingi, kwa hivyo tumebadilisha kuwa KSh.', 'M-Pesa przyjmuje szylingi, więc zmieniliśmy walutę na KSh.');
+    } else {
+      f.elements.method.value = 'card';
+      said = cur === 'USD' ? L('M-Pesa takes shillings only, so we switched to card.', 'M-Pesa inapokea shilingi tu, kwa hivyo tumechagua kadi.', 'M-Pesa przyjmuje tylko szylingi, więc wybraliśmy kartę.')
+        : L('PayPal takes dollars only, so we switched to card.', 'PayPal inapokea dola tu, kwa hivyo tumechagua kadi.', 'PayPal przyjmuje tylko dolary, więc wybraliśmy kartę.');
+    }
+  }
+  $('#switched').textContent = said;
+}
 function drawAmounts(f, want) {
   const cur = f.elements.cur.value, box = $('[data-amounts]', f);
   box.textContent = '';
@@ -444,18 +512,20 @@ function drawAmounts(f, want) {
 }
 function giveLabels() {
   giveForms.forEach(f => {
-    const { cur, amount } = chosen(f), m = mode(), b = $('[data-givelabel]', f);
+    const { cur, amount } = chosen(f), m = mode(f), b = $('[data-givelabel]', f);
     if (f.classList.contains('strip')) {
       b.textContent = amount > 0 ? L('Continue with ', 'Endelea na ') + money(cur, amount) : L('Choose an amount', 'Chagua kiasi');
       return;
     }
     $('#details').hidden = $('#details').inert = m !== 'popup';
     $('#handoff').hidden = m !== 'page';
+    $('#handoffpp').hidden = m !== 'paypal';
     $('#closed').hidden = m !== 'closed';
     const mail = $('#bymail');
     mail.hidden = m !== 'closed' || !amount;
-    mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value));
-    if (m === 'page') b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
+    mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value, method(f)));
+    if (m === 'paypal') b.textContent = L('Continue to PayPal', 'Endelea hadi PayPal', 'Przejdź do PayPal');
+    else if (m === 'page') b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
     else if (!(amount > 0)) b.textContent = L('Choose an amount', 'Chagua kiasi');
     else b.textContent = m === 'popup' ? L('Give ', 'Changia ') + money(cur, amount) : L('Send this on WhatsApp: ', 'Tuma kwa WhatsApp: ') + money(cur, amount);
   });
@@ -465,12 +535,14 @@ giveForms.forEach(f => {
   if (f.id === 'donate') {
     if (AMOUNTS[q.get('cur')]) f.elements.cur.value = q.get('cur');
     if (q.get('for')) f.elements.for.value = q.get('for');
+    if (f.elements.cur.value === 'USD') f.elements.method.value = 'card';
   }
   const amt = f.id === 'donate' ? Number(q.get('other') || q.get('amount')) : 0;
   drawAmounts(f, amt);
   if (amt && !AMOUNTS[f.elements.cur.value].includes(amt)) { f.elements.other.value = amt; $$('[name=amount]', f).forEach(r => r.checked = false); }
   f.addEventListener('input', e => {
-    if (e.target.name === 'cur') { f.elements.other.value = ''; drawAmounts(f); }
+    if (e.target.name === 'cur') { f.elements.other.value = ''; drawAmounts(f); match(f, 'cur'); }
+    if (e.target.name === 'method') match(f, 'method');
     if (e.target.name === 'amount') f.elements.other.value = '';
     if (e.target.name === 'other' && e.target.value) $$('[name=amount]', f).forEach(r => r.checked = false);
     e.target.removeAttribute('aria-invalid');
@@ -525,12 +597,13 @@ const loadScript = src => new Promise((ok, no) => document.head.append(el('scrip
 const donate = $('#donate');
 if (donate) donate.onsubmit = async e => {
   e.preventDefault();
-  const s = data.settings, { cur, amount } = chosen(donate), f = donate.elements, m = mode();
+  const s = data.settings, { cur, amount } = chosen(donate), f = donate.elements, m = mode(donate);
+  if (m === 'paypal') { location.href = s.paypal_link; return; }
   if (m === 'page') { location.href = cur === 'KES' ? s.paystack_page_kes : s.paystack_page_usd; return; }
   if (!(amount >= 1)) { say(donate, L('Choose or type an amount.', 'Chagua au andika kiasi.'), 'bad'); f.other.focus(); return; }
   if (m === 'closed') {
-    window.open('https://wa.me/' + s.whatsapp + '?text=' + encodeURIComponent(wish(cur, amount, f.for.value)), '_blank', 'noopener');
-    say(donate, L('Not sent yet. WhatsApp should open with your message written: press Send there. You have not been charged.', 'Bado haijatumwa. WhatsApp itafunguka na ujumbe wako: bonyeza Tuma huko. Hujatozwa.'), 'wait', wish(cur, amount, f.for.value));
+    window.open('https://wa.me/' + s.whatsapp + '?text=' + encodeURIComponent(wish(cur, amount, f.for.value, method(donate))), '_blank', 'noopener');
+    say(donate, L('Not sent yet. WhatsApp should open with your message written: press Send there. You have not been charged.', 'Bado haijatumwa. WhatsApp itafunguka na ujumbe wako: bonyeza Tuma huko. Hujatozwa.'), 'wait', wish(cur, amount, f.for.value, method(donate)));
     return;
   }
   if (invalid(donate)) return;
@@ -543,7 +616,7 @@ if (donate) donate.onsubmit = async e => {
     new window.PaystackPop().newTransaction({
       key: s.paystack_public_key, currency: cur, amount: Math.round(amount * 100),
       email: f.email.value.trim(), firstName: f.name.value.trim(),
-      channels: cur === 'KES' ? ['mobile_money', 'card', 'apple_pay'] : ['card', 'apple_pay'],
+      channels: method(donate) === 'mpesa' ? ['mobile_money'] : ['card', 'apple_pay'],
       metadata: { custom_fields: [{ display_name: 'Gift for', variable_name: 'gift_for', value: f.for.value }] },
       onLoad: () => say(donate, ''),
       onSuccess: tx => {
@@ -569,7 +642,7 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
   const body = Object.entries(fields).map(([k, v]) => k + ': ' + v).join('\n');
   if (!s.web3forms_key) {
     location.href = 'mailto:' + s.email + '?subject=' + encodeURIComponent(form.dataset.subject) + '&body=' + encodeURIComponent(body);
-    say(form, L('Not sent yet. Your email app should open: press Send there. No email app? Write to ' + s.email + '.', 'Bado haijatumwa. Programu ya barua pepe itafunguka: bonyeza Tuma hapo. Huna programu? Andikia ' + s.email + '.'), 'wait', body);
+    say(form, L('Not sent yet. Your email app should open: press Send there. No email app? Write to ' + s.email + '.', 'Bado haijatumwa. Programu ya barua pepe itafunguka: bonyeza Tuma hapo. Huna programu? Andikia ' + s.email + '.', 'Jeszcze nie wysłano. Powinna otworzyć się poczta: naciśnij tam „Wyślij”. Nie masz programu pocztowego? Napisz na ' + s.email + '.'), 'wait', body);
     return;
   }
   const label = btn.innerHTML;
@@ -593,7 +666,7 @@ const dockWatch = new IntersectionObserver(es => {
   es.forEach(e => donateOnScreen[e.isIntersecting ? 'add' : 'delete'](e.target));
   $('.dock').classList.toggle('away', donateOnScreen.size > 0);
 });
-$$('.hero .actions, .strip, .story .btn, .last .btn').forEach(n => dockWatch.observe(n));
+$$('.hero .actions, .strip, .grace .btn, .gaps .btn, .story .btn, .last .btn').forEach(n => dockWatch.observe(n));
 
 /* ---------- start ---------- */
 applyLang();

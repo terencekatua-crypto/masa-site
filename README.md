@@ -2,14 +2,16 @@
 
 Plain web pages. No server, no monthly fee on GitHub Pages.
 
-## Put this version online (GitHub)
+## Put this version online (GitHub Desktop)
 
-1. Unzip the folder on your computer.
-2. Open your repository on github.com, choose **Add file**, then **Upload files**.
-3. Open the unzipped folder, select everything inside it and drag it in (folders too).
-4. Press **Commit changes**. The live link updates in a few minutes.
+1. Right-click the downloaded zip and choose **Extract All**.
+2. In GitHub Desktop, choose **Repository**, then **Show in Explorer**.
+3. Delete everything in that folder **except** the folder called `.git` (it may be hidden; leave it).
+4. Copy everything inside the unzipped `masa-site` folder into it, folders included.
+5. In GitHub Desktop, type a short note under **Summary**, press **Commit to main**, then **Push origin**.
+6. Wait a few minutes, open the live link and press Ctrl + Shift + R.
 
-On a Mac, press Cmd + Shift + . in Finder to see the files whose names start with a dot, so they are uploaded too.
+Do not drag the files into the github.com page: that loses the folders.
 
 Before uploading: check that parents have agreed to every photo and video of their child. A public repository can be seen by anyone, and removed files stay in its history.
 
@@ -21,16 +23,17 @@ Before uploading: check that parents have agreed to every photo and video of the
 
 Events, reports, partners, stories and extra photos stay hidden until you add something.
 
-Headlines and section text are in `build.py`. After editing it, run `python3 build.py` and upload the changed files. The county figures are in `data/counties.json`.
+Headlines and section text are in `build.py`, with English and Kiswahili side by side. Polish is in `words_pl.py`. After editing it, run `python3 build.py` and upload the changed files. The county figures are in `data/counties.json`.
 
 ## Turn on online giving (later)
 
-Online giving is off. The Donate page takes no money and sends your visitor to WhatsApp or email.
+Online giving is off. The Donate page takes no money; the visitor picks M-Pesa, card or PayPal and sends that choice to you by WhatsApp or email.
 
 1. Confirm that the Paystack account is MASA's own, activated, and pays into MASA's bank account.
 2. Paste the **public** key (`pk_...`) or the two payment page links in Settings. Never put a secret key (`sk_...`) anywhere in this website.
 3. Switch on **Online giving is open**.
-4. Give a small real amount and check that it arrives before telling anyone.
+4. For PayPal, paste MASA's own PayPal donation link in Settings. Paystack does not take PayPal.
+5. Give a small real amount by each method and check that it arrives before telling anyone.
 
 ## Make the message forms send by themselves
 
@@ -40,5 +43,5 @@ Get a free access key at https://web3forms.com with MASA's email, and paste it i
 
 - Map outlines: @svg-maps/kenya, CC BY 4.0.
 - Poverty figures: KNBS, The Kenya Poverty Report 2022, Table 4.4.
-- School figures: KIPPRA Policy Brief 45/2023-2024.
+- School figures: KIPPRA Policy Briefs 45/2023-2024 (Kilifi) and 77/2023-2024 (Nairobi).
 - Fonts: Young Serif and Atkinson Hyperlegible, SIL Open Font License.

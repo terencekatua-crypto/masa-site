@@ -8,9 +8,10 @@ Learned from: the MASA mark (leaf, open book, red sweep), the MASA banner (sun o
 - Colour: maroon #96102a, deep maroon #4d0a19, sun #f7a941, ink #231b1d, white. Blue only for the school chairs.
 - Pictures: MASA's own photographs and videos, large, never stock. Phone numbers, names on forms and documents are blurred.
 - Shape: leaf corners (two round, two sharp) on buttons, photos and frames.
-- Motion: it answers the reader. The book turns, the map closes in on Kilifi, chairs fill, the tree grows. All of it stops with "Stop movement" or the device's reduced motion setting.
+- Languages: English, Kiswahili, Polish (Polish wording in words_pl.py).
+- Motion: it answers the reader. The book keeps turning (with a pause button), the map closes in on Kilifi, chairs fill, the tree grows. Nothing runs on every scroll. All of it stops with "Stop movement" or the device's reduced motion setting.
 - Feedback: every tap changes something visible. Forms say "Sent", "Not sent yet" or "Not sent", never only silence.
-- Phone: its own thumb bar, a pull-up giving panel, swipe cards for the map, swipe to close photos.
+- Phone: its own thumb bar, a pull-up giving panel, swipe to close photos, no tap flash: a soft press instead.
 - Signature: the opening book.
 
 ## Chosen on purpose
