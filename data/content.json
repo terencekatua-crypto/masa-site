@@ -6,7 +6,8 @@
     "paystack_page_usd": "",
     "web3forms_key": "",
     "whatsapp": "254722755976",
-    "email": "masaelimukwaneema@gmail.com"
+    "email": "masaelimukwaneema@gmail.com",
+    "counting": ""
   },
   "gallery": [],
   "stories": [
@@ -147,5 +148,13 @@
     "goal": 0,
     "raised": 0,
     "updated": ""
+  },
+  "words": {},
+  "contacts": {
+    "phone2": "",
+    "address": "",
+    "facebook": "",
+    "instagram": "",
+    "tiktok": ""
   }
 }

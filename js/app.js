@@ -53,6 +53,8 @@ const PL = {
 /* English, Kiswahili, Polish */
 const L = (en, sw, pl) => lang === 'sw' ? sw : lang === 'pl' ? (pl ?? PL[en] ?? en) : en;
 const pick = (o, k) => (lang !== 'en' && o[k + '_' + lang]) || o[k] || '';
+/* anything the team has switched off in the dashboard stays off the page */
+const visible = list => (list || []).filter(x => x.show !== false);
 
 /* ---------- a short note that confirms what just happened (never used for errors) ---------- */
 const toast = el('div', { id: 'toast' });
@@ -180,9 +182,9 @@ $('#q').oninput = e => {
   const q = norm(e.target.value.trim()), list = $('#results');
   list.textContent = '';
   if (q.length < 2) return;
-  const faq = data.faq.map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, pl: f.q_pl || f.q, x: [f.q, f.a, f.q_sw, f.a_sw, f.q_pl, f.a_pl].join(' ').toLowerCase() }));
+  const faq = visible(data.faq).map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, pl: f.q_pl || f.q, x: [f.q, f.a, f.q_sw, f.a_sw, f.q_pl, f.a_pl].join(' ').toLowerCase() }));
   /* never offer a section that is hidden because it has nothing in it yet */
-  const empty = { 'events-box': !(data.events || []).length, fund: !(data.fundraiser && data.fundraiser.show && data.fundraiser.goal > 0), month: !(data.story_month && data.story_month.show) };
+  const empty = { 'events-box': !visible(data.events).length, fund: !(data.fundraiser && data.fundraiser.show && data.fundraiser.goal > 0), month: !(data.story_month && data.story_month.show) };
   const hits = [...(window.SEARCH || []), ...faq].filter(i => !empty[i.u.split('#')[1]] && q.split(/\s+/).every(w => norm(i.x).includes(w))).slice(0, 8);
   hits.forEach(h => list.append(el('li', {}, el('a', { href: h.u, textContent: h[lang] || h.en, onclick: () => $('#search').close() }))));
   if (!hits.length) list.append(el('li', { textContent: L(`Nothing found for "${e.target.value.trim()}". Try "fees", "volunteer" or "M-Pesa".`, 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".', `Brak wyników dla "${e.target.value.trim()}". Spróbuj "czesne", "wolontariat" lub "M-Pesa".`) }));
@@ -203,17 +205,93 @@ function photo(g) {
   return b;
 }
 function render() {
-  fill('gallery', 'photos', data.gallery || [], photo);
+  fill('gallery', 'photos', visible(data.gallery), photo);
   fill('storylist', 'stories', (data.stories || []).filter(s => s.show), s => el('blockquote', { textContent: pick(s, 'quote') }, el('cite', { textContent: s.name + ', ' + pick(s, 'role') })));
   renderImpact(); renderEvents(); renderMonth(); renderFund();
-  fill('partners', 'partners-box', data.partners || [], p => el('li', {}, p.url ? el('a', { href: p.url, textContent: p.name }) : p.name));
-  fill('reportlist', 'reports', data.reports || [], r => el('li', {}, el('a', { href: r.file, textContent: r.title })));
+  fill('partners', 'partners-box', visible(data.partners), p => el('li', {}, /^https?:\/\//i.test(p.url || '') ? el('a', { href: p.url, textContent: p.name }) : p.name));
+  fill('reportlist', 'reports', visible(data.reports), r => el('li', {}, el('a', { href: r.file, textContent: pick(r, 'title') })));
   const faq = $('#faqlist');
   if (faq) {
     faq.textContent = '';
-    data.faq.forEach(f => faq.append(el('details', {}, el('summary', { textContent: pick(f, 'q') }), el('p', { textContent: pick(f, 'a') }))));
+    visible(data.faq).forEach(f => faq.append(el('details', {}, el('summary', { textContent: pick(f, 'q') }), el('p', { textContent: pick(f, 'a') }))));
   }
+  ownText();
 }
+
+/* ---------- wording, figures and contacts the team changes in the dashboard ---------- */
+const latest = () => visible(data.impact).filter(r => r.year).sort((a, b) => String(a.year).localeCompare(String(b.year))).pop() || {};
+const asBuilt = n => lang === 'en' ? (n.dataset.enText ?? n.innerHTML) : n.dataset[lang];
+const phone = d => String(d).replace(/\D/g, '').replace(/^(2\d\d|\d\d)(\d{3})(\d{3})(\d+)$/, '+$1 $2 $3 $4');
+function ownText() {
+  const words = data.words || {}, row = latest(), s = data.settings || {}, c = data.contacts || {};
+  $$('[data-word]').forEach(n => {
+    const k = n.dataset.word;
+    if (words[k]) { n.dataset.own = '1'; n.textContent = pick(words, k); return; }
+    if (n.dataset.own || n.hasAttribute('data-figures')) { delete n.dataset.own; if (lang === 'en') n.innerHTML = asBuilt(n); else n.textContent = asBuilt(n); }
+  });
+  /* the built-in sentences name 38 students and 16 schools: follow "Our numbers" when those change */
+  $$('[data-figures]').forEach(n => {
+    if (n.dataset.own) return;
+    let text = asBuilt(n);
+    if (+row.students) text = text.replace(/\b38\b/, +row.students);
+    if (+row.schools) text = text.replace(/\b16\b/, +row.schools);
+    if (lang === 'en') n.innerHTML = text; else n.textContent = text;
+  });
+  $$('[data-mail]').forEach(n => { if (s.email) n.textContent = asBuilt(n).replace('masaelimukwaneema@gmail.com', s.email); });
+  if (s.whatsapp) $$('[data-wa]').forEach(a => a.href = 'https://wa.me/' + String(s.whatsapp).replace(/\D/g, ''));
+  $$('[data-c]').forEach(n => {
+    const k = n.dataset.c;
+    if (k === 'phone' && s.whatsapp) { n.textContent = phone(s.whatsapp); n.href = 'tel:+' + String(s.whatsapp).replace(/\D/g, ''); }
+    if (k === 'phone2' && c.phone2) { n.textContent = c.phone2; n.href = 'tel:' + c.phone2.replace(/[^+\d]/g, ''); }
+    if (k === 'email' && s.email) { n.textContent = s.email; n.href = 'mailto:' + s.email; }
+    if (k === 'address' && c.address) n.textContent = c.address;
+  });
+  $$('a[data-social]').forEach(a => { const v = c[a.dataset.social.toLowerCase()]; if (/^https:\/\//i.test(v || '')) a.href = v; });
+  askToCount();
+}
+
+/* ---------- counting visits: only after a yes, and only once a counting name is saved ----------
+   No outside script is loaded and no cookie is set: one tiny picture request carries the count. */
+const countName = () => { const n = (data.settings && data.settings.counting) || ''; return /^[a-z0-9-]{2,60}$/i.test(n) ? n : ''; };
+const counts = () => countName() && store.get('count') === 'yes' && !store.get('nocount') && !navigator.webdriver;
+function hit(path, event, extra = {}) {
+  if (!counts()) return false;
+  const q = new URLSearchParams({ p: path, s: [screen.width, screen.height, devicePixelRatio || 1].join(','), rnd: Math.random().toString(36).slice(2, 8), ...extra });
+  if (event) q.set('e', 'true');
+  new Image().src = `https://${countName()}.goatcounter.com/count?${q}`;
+  return true;
+}
+let visitSent = false;
+function countVisit() {
+  if (visitSent || !counts()) return;
+  visitSent = true;
+  const page = (document.body.className.match(/page-(\w+)/) || [])[1] || 'index';
+  const from = document.referrer && new URL(document.referrer).host !== location.host ? document.referrer : '';
+  hit(page === 'index' ? '/' : '/' + page, false, { t: document.title, r: from });
+  hit('came', true, { r: from });
+  hit('lang-' + lang, true);
+}
+let asking = false;
+function askToCount() {
+  const bar = $('#consent'); if (!bar) return;
+  $$('[data-consent]').forEach(b => b.hidden = !countName());
+  const show = !!countName() && !store.get('nocount') && (asking || !store.get('count'));
+  bar.hidden = !show;
+  root.classList.toggle('asking', show);
+  countVisit();
+}
+$$('[data-consent]').forEach(b => b.onclick = () => { asking = true; askToCount(); $('#consent button')?.focus({ preventScroll: true }); });
+$$('[data-answer]').forEach(b => b.onclick = () => {
+  const yes = b.dataset.answer === 'yes';
+  store.set('count', yes ? 'yes' : 'no'); asking = false; askToCount();
+  note(yes ? L('Thank you. This visit is counted.', 'Asante. Ziara hii imehesabiwa.', 'Dziękujemy. Ta wizyta została policzona.')
+    : L('Understood. We will not count you.', 'Sawa. Hatutakuhesabu.', 'W porządku. Nie będziemy Cię liczyć.'));
+});
+/* what people reach for: the donate button and WhatsApp */
+document.addEventListener('click', e => {
+  const x = e.target.closest('a[href^="give.html"], [data-open="quick"], [data-givelabel], a[data-wa]');
+  if (x) hit(x.matches('a[data-wa]') ? 'whatsapp' : 'donate', true);
+}, true);
 
 /* ---------- impact numbers and All Stars ---------- */
 const reduce = () => calm();
@@ -244,8 +322,8 @@ const counted = new Set();
 const counter = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { counter.unobserve(e.target); counted.add(e.target.dataset.key); countUp(e.target); } }), { threshold: .6 });
 function renderImpact() {
   const sec = $('#impact'); if (!sec) return;
-  const rows = (data.impact || []).filter(r => r.year).sort((a, b) => String(a.year).localeCompare(String(b.year)));
-  const stars = data.allstars || [];
+  const rows = visible(data.impact).filter(r => r.year).sort((a, b) => String(a.year).localeCompare(String(b.year)));
+  const stars = visible(data.allstars);
   const years = [...new Set([...rows.map(r => String(r.year)), ...stars.map(a => String(a.year))])].sort();
   sec.hidden = !years.length;
   if (!years.length) return;
@@ -288,6 +366,8 @@ function renderImpact() {
 
 /* ---------- events ---------- */
 let kind = '';
+const KINDS = { 'School visit': ['Ziara ya shule', 'Wizyta w szkole'], 'Fundraising': ['Kuchangisha', 'Zbiórka'], 'Mentorship': ['Ushauri', 'Mentoring'],
+  'Outreach': ['Ziara ya jamii', 'Spotkanie w terenie'], 'Graduation': ['Mahafali', 'Zakończenie nauki'], 'Volunteering': ['Kujitolea', 'Wolontariat'] };
 const locale = () => L('en-KE', 'sw-KE', 'pl-PL');
 const todayIs = () => new Date().toLocaleDateString('en-CA');
 function eventRow(e, past) {
@@ -313,14 +393,15 @@ function eventRow(e, past) {
 }
 function renderEvents() {
   const box = $('#events-box'); if (!box) return;
-  const all = (data.events || []).filter(e => e.date && e.title);
+  const all = visible(data.events).filter(e => e.date && e.title);
   box.hidden = !all.length;
   if (!all.length) return;
   const kinds = [...new Set(all.map(e => (e.category || '').trim()).filter(Boolean))];
   if (!kinds.includes(kind)) kind = '';
   const bar = $('#eventfilters'); bar.hidden = kinds.length < 2; bar.textContent = '';
   ['', ...kinds].forEach(k => {
-    const b = el('button', { type: 'button', textContent: k || L('All', 'Zote', 'Wszystkie') });
+    const other = KINDS[k];
+    const b = el('button', { type: 'button', textContent: k ? (other && lang !== 'en' ? other[lang === 'sw' ? 0 : 1] : k) : L('All', 'Zote', 'Wszystkie') });
     b.setAttribute('aria-pressed', k === kind);
     b.onclick = () => { kind = k; renderEvents(); $$('#eventfilters button').find(x => x.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true }); };
     bar.append(b);
@@ -807,6 +888,7 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
     const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: s.web3forms_key, subject: form.dataset.subject, ...fields }) });
     if (!(await r.json()).success) throw new Error();
     form.reset(); $$('label', form).forEach(l => l.classList.remove('ok'));
+    hit('message-sent', true);
     say(form, L('Sent. Thank you, we will be in touch.', 'Imetumwa. Asante, tutawasiliana nawe.'), 'ok');
   } catch {
     say(form, navigator.onLine
@@ -830,6 +912,5 @@ fetch('data/content.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(d => {
     data = d; render(); giveLabels();
-    if (d.settings.whatsapp) $$('[data-wa]').forEach(a => a.href = 'https://wa.me/' + d.settings.whatsapp);
   })
   .catch(() => {});

@@ -21,6 +21,14 @@ def pl(en):
 def t(en, sw):
     return f'<span data-sw="{html.escape(sw)}" data-pl="{html.escape(pl(en))}">{en}</span>'
 
+# The sentences the team can change from the dashboard (/admin). English and Kiswahili here, Polish in words_pl.py.
+WORDS = {}
+def word(key, en, sw, figures=False):
+    """A line the team can reword. figures=True keeps the student and school counts in step with "Our numbers"."""
+    WORDS[key] = {"en": en, "sw": sw, "pl": pl(en)}
+    extra = " data-figures" if figures else ""
+    return t(en, sw).replace("<span ", f'<span data-word="{key}"{extra} ', 1)
+
 def aria(en, sw):
     """An aria-label in three languages."""
     return f'aria-label="{html.escape(en)}" data-sw-label="{html.escape(sw)}" data-pl-label="{html.escape(pl(en))}"'
@@ -94,9 +102,9 @@ FOOTER = f'''<footer>
  <div class="cols">
   <div><img src="images/logo-mark.svg" alt="" width="96" height="67" class="footmark"><p>{t("Education by grace, for children and families in rural Kilifi.", "Elimu kwa neema, kwa watoto na familia vijijini Kilifi.")}</p></div>
   <div><h2>{t("Talk to us", "Wasiliana nasi")}</h2>
-   <p><a data-wa href="https://wa.me/{WA}">{t("Message us on WhatsApp", "Tutumie ujumbe WhatsApp")}</a><br><a href="tel:+254722755976">+254 722 755 976</a><br><a href="tel:+48794539381">+48 794 539 381</a><br><a href="mailto:{MAIL}">{MAIL}</a><br>Obed Edom, Syokimau, Machakos</p></div>
+   <p><a data-wa href="https://wa.me/{WA}">{t("Message us on WhatsApp", "Tutumie ujumbe WhatsApp")}</a><br><a data-c="phone" href="tel:+254722755976">+254 722 755 976</a><br><a data-c="phone2" href="tel:+48794539381">+48 794 539 381</a><br><a data-c="email" href="mailto:{MAIL}">{MAIL}</a><br><span data-c="address">Obed Edom, Syokimau, Machakos</span></p></div>
   <div><h2>{t("Follow and share", "Fuatilia na usambaze")}</h2>
-   <p><a href="https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/" target="_blank" rel="noopener" data-social="Facebook">Facebook</a><br><a href="https://www.instagram.com/masaelimukwaneema" target="_blank" rel="noopener" data-social="Instagram">Instagram</a><br><a href="https://www.tiktok.com/@elimu.kwa.neema" target="_blank" rel="noopener" data-social="TikTok">TikTok</a><br><button class="linklike" type="button" data-share>{t("Share this page", "Sambaza ukurasa huu")}</button><br><a href="privacy.html">{t("Privacy policy", "Sera ya faragha")}</a></p></div>
+   <p><a href="https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/" target="_blank" rel="noopener" data-social="Facebook">Facebook</a><br><a href="https://www.instagram.com/masaelimukwaneema" target="_blank" rel="noopener" data-social="Instagram">Instagram</a><br><a href="https://www.tiktok.com/@elimu.kwa.neema" target="_blank" rel="noopener" data-social="TikTok">TikTok</a><br><button class="linklike" type="button" data-share>{t("Share this page", "Sambaza ukurasa huu")}</button><br><a href="privacy.html">{t("Privacy policy", "Sera ya faragha")}</a><br><a href="cookies.html">{t("Cookie policy", "Sera ya vidakuzi")}</a><br><button class="linklike" type="button" data-consent hidden>{t("Cookie choices", "Chaguo za vidakuzi")}</button></p></div>
  </div>
 </footer>
 <div class="dock"><a class="btn pale" data-wa href="https://wa.me/{WA}">{t("WhatsApp us", "Tuandikie WhatsApp")}</a><a class="btn" href="give.html" data-open="quick">{t("Donate to a child", "Changia mtoto")}</a></div>
@@ -220,11 +228,11 @@ CHAIR = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true
 def give_link(purpose, en, sw):
     return f'<a class="btn pale" href="give.html?for={purpose}">{t(en, sw)}</a>'
 
-def stage(media, title, title_sw, body, body_sw, action, cls=""):
+def stage(media, title, title_sw, body, body_sw, action, cls="", key=""):
     return f'''<article class="stage {cls}">
  <svg class="leaf-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/><path class="vein" d="M4 36 28 12"/></svg>
  <div class="media">{media}</div>
- <div class="text"><h3>{t(title, title_sw)}</h3><p>{t(body, body_sw)}</p>{action}</div></article>'''
+ <div class="text"><h3>{t(title, title_sw)}</h3><p>{word(key, body, body_sw)}</p>{action}</div></article>'''
 
 def chair_shot(name, alt, alt_sw, words, words_sw):
     return f'<figure>{pic(name, alt, alt_sw, words, words_sw)}<figcaption>{t(words, words_sw)}</figcaption></figure>'
@@ -234,7 +242,7 @@ LEAF = '<svg class="leaf-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M
 HOME_STAGE = f'''<article class="stage home">
  {LEAF}
  <div class="text"><h3>{t("A home that can hold the child up", "Nyumba inayomtegemeza mtoto")}</h3>
-  <p>{t("A hungry child cannot give a lesson their full attention, and a family without safe shelter struggles to keep a child in school. We help families with food and shelter, support parents to earn a living, and invite those who finish to give back.", "Mtoto mwenye njaa hawezi kuzingatia somo kikamilifu, na familia isiyo na makazi salama hupata shida kumweka mtoto shuleni. Tunasaidia familia kwa chakula na makazi, tunawasaidia wazazi kupata kipato, na tunawaalika wanaohitimu warudishe kwa jamii.")}</p>
+  <p>{word("home", "A hungry child cannot give a lesson their full attention, and a family without safe shelter struggles to keep a child in school. We help families with food and shelter, support parents to earn a living, and invite those who finish to give back.", "Mtoto mwenye njaa hawezi kuzingatia somo kikamilifu, na familia isiyo na makazi salama hupata shida kumweka mtoto shuleni. Tunasaidia familia kwa chakula na makazi, tunawasaidia wazazi kupata kipato, na tunawaalika wanaohitimu warudishe kwa jamii.")}</p>
   {give_link("School meals", "Give towards meals", "Changia chakula")}</div>
  <div class="wheels">
   {chair_shot("oldchair", "An old, worn wheelchair with a red wooden tray, standing on sand", "Kiti cha magurudumu cha zamani kilichochakaa, chenye meza nyekundu, juu ya mchanga", "The old wheelchair.", "Kiti cha zamani.")}
@@ -258,23 +266,23 @@ STAGES = (
    "A uniform, and the fees to wear it to class", "Sare, na karo ya kuivaa darasani",
    "A uniform is more than cloth. It tells a child, and everyone watching, that this child belongs in school. We pay school fees, provide uniforms and help students find a place in a good secondary or vocational school.",
    "Sare ni zaidi ya kitambaa. Inamwambia mtoto na kila anayemtazama kwamba mtoto huyu anastahili kuwa shuleni. Tunalipa karo, tunatoa sare na kusaidia wanafunzi kupata nafasi katika shule nzuri ya sekondari au ya ufundi.",
-   give_link("School fees", "Give towards school fees", "Changia karo"))
+   give_link("School fees", "Give towards school fees", "Changia karo"), key="fees")
  + stage(pic("newbooks", "A boy in a maroon MASA shirt receiving new exercise books and pens", "Mvulana akipokea madaftari na kalamu mpya", "Exercise books and pens, handed over one child at a time.", "Madaftari na kalamu, mtoto mmoja baada ya mwingine."),
    "Books of their own, and someone who listens", "Vitabu vyao wenyewe, na mtu wa kuwasikiliza",
    "With books of their own, a child can carry on learning long after the lesson ends. We give learning materials and, just as important, we stay close, with mentorship and coaching as each student grows, all the way into college and work.",
    "Akiwa na vitabu vyake, mtoto anaweza kuendelea kujifunza hata baada ya somo kuisha. Tunatoa vifaa vya masomo na, muhimu vilevile, tunabaki karibu kwa ushauri na uelekezi kila mwanafunzi anapokua, hadi chuoni na kazini.",
-   give_link("Uniforms and stationery", "Give towards books and uniforms", "Changia vitabu na sare"), "rev")
+   give_link("Uniforms and stationery", "Give towards books and uniforms", "Changia vitabu na sare"), "rev", key="books")
  + stage(pic("mothers", "Two young women in maroon MASA shirts standing beside a visitor who holds a baby", "Wasichana wawili wenye fulana za MASA kando ya mgeni aliyebeba mtoto mchanga", "Together at an outreach day.", "Pamoja siku ya ziara."),
    "Young mothers get a second start", "Akina mama wachanga wanaanza upya",
    "Becoming a mother should not be the end of learning. Young mothers get vocational training and hygiene supplies, while their children are cared for and begin early learning.",
    "Kuwa mama hakupaswi kuwa mwisho wa kusoma. Akina mama wachanga hupata mafunzo ya ufundi na vifaa vya usafi, huku watoto wao wakitunzwa na kuanza elimu ya awali.",
-   give_link("Young mothers", "Give towards young mothers", "Changia akina mama wachanga"))
+   give_link("Young mothers", "Give towards young mothers", "Changia akina mama wachanga"), key="mothers")
  + HOME_STAGE
  + stage(pic("student", "A young woman in a maroon MASA shirt smiling, holding a book and a MASA bag", "Msichana mwenye fulana ya MASA akitabasamu, ameshika daftari na mfuko", "Holding her new books.", "Ameshika vitabu vyake vipya.", "tall"),
    "From the classroom to a career", "Kutoka darasani hadi kazini",
    "We equip vocational and university graduates with the knowledge and confidence to build meaningful careers through mentorship and coaching.",
    "Tunawapa wahitimu wa vyuo vya ufundi na vyuo vikuu maarifa na ujasiri wa kujenga taaluma zenye maana kupitia ushauri na uelekezi.",
-   f'<a class="btn pale" href="#involved">{t("Offer to mentor a graduate", "Jitolee kumshauri mhitimu")}</a>', "rev"))
+   f'<a class="btn pale" href="#involved">{t("Offer to mentor a graduate", "Jitolee kumshauri mhitimu")}</a>', "rev", key="work"))
 
 def founder(img, name, short_en, short_sw, more):
     first = name.split()[0]
@@ -289,8 +297,8 @@ VALUE_HTML = "".join(f"<div><dt>{t(a, b)}</dt><dd>{t(c, d)}</dd></div>" for a, b
 
 INDEX = f'''<section class="hero" id="home">
  <div class="words">
-  <h1>{t("Poverty takes away opportunities. We work to give them back.", "Umaskini unaondoa fursa. Tunafanya kazi kuzirudisha.")}</h1>
-  <div><p>{t("We are a Christian, community-driven group supporting 38 students, from PP1 to tertiary level, across 16 schools. In rural Kilifi, a child's schooling can stop for want of fees, a uniform or a meal.", "Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii, tunaosaidia wanafunzi 38, kuanzia PP1 hadi vyuo, katika shule 16. Vijijini Kilifi, masomo ya mtoto yanaweza kukatika kwa kukosa karo, sare au chakula.")}</p>
+  <h1>{word("headline", "Poverty takes away opportunities. We work to give them back.", "Umaskini unaondoa fursa. Tunafanya kazi kuzirudisha.")}</h1>
+  <div><p>{word("intro", "We are a Christian, community-driven group supporting 38 students, from PP1 to tertiary level, across 16 schools. In rural Kilifi, a child's schooling can stop for want of fees, a uniform or a meal.", "Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii, tunaosaidia wanafunzi 38, kuanzia PP1 hadi vyuo, katika shule 16. Vijijini Kilifi, masomo ya mtoto yanaweza kukatika kwa kukosa karo, sare au chakula.", figures=True)}</p>
   <p class="actions"><a class="btn sun" href="give.html">{t("Donate to a child's schooling", "Changia elimu ya mtoto")}</a><a class="btn ghost" href="#kilifi">{t("See why Kilifi", "Tazama kwa nini Kilifi")}</a></p></div>
  </div>
  {book()}
@@ -332,7 +340,7 @@ INDEX = f'''<section class="hero" id="home">
   <div>
    <h2 class="ink">{t("Poverty should not be a reason to miss school.", "Umaskini haupaswi kuwa sababu ya kukosa shule.")}</h2>
    <p class="lead">{t("What started with just two eager children has grown into a movement of hope. That same hunger to learn is still at the heart of everything we do.", "Kilichoanza na watoto wawili tu wenye hamu ya kusoma kimekua na kuwa harakati ya matumaini. Kiu hiyo ya kujifunza bado ndiyo kiini cha kila tunachofanya.")}</p>
-   <p>{t("Today, we support 38 students from PP1 to tertiary level across 16 schools, covering school fees, uniforms, books, and mentorship, alongside training young mothers and helping families with food and shelter. We are a Christian, community-driven group.", "Leo tunasaidia wanafunzi 38 kuanzia PP1 hadi vyuo katika shule 16, kwa karo, sare, vitabu na ushauri, pamoja na kuwafundisha akina mama wachanga na kusaidia familia kwa chakula na makazi. Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii.")}</p>
+   <p>{t("Today, we support 38 students from PP1 to tertiary level across 16 schools, covering school fees, uniforms, books, and mentorship, alongside training young mothers and helping families with food and shelter. We are a Christian, community-driven group.", "Leo tunasaidia wanafunzi 38 kuanzia PP1 hadi vyuo katika shule 16, kwa karo, sare, vitabu na ushauri, pamoja na kuwafundisha akina mama wachanga na kusaidia familia kwa chakula na makazi. Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii.").replace("<span ", "<span data-figures ", 1)}</p>
    <p><a class="btn pale" href="#work">{t("See what we do", "Tazama tunachofanya")}</a></p>
   </div>
   {film("day", 36.4, 48.4, "Video of an outreach day in Kilifi", "Video ya siku ya ziara Kilifi", "One day with the families: books, a wheelchair, singing.", "Siku moja na familia: vitabu, kiti cha magurudumu, na nyimbo.")}
@@ -451,8 +459,8 @@ INDEX = f'''<section class="hero" id="home">
   </div>
 
   <div class="purpose">
-   <div><h3>{t("Our mission", "Dhamira yetu")}</h3><p>{t("To empower children through quality education and a supportive family environment, guided by holistic Kingdom living.", "Kuwawezesha watoto kupitia elimu bora na mazingira ya kifamilia yenye msaada, tukiongozwa na maisha kamili ya Ufalme.")}</p></div>
-   <div><h3>{t("Our vision", "Maono yetu")}</h3><p>{t("To sow the seeds of God's truth in rural communities through education and sustainable livelihood support.", "Kupanda mbegu za kweli ya Mungu katika jamii za vijijini kupitia elimu na njia endelevu za kipato.")}</p></div>
+   <div><h3>{t("Our mission", "Dhamira yetu")}</h3><p>{word("mission", "To empower children through quality education and a supportive family environment, guided by holistic Kingdom living.", "Kuwawezesha watoto kupitia elimu bora na mazingira ya kifamilia yenye msaada, tukiongozwa na maisha kamili ya Ufalme.")}</p></div>
+   <div><h3>{t("Our vision", "Maono yetu")}</h3><p>{word("vision", "To sow the seeds of God's truth in rural communities through education and sustainable livelihood support.", "Kupanda mbegu za kweli ya Mungu katika jamii za vijijini kupitia elimu na njia endelevu za kipato.")}</p></div>
   </div>
 
   <h3 class="mid">{t("Every child matters in God's plan. So we hold to four things.", "Kila mtoto ni muhimu katika mpango wa Mungu. Kwa hiyo tunashikilia mambo manne.")}</h3>
@@ -565,14 +573,32 @@ PRIVACY = f'''<section class="prose"><h1>{t("Privacy policy", "Sera ya faragha")
 {p("What we collect", "Tunachokusanya", "Your name, phone or email and message when you write to us, apply to help or sign up for updates, and your name and email when you donate online.", "Jina, simu au barua pepe na ujumbe unapotuandikia, unapoomba kusaidia au kujiandikisha kwa habari, na jina na barua pepe unapochangia mtandaoni.")}
 {p("Payments", "Malipo", "When online giving opens, Paystack will process M-Pesa and card payments. Card details and M-Pesa PINs never reach this website or MASA.", "Kuchangia mtandaoni kutakapofunguliwa, Paystack itashughulikia malipo ya M-Pesa na kadi. Maelezo ya kadi na PIN za M-Pesa hazifikii tovuti hii wala MASA.")}
 {p("How we use it", "Tunavyoitumia", "To record your gift, send your receipt and reply to you. We do not sell your details. Form messages are delivered by email, through Web3Forms once that service is switched on.", "Kurekodi mchango wako, kutuma risiti na kukujibu. Hatuuzi maelezo yako. Ujumbe wa fomu huletwa kwa barua pepe, kupitia Web3Forms huduma hiyo ikiwashwa.")}
-{p("On your device", "Kwenye kifaa chako", "We remember your language and reading settings in your browser. We set no advertising cookies.", "Tunakumbuka lugha na mipangilio yako ya usomaji kwenye kivinjari. Hatuweki vidakuzi vya matangazo.")}
+{p("Our team's records", "Kumbukumbu za timu yetu", "Our team keeps a private list of gifts received and of people who asked to help, so that we can thank them and call them back. The list is stored privately with GitHub, the service that also hosts this website.", "Timu yetu huweka orodha ya faragha ya michango iliyopokelewa na ya watu walioomba kusaidia, ili tuweze kuwashukuru na kuwapigia simu. Orodha huhifadhiwa kwa faragha katika GitHub, huduma inayohifadhi tovuti hii pia.")}
+{p("Counting visits", "Kuhesabu ziara", "When visitor counting is switched on, we ask you first. If you agree, we count the pages read, the country or area, phone or computer, and the website you came from, using a service called GoatCounter. It uses no cookies and does not tell us your name.", "Kuhesabu wageni kukiwashwa, tunakuuliza kwanza. Ukikubali, tunahesabu kurasa zilizosomwa, nchi au eneo, simu au kompyuta, na tovuti uliyotoka, kwa kutumia huduma inayoitwa GoatCounter. Haitumii vidakuzi na haituambii jina lako.")}
+{p("On your device", "Kwenye kifaa chako", "We remember your language, your reading settings and your answer to the counting question in your browser. We set no advertising cookies.", "Tunakumbuka lugha yako, mipangilio ya usomaji na jibu lako kuhusu kuhesabiwa kwenye kivinjari. Hatuweki vidakuzi vya matangazo.")}
 {p("Photos of children", "Picha za watoto", "A parent or guardian can withdraw consent in writing at any time. Write to us and we will stop using the photo or video in anything new.", "Mzazi au mlezi anaweza kuondoa ridhaa kwa maandishi wakati wowote. Tuandikie nasi tutaacha kutumia picha au video hiyo katika kitu chochote kipya.")}
-{p("Your choices", "Haki zako", f"Ask to see, correct or delete your details by writing to {MAIL}.", f"Omba kuona, kurekebisha au kufuta maelezo yako kwa kuandikia {MAIL}.")}
+{p("Your choices", "Haki zako", f"Ask to see, correct or delete your details by writing to {MAIL}.", f"Omba kuona, kurekebisha au kufuta maelezo yako kwa kuandikia {MAIL}.").replace("<p><span ", "<p><span data-mail ")}
 </section>'''
+
+COOKIES = f'''<section class="prose"><h1>{t("Cookie policy", "Sera ya vidakuzi")}</h1>
+{p("The short version", "Kwa ufupi", "This website sets no cookies of its own and shows no adverts.", "Tovuti hii haiweki vidakuzi vyake yenyewe na haionyeshi matangazo.")}
+{p("What stays on your device", "Kinachobaki kwenye kifaa chako", "Your browser remembers your language, your reading settings and your answer to the counting question, so that you are not asked again. Clearing your browser data removes them.", "Kivinjari chako hukumbuka lugha, mipangilio ya usomaji na jibu lako kuhusu kuhesabiwa, ili usiulizwe tena. Ukifuta data ya kivinjari, vinaondoka.")}
+{p("Counting visits", "Kuhesabu ziara", "When visitor counting is switched on, we ask you first. If you agree, we count the pages read, the country or area, phone or computer, the language you read in, the website you came from, and whether a donate or WhatsApp button was pressed. We use GoatCounter, which uses no cookies and does not tell us your name. If you say no, nothing is counted.", "Kuhesabu wageni kukiwashwa, tunakuuliza kwanza. Ukikubali, tunahesabu kurasa zilizosomwa, nchi au eneo, simu au kompyuta, lugha unayosoma, tovuti uliyotoka, na kama kitufe cha kuchangia au WhatsApp kilibonyezwa. Tunatumia GoatCounter, ambayo haitumii vidakuzi wala haituambii jina lako. Ukikataa, hakuna kinachohesabiwa.")}
+{p("Payments", "Malipo", "When online giving opens, Paystack will handle payments on its own secure window and may use its own cookies there.", "Kuchangia mtandaoni kutakapofunguliwa, Paystack itashughulikia malipo kwenye dirisha lake salama na inaweza kutumia vidakuzi vyake humo.")}
+{p("Other services", "Huduma nyingine", "Buttons that open WhatsApp, Facebook, Instagram, TikTok or a calendar take you to those services, which have their own cookie rules.", "Vitufe vinavyofungua WhatsApp, Facebook, Instagram, TikTok au kalenda vinakupeleka kwenye huduma hizo, zenye sheria zao za vidakuzi.")}
+<h2>{t("Changing your mind", "Kubadilisha uamuzi")}</h2><p>{t("Use Cookie choices at the bottom of any page. It appears once counting is switched on.", "Tumia Chaguo za vidakuzi chini ya ukurasa wowote. Huonekana kuhesabu kukiwashwa.")}</p>
+<p><button class="btn pale" type="button" data-consent hidden>{t("Cookie choices", "Chaguo za vidakuzi")}</button></p>
+</section>'''
+
+CONSENT = f'''<div id="consent" role="region" {aria("Cookie choices", "Chaguo za vidakuzi")} hidden>
+ <p>{t("May we count your visit? No cookies, no names, only what was read and roughly from where.", "Tunaweza kuhesabu ziara yako? Bila vidakuzi, bila majina, ni kile kilichosomwa na takriban kutoka wapi tu.")} <a href="cookies.html">{t("Cookie policy", "Sera ya vidakuzi")}</a></p>
+ <div><button class="btn" type="button" data-answer="yes">{t("Yes, count me", "Ndiyo, nihesabu")}</button><button class="btn pale" type="button" data-answer="no">{t("No thanks", "Hapana, asante")}</button></div>
+</div>'''
 
 PAGES = {"index.html": ("MASA Elimu Kwa Neema: education by grace in Kilifi", INDEX),
          "give.html": ("Donate | MASA Elimu Kwa Neema", GIVE),
-         "privacy.html": ("Privacy policy | MASA Elimu Kwa Neema", PRIVACY)}
+         "privacy.html": ("Privacy policy | MASA Elimu Kwa Neema", PRIVACY),
+         "cookies.html": ("Cookie policy | MASA Elimu Kwa Neema", COOKIES)}
 
 fallback = json.dumps(content, ensure_ascii=False).replace("</", "<\\/")
 
@@ -613,6 +639,7 @@ for name, (title, body) in PAGES.items():
 {body}
 </main>
 {FOOTER}
+{CONSENT}
 <script type="application/json" id="fallback">{fallback}</script>
 <script src="js/search-index.js" defer></script>
 <script src="js/app.js" defer></script>
@@ -631,9 +658,12 @@ def redirect(title, script, to):
 (ROOT / "404.html").write_text(redirect("Page moved | MASA", r'''(function(){
 var base=/github\.io$/.test(location.hostname)?"/"+location.pathname.split("/")[1]+"/":"/";
 var p=location.pathname.slice(base.length-1).toLowerCase();
-var to=/donat|give|sponsor/.test(p)?"give.html":/about|mission|founder|team/.test(p)?"index.html#about":/contact/.test(p)?"index.html#contact":/volunteer|involve|partner/.test(p)?"index.html#involved":/priva/.test(p)?"privacy.html":"index.html";
+var to=/donat|give|sponsor/.test(p)?"give.html":/about|mission|founder|team/.test(p)?"index.html#about":/contact/.test(p)?"index.html#contact":/volunteer|involve|partner/.test(p)?"index.html#involved":/priva/.test(p)?"privacy.html":/cookie/.test(p)?"cookies.html":"index.html";
 addEventListener("DOMContentLoaded",function(){document.querySelector("a").href=base+to});
 location.replace(base+to)})()''', "/"), encoding="utf-8")
+# the built-in wording, so the dashboard starts from what is really on the website
+(ROOT / "admin").mkdir(exist_ok=True)
+(ROOT / "admin/words.json").write_text(json.dumps(WORDS, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
 if MISSING:
     raise SystemExit("Polish wording is missing in words_pl.py for:\n" + "\n".join(repr(m) for m in sorted(MISSING)))
 print("Built", ", ".join(PAGES), "about.html 404.html")

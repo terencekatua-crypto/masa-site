@@ -334,3 +334,27 @@ PL.update({
  "Donate to this fundraiser": "Wesprzyj tę zbiórkę",
  "Share it on WhatsApp": "Udostępnij na WhatsApp"
 })
+
+# visitor counting and cookie pages
+PL.update({
+ "Cookie policy": "Polityka plików cookie",
+ "Cookie choices": "Ustawienia cookie",
+ "Our team's records": "Notatki naszego zespołu",
+ "Our team keeps a private list of gifts received and of people who asked to help, so that we can thank them and call them back. The list is stored privately with GitHub, the service that also hosts this website.": "Nasz zespół prowadzi prywatną listę otrzymanych darów oraz osób, które zaoferowały pomoc, aby móc im podziękować i oddzwonić. Lista jest przechowywana prywatnie w serwisie GitHub, który utrzymuje także tę stronę.",
+ "Counting visits": "Liczenie odwiedzin",
+ "When visitor counting is switched on, we ask you first. If you agree, we count the pages read, the country or area, phone or computer, and the website you came from, using a service called GoatCounter. It uses no cookies and does not tell us your name.": "Gdy liczenie odwiedzin jest włączone, najpierw pytamy o zgodę. Jeśli się zgodzisz, liczymy przeczytane strony, kraj lub region, telefon albo komputer oraz stronę, z której przyszedłeś, za pomocą usługi GoatCounter. Nie używa ona plików cookie i nie podaje nam Twojego nazwiska.",
+ "We remember your language, your reading settings and your answer to the counting question in your browser. We set no advertising cookies.": "W Twojej przeglądarce zapamiętujemy język, ustawienia czytania i odpowiedź na pytanie o liczenie. Nie używamy reklamowych plików cookie.",
+ "The short version": "W skrócie",
+ "This website sets no cookies of its own and shows no adverts.": "Ta strona nie zapisuje własnych plików cookie i nie wyświetla reklam.",
+ "What stays on your device": "Co zostaje na Twoim urządzeniu",
+ "Your browser remembers your language, your reading settings and your answer to the counting question, so that you are not asked again. Clearing your browser data removes them.": "Przeglądarka pamięta język, ustawienia czytania i Twoją odpowiedź o liczeniu, żeby nie pytać ponownie. Wyczyszczenie danych przeglądarki je usuwa.",
+ "When visitor counting is switched on, we ask you first. If you agree, we count the pages read, the country or area, phone or computer, the language you read in, the website you came from, and whether a donate or WhatsApp button was pressed. We use GoatCounter, which uses no cookies and does not tell us your name. If you say no, nothing is counted.": "Gdy liczenie odwiedzin jest włączone, najpierw pytamy o zgodę. Jeśli się zgodzisz, liczymy przeczytane strony, kraj lub region, telefon albo komputer, język czytania, stronę, z której przyszedłeś, oraz to, czy naciśnięto przycisk wpłaty lub WhatsApp. Używamy usługi GoatCounter, która nie korzysta z plików cookie i nie podaje nam Twojego nazwiska. Jeśli odmówisz, nic nie jest liczone.",
+ "When online giving opens, Paystack will handle payments on its own secure window and may use its own cookies there.": "Po uruchomieniu wpłat online płatności obsłuży Paystack w swoim bezpiecznym oknie i może tam używać własnych plików cookie.",
+ "Other services": "Inne usługi",
+ "Buttons that open WhatsApp, Facebook, Instagram, TikTok or a calendar take you to those services, which have their own cookie rules.": "Przyciski otwierające WhatsApp, Facebooka, Instagram, TikTok lub kalendarz przenoszą do tych usług, które mają własne zasady dotyczące plików cookie.",
+ "Changing your mind": "Zmiana decyzji",
+ "Use Cookie choices at the bottom of any page. It appears once counting is switched on.": "Użyj „Ustawień cookie” na dole dowolnej strony. Pojawiają się po włączeniu liczenia.",
+ "May we count your visit? No cookies, no names, only what was read and roughly from where.": "Czy możemy policzyć Twoją wizytę? Bez plików cookie i bez nazwisk, tylko co przeczytano i mniej więcej skąd.",
+ "Yes, count me": "Tak, policzcie mnie",
+ "No thanks": "Nie, dziękuję"
+})

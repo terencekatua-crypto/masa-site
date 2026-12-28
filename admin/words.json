@@ -1,0 +1,47 @@
+{
+ "home": {
+  "en": "A hungry child cannot give a lesson their full attention, and a family without safe shelter struggles to keep a child in school. We help families with food and shelter, support parents to earn a living, and invite those who finish to give back.",
+  "sw": "Mtoto mwenye njaa hawezi kuzingatia somo kikamilifu, na familia isiyo na makazi salama hupata shida kumweka mtoto shuleni. Tunasaidia familia kwa chakula na makazi, tunawasaidia wazazi kupata kipato, na tunawaalika wanaohitimu warudishe kwa jamii.",
+  "pl": "Głodne dziecko nie potrafi w pełni skupić się na lekcji, a rodzinie bez bezpiecznego dachu trudno utrzymać dziecko w szkole. Pomagamy rodzinom w sprawach żywności i schronienia, wspieramy rodziców w zarabianiu na życie i zapraszamy absolwentów, by sami pomagali innym."
+ },
+ "fees": {
+  "en": "A uniform is more than cloth. It tells a child, and everyone watching, that this child belongs in school. We pay school fees, provide uniforms and help students find a place in a good secondary or vocational school.",
+  "sw": "Sare ni zaidi ya kitambaa. Inamwambia mtoto na kila anayemtazama kwamba mtoto huyu anastahili kuwa shuleni. Tunalipa karo, tunatoa sare na kusaidia wanafunzi kupata nafasi katika shule nzuri ya sekondari au ya ufundi.",
+  "pl": "Mundurek to więcej niż materiał. Mówi dziecku i wszystkim wokół, że jego miejsce jest w szkole. Opłacamy czesne, dajemy mundurki i pomagamy uczniom dostać się do dobrej szkoły średniej lub zawodowej."
+ },
+ "books": {
+  "en": "With books of their own, a child can carry on learning long after the lesson ends. We give learning materials and, just as important, we stay close, with mentorship and coaching as each student grows, all the way into college and work.",
+  "sw": "Akiwa na vitabu vyake, mtoto anaweza kuendelea kujifunza hata baada ya somo kuisha. Tunatoa vifaa vya masomo na, muhimu vilevile, tunabaki karibu kwa ushauri na uelekezi kila mwanafunzi anapokua, hadi chuoni na kazini.",
+  "pl": "Mając własne książki, dziecko może uczyć się długo po lekcji. Dajemy materiały do nauki i, co równie ważne, jesteśmy blisko: jako mentorzy i opiekunowie, gdy uczeń dorasta, aż po studia i pracę."
+ },
+ "mothers": {
+  "en": "Becoming a mother should not be the end of learning. Young mothers get vocational training and hygiene supplies, while their children are cared for and begin early learning.",
+  "sw": "Kuwa mama hakupaswi kuwa mwisho wa kusoma. Akina mama wachanga hupata mafunzo ya ufundi na vifaa vya usafi, huku watoto wao wakitunzwa na kuanza elimu ya awali.",
+  "pl": "Macierzyństwo nie powinno kończyć nauki. Młode mamy dostają szkolenie zawodowe i środki higieniczne, a ich dzieci są pod opieką i zaczynają wczesną edukację."
+ },
+ "work": {
+  "en": "We equip vocational and university graduates with the knowledge and confidence to build meaningful careers through mentorship and coaching.",
+  "sw": "Tunawapa wahitimu wa vyuo vya ufundi na vyuo vikuu maarifa na ujasiri wa kujenga taaluma zenye maana kupitia ushauri na uelekezi.",
+  "pl": "Dajemy absolwentom szkół zawodowych i uczelni wiedzę i pewność siebie, by dzięki mentoringowi i coachingowi budowali wartościowe kariery."
+ },
+ "headline": {
+  "en": "Poverty takes away opportunities. We work to give them back.",
+  "sw": "Umaskini unaondoa fursa. Tunafanya kazi kuzirudisha.",
+  "pl": "Bieda odbiera szanse. Pracujemy, by je przywracać."
+ },
+ "intro": {
+  "en": "We are a Christian, community-driven group supporting 38 students, from PP1 to tertiary level, across 16 schools. In rural Kilifi, a child's schooling can stop for want of fees, a uniform or a meal.",
+  "sw": "Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii, tunaosaidia wanafunzi 38, kuanzia PP1 hadi vyuo, katika shule 16. Vijijini Kilifi, masomo ya mtoto yanaweza kukatika kwa kukosa karo, sare au chakula.",
+  "pl": "Jesteśmy chrześcijańską grupą działającą razem ze społecznością. Wspieramy 38 uczniów i studentów, od zerówki po studia, w 16 szkołach. Na wsi w Kilifi nauka dziecka może się urwać z braku czesnego, mundurka lub posiłku."
+ },
+ "mission": {
+  "en": "To empower children through quality education and a supportive family environment, guided by holistic Kingdom living.",
+  "sw": "Kuwawezesha watoto kupitia elimu bora na mazingira ya kifamilia yenye msaada, tukiongozwa na maisha kamili ya Ufalme.",
+  "pl": "Wzmacniać dzieci przez dobrą edukację i wspierające środowisko rodzinne, kierując się pełnią życia w Bożym Królestwie."
+ },
+ "vision": {
+  "en": "To sow the seeds of God's truth in rural communities through education and sustainable livelihood support.",
+  "sw": "Kupanda mbegu za kweli ya Mungu katika jamii za vijijini kupitia elimu na njia endelevu za kipato.",
+  "pl": "Siać ziarna Bożej prawdy w wiejskich społecznościach przez edukację i trwałe wsparcie w zarabianiu na życie."
+ }
+}
