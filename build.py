@@ -29,6 +29,10 @@ def word(key, en, sw, figures=False):
     extra = " data-figures" if figures else ""
     return t(en, sw).replace("<span ", f'<span data-word="{key}"{extra} ', 1)
 
+def figure(en, sw):
+    """A count that follows "Our numbers"."""
+    return t(en, sw).replace("<span ", "<span data-figures ", 1)
+
 def aria(en, sw):
     """An aria-label in three languages."""
     return f'aria-label="{html.escape(en)}" data-sw-label="{html.escape(sw)}" data-pl-label="{html.escape(pl(en))}"'
@@ -102,7 +106,7 @@ FOOTER = f'''<footer>
  <div class="cols">
   <div><img src="images/logo-mark.svg" alt="" width="96" height="67" class="footmark"><p>{t("Education by grace, for children and families in rural Kilifi.", "Elimu kwa neema, kwa watoto na familia vijijini Kilifi.")}</p></div>
   <div><h2>{t("Talk to us", "Wasiliana nasi")}</h2>
-   <p><a data-wa href="https://wa.me/{WA}">{t("Message us on WhatsApp", "Tutumie ujumbe WhatsApp")}</a><br><a data-c="phone" href="tel:+254722755976">+254 722 755 976</a><br><a data-c="phone2" href="tel:+48794539381">+48 794 539 381</a><br><a data-c="email" href="mailto:{MAIL}">{MAIL}</a><br><span data-c="address">Obed Edom, Syokimau, Machakos</span></p></div>
+   <p><a data-wa href="https://wa.me/{WA}">{t("Chat with us on WhatsApp", "Zungumza nasi kwa WhatsApp")}</a></p><div class="pays dark"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="who" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="who" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div><p><a data-c="email" href="mailto:{MAIL}">{MAIL}</a><br><span data-c="address">Obed Edom, Syokimau, Machakos</span></p></div>
   <div><h2>{t("Follow and share", "Fuatilia na usambaze")}</h2>
    <p><a href="https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/" target="_blank" rel="noopener" data-social="Facebook">Facebook</a><br><a href="https://www.instagram.com/masaelimukwaneema" target="_blank" rel="noopener" data-social="Instagram">Instagram</a><br><a href="https://www.tiktok.com/@elimu.kwa.neema" target="_blank" rel="noopener" data-social="TikTok">TikTok</a><br><button class="linklike" type="button" data-share>{t("Share this page", "Sambaza ukurasa huu")}</button><br><a href="privacy.html">{t("Privacy policy", "Sera ya faragha")}</a><br><a href="cookies.html">{t("Cookie policy", "Sera ya vidakuzi")}</a><br><button class="linklike" type="button" data-consent hidden>{t("Cookie choices", "Chaguo za vidakuzi")}</button></p></div>
  </div>
@@ -125,7 +129,7 @@ FOOTER = f'''<footer>
 def giving_strip(ident="strip"):
     return f'''<form class="strip" id="{ident}" action="give.html">
  <fieldset class="cur"><legend>{t("Give in", "Changia kwa")}</legend><div class="slide">
-  <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>US$</span></label></div></fieldset>
+  <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label><label><input type="radio" name="cur" value="EUR"><span>EUR</span></label></div></fieldset>
  <fieldset class="amounts"><legend>{t("Choose an amount", "Chagua kiasi")}</legend><div data-amounts></div></fieldset>
  <label class="other">{t("Or type your own", "Au andika kiasi chako")}<input name="other" type="number" inputmode="numeric" min="1" {ph("e.g. 1500", "mf. 1500")}></label>
  <button class="btn" data-givelabel>{t("Continue to donate", "Endelea kuchangia")}</button>
@@ -263,7 +267,7 @@ HOME_STAGE = f'''<article class="stage home">
 
 STAGES = (
  stage(pic("sixsiblings", "Six children in new pink school uniforms inside a uniform shop", "Watoto sita wakiwa na sare mpya za pinki dukani", "New uniforms, fitted at the shop.", "Sare mpya, zikipimwa dukani.", "tall"),
-   "A uniform, and the fees to wear it to class", "Sare, na karo ya kuivaa darasani",
+   "Showing up with Dignity", "Kujitokeza kwa heshima",
    "A uniform is more than cloth. It tells a child, and everyone watching, that this child belongs in school. We pay school fees, provide uniforms and help students find a place in a good secondary or vocational school.",
    "Sare ni zaidi ya kitambaa. Inamwambia mtoto na kila anayemtazama kwamba mtoto huyu anastahili kuwa shuleni. Tunalipa karo, tunatoa sare na kusaidia wanafunzi kupata nafasi katika shule nzuri ya sekondari au ya ufundi.",
    give_link("School fees", "Give towards school fees", "Changia karo"), key="fees")
@@ -297,9 +301,14 @@ VALUE_HTML = "".join(f"<div><dt>{t(a, b)}</dt><dd>{t(c, d)}</dd></div>" for a, b
 
 INDEX = f'''<section class="hero" id="home">
  <div class="words">
-  <h1>{word("headline", "Poverty takes away opportunities. We work to give them back.", "Umaskini unaondoa fursa. Tunafanya kazi kuzirudisha.")}</h1>
-  <div><p>{word("intro", "We are a Christian, community-driven group supporting 38 students, from PP1 to tertiary level, across 16 schools. In rural Kilifi, a child's schooling can stop for want of fees, a uniform or a meal.", "Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii, tunaosaidia wanafunzi 38, kuanzia PP1 hadi vyuo, katika shule 16. Vijijini Kilifi, masomo ya mtoto yanaweza kukatika kwa kukosa karo, sare au chakula.", figures=True)}</p>
-  <p class="actions"><a class="btn sun" href="give.html">{t("Donate to a child's schooling", "Changia elimu ya mtoto")}</a><a class="btn ghost" href="#kilifi">{t("See why Kilifi", "Tazama kwa nini Kilifi")}</a></p></div>
+  <div class="lead-col"><h1>{word("headline", "Poverty takes away opportunities. Education brings them back.", "Umaskini unaondoa fursa. Elimu inazirudisha.")}</h1>
+   <p class="actions"><a class="btn sun" href="give.html">{t("Donate to a child's schooling", "Changia elimu ya mtoto")}</a><a class="btn ghost" href="#kilifi">{t("See why Kilifi", "Tazama kwa nini Kilifi")}</a></p></div>
+  <aside class="whoc"><h2>{t("Who we are", "Sisi ni nani")}</h2>
+   <p class="say">{word("intro", "A Christian, community-driven group keeping children in school.", "Kundi la Kikristo linaloendeshwa na jamii, linalosaidia watoto kubaki shuleni.")}</p>
+   <div class="leaves" data-leaves aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg></div>
+   <p class="whocount"><b>{figure("38 students", "wanafunzi 38")}</b> {t("in", "katika")} <b>{figure("16 schools", "shule 16")}</b>{t(", from PP1 to tertiary level.", ", kuanzia PP1 hadi elimu ya juu.")} <span data-leafline>{t("One leaf for each of them.", "Jani moja kwa kila mmoja.")}</span></p>
+   <p class="lbl">{t("In rural Kilifi, schooling can stop for want of", "Vijijini Kilifi, masomo yanaweza kukatika kwa kukosa")}</p>
+   <ul class="need"><li>{t("fees", "karo")}</li><li>{t("a uniform", "sare")}</li><li>{t("a meal", "chakula")}</li></ul></aside>
  </div>
  {book()}
  {giving_strip()}
@@ -385,7 +394,7 @@ INDEX = f'''<section class="hero" id="home">
      </div>
      <div class="room" id="room" aria-hidden="true"></div>
     </div>
-    {pic("meeting", "Families and students seated on blue chairs under palm trees at a community meeting", "Familia na wanafunzi wameketi kwenye viti vya bluu chini ya minazi", "A community meeting under the palms.", "Mkutano wa jamii chini ya minazi.", "soft")}
+    <figure class="withline">{pic("meeting", "Families and students seated on blue chairs under palm trees at a community meeting", "Familia na wanafunzi wameketi kwenye viti vya bluu chini ya minazi", "A community meeting under the palms.", "Mkutano wa jamii chini ya minazi.", "soft")}<figcaption>{word("parents", "Our parents, Mary and Samuel, support us in spirit.", "Wazazi wetu, Mary na Samuel, wanatuunga mkono kiroho.")}</figcaption></figure>
    </div>
    <p class="source">{t("Sources:", "Vyanzo:")} <a href="https://kippra.or.ke/wp-content/uploads/2024/09/Kilifi-County-Labour-Productivity.pdf">KIPPRA, Kilifi</a>, <a href="https://kippra.or.ke/wp-content/uploads/2024/09/Nairobi-County-Labour-Productivity.pdf">KIPPRA, Nairobi</a>. {t("Secondary enrolment is the net rate; some older children are still in primary school.", "Usajili wa sekondari ni kiwango halisi; baadhi ya watoto wakubwa bado wako shule ya msingi.")}</p>
   </div>
@@ -469,7 +478,7 @@ INDEX = f'''<section class="hero" id="home">
   <h3 class="mid">{t("Our founders", "Waanzilishi wetu")}</h3>
   <div class="founders">
   {founder("molly", "Molly Abudho Katei", "Co-founder. Brings project planning and workforce management experience from across the Middle East and Africa.", "Mwanzilishi mwenza. Ana uzoefu wa kupanga miradi na usimamizi wa wafanyakazi Mashariki ya Kati na Afrika.", ("Molly holds a Master's in Project Planning and Management from the University of Nairobi and a Bachelor's in Business Administration (Marketing) from Kenya Methodist University. She has served in senior roles at a leading global technology company, earning several Service Excellence Awards. Her leadership is grounded in faith, resilience and service.", "Molly ana Shahada ya Uzamili katika Upangaji na Usimamizi wa Miradi kutoka Chuo Kikuu cha Nairobi, na Shahada ya Usimamizi wa Biashara (Masoko) kutoka Kenya Methodist University. Amehudumu katika nafasi za juu kwenye kampuni kubwa ya teknolojia ya kimataifa na kupata tuzo kadhaa za huduma bora. Uongozi wake umejengwa juu ya imani, uvumilivu na utumishi."))}
-  {founder("marcella", "Marcella Riwo Abudho", "Co-founder. An academic and community leader, lecturing at Pwani University and studying for a doctorate in Szczecin.", "Mwanzilishi mwenza. Msomi na kiongozi wa jamii, mhadhiri Chuo Kikuu cha Pwani na mwanafunzi wa uzamivu Szczecin.", ("Marcella is a doctoral candidate in management and quality sciences at the University of Szczecin. She holds an MBA in Strategic Management and a First Class Bachelor's in Business Management and IT from Kabarak University, and has published in international journals.", "Marcella ni mwanafunzi wa uzamivu wa sayansi ya usimamizi na ubora katika Chuo Kikuu cha Szczecin. Ana MBA ya Usimamizi wa Kimkakati na Shahada ya daraja la kwanza ya Usimamizi wa Biashara na TEHAMA kutoka Chuo Kikuu cha Kabarak, na amechapisha makala katika majarida ya kimataifa."))}
+  {founder("marcella", "Marcella Riwo Abudho", "Co-founder. An academic and community leader, lecturing at Pwani University and studying for a doctorate in Szczecin, Poland.", "Mwanzilishi mwenza. Msomi na kiongozi wa jamii, mhadhiri Chuo Kikuu cha Pwani na mwanafunzi wa uzamivu Szczecin, Poland.", ("Marcella is a doctoral candidate in management and quality sciences at the University of Szczecin. She holds an MBA in Strategic Management and a First Class Bachelor's in Business Management and IT from Kabarak University, and has published in international journals.", "Marcella ni mwanafunzi wa uzamivu wa sayansi ya usimamizi na ubora katika Chuo Kikuu cha Szczecin. Ana MBA ya Usimamizi wa Kimkakati na Shahada ya daraja la kwanza ya Usimamizi wa Biashara na TEHAMA kutoka Chuo Kikuu cha Kabarak, na amechapisha makala katika majarida ya kimataifa."))}
   </div>
 
   <div class="split protect top-align" id="protect">
@@ -531,19 +540,21 @@ GIVE = f'''<section class="givepage">
   <h1>{t("Help a child stay in school", "Msaidie mtoto abaki shuleni")}</h1>
   <p class="lead">{t("Fees, a uniform, books, a meal. Choose what you want your gift to do.", "Karo, sare, vitabu, chakula. Chagua unachotaka mchango wako ufanye.")}</p>
   {pic("student", "A young woman in a maroon MASA shirt smiling, holding a book and a MASA bag", "Msichana mwenye fulana ya MASA akitabasamu, ameshika daftari na mfuko", "Holding her new books.", "Ameshika vitabu vyake vipya.", "soft givephoto", True)}
-  <p><a data-wa href="https://wa.me/{WA}">{t("Questions about giving? Message us on WhatsApp", "Una swali kuhusu kuchangia? Tutumie ujumbe WhatsApp")}</a></p>
+  <p><a data-wa href="https://wa.me/{WA}">{t("Questions about giving? Chat with us on WhatsApp", "Una swali kuhusu kuchangia? Zungumza nasi kwa WhatsApp")}</a></p>
+  <div class="pays light"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="who" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="who" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div>
  </div>
  <div class="panel">
   <form id="donate" novalidate>
    <p class="closed" id="closed" hidden><b>{t("Online giving is being set up.", "Mfumo wa kuchangia mtandaoni unaandaliwa.")}</b> {t("No money is taken on this page. Tell us what you would like to give and we will reply with how.", "Hakuna pesa inayotozwa kwenye ukurasa huu. Tuambie unachotaka kutoa nasi tutakujibu jinsi ya kufanya.")}</p>
+   <p class="closed" id="abroad" hidden>{t("This page does not take PLN or EUR payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya PLN au EUR. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
    <fieldset class="cur"><legend>{t("Currency", "Sarafu")}</legend><div class="slide">
-    <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label>
-    <label><input type="radio" name="cur" value="USD"><span>US$</span></label></div></fieldset>
+    <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label><label><input type="radio" name="cur" value="EUR"><span>EUR</span></label></div></fieldset>
    <fieldset class="amounts"><legend>{t("Amount", "Kiasi")}</legend><div data-amounts></div></fieldset>
    <label>{t("Another amount", "Kiasi kingine")}<input name="other" type="number" inputmode="numeric" min="1" {ph("e.g. 1500", "mf. 1500")}></label>
    {choices("for", "Use my gift for", "Tumia mchango wangu kwa", [("Where most needed", "Where it is needed most", "Penye hitaji kubwa zaidi"), ("School fees", "School fees", "Karo"), ("Uniforms and stationery", "Uniforms and stationery", "Sare na vifaa"), ("School meals", "School meals", "Chakula shuleni"), ("Young mothers", "Young mothers", "Akina mama wachanga")])}
    <fieldset class="how"><legend>{t("How would you like to pay?", "Ungependa kulipa vipi?")}</legend><div>
-     <label><input type="radio" name="method" value="mpesa" checked><span><b>M-Pesa</b><small>{t("Shillings", "Shilingi")}</small></span></label>
+     <label><input type="radio" name="method" value="mpesa" checked><span><b>M-Pesa</b><img class="mpesa" src="images/mpesa.png" alt="" width="60" height="31"><small>{t("Shillings", "Shilingi")}</small></span></label>
+     <label class="m-blik"><input type="radio" name="method" value="blik"><span><b>BLIK</b><img class="blik" src="images/blik.png" alt="" width="50" height="30"><small>{t("Send to", "Tuma kwa")} <span data-c="blik">+48 794 539 381</span>, <span data-c="blik_name">Marcella Abudho</span></small></span></label>
      <label><input type="radio" name="method" value="card"><span><b>{t("Credit or debit card", "Kadi ya mkopo au ya benki")}</b><small>{t("Shillings or dollars", "Shilingi au dola")}</small></span></label></div>
      <p class="paid">{t("M-Pesa and card payments are handled by Paystack.", "Malipo ya M-Pesa na kadi yanashughulikiwa na Paystack.")}</p>
      <p class="note" id="switched" role="status"></p></fieldset>
@@ -631,6 +642,7 @@ for name, (title, body) in PAGES.items():
 <meta name="theme-color" content="#4d0a19">
 <link rel="icon" href="images/logo-mark.svg" type="image/svg+xml">
 <link rel="preload" href="fonts/young-serif-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="css/style.css">
 </head>
 <body class="page-{name[:-5]}">
@@ -642,7 +654,7 @@ for name, (title, body) in PAGES.items():
 {CONSENT}
 <script type="application/json" id="fallback">{fallback}</script>
 <script src="js/search-index.js" defer></script>
-<script src="js/app.js" defer></script>
+<script src="js/app.js" defer onerror="document.documentElement.classList.remove('js')"></script>
 </body>
 </html>
 ''', encoding="utf-8")

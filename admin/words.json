@@ -25,14 +25,19 @@
   "pl": "Dajemy absolwentom szkół zawodowych i uczelni wiedzę i pewność siebie, by dzięki mentoringowi i coachingowi budowali wartościowe kariery."
  },
  "headline": {
-  "en": "Poverty takes away opportunities. We work to give them back.",
-  "sw": "Umaskini unaondoa fursa. Tunafanya kazi kuzirudisha.",
-  "pl": "Bieda odbiera szanse. Pracujemy, by je przywracać."
+  "en": "Poverty takes away opportunities. Education brings them back.",
+  "sw": "Umaskini unaondoa fursa. Elimu inazirudisha.",
+  "pl": "Ubóstwo odbiera szanse. Edukacja je przywraca."
  },
  "intro": {
-  "en": "We are a Christian, community-driven group supporting 38 students, from PP1 to tertiary level, across 16 schools. In rural Kilifi, a child's schooling can stop for want of fees, a uniform or a meal.",
-  "sw": "Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii, tunaosaidia wanafunzi 38, kuanzia PP1 hadi vyuo, katika shule 16. Vijijini Kilifi, masomo ya mtoto yanaweza kukatika kwa kukosa karo, sare au chakula.",
-  "pl": "Jesteśmy chrześcijańską grupą działającą razem ze społecznością. Wspieramy 38 uczniów i studentów, od zerówki po studia, w 16 szkołach. Na wsi w Kilifi nauka dziecka może się urwać z braku czesnego, mundurka lub posiłku."
+  "en": "A Christian, community-driven group keeping children in school.",
+  "sw": "Kundi la Kikristo linaloendeshwa na jamii, linalosaidia watoto kubaki shuleni.",
+  "pl": "Chrześcijańska, oddolna grupa, która pomaga dzieciom zostać w szkole."
+ },
+ "parents": {
+  "en": "Our parents, Mary and Samuel, support us in spirit.",
+  "sw": "Wazazi wetu, Mary na Samuel, wanatuunga mkono kiroho.",
+  "pl": "Nasi rodzice, Mary i Samuel, wspierają nas duchem."
  },
  "mission": {
   "en": "To empower children through quality education and a supportive family environment, guided by holistic Kingdom living.",

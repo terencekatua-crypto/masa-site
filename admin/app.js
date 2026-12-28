@@ -23,7 +23,7 @@ var ICON = {
 function ic(n){ return '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="'+(ICON[n]||ICON.trophy)+'"/></svg>'; }
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 function num(v){ var n=Number(String(v==null?'':v).replace(/[,\s]/g,'')); return isFinite(n)?n:0; }
-function money(n){ return 'KSh '+num(n).toLocaleString('en-KE'); }
+function money(n,cur){ return (cur||'KSh')+' '+num(n).toLocaleString('en-KE'); }
 var MONTHS=['January','February','March','April','May','June','July','August','September','October','November','December'];
 var NOW=new Date();
 function iso(d){ return d.getFullYear()+'-'+('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2); }
@@ -82,8 +82,8 @@ function change(repo,path,mutate,message,empty,tries){
 
 /* ---------- what is saved ---------- */
 var SITE=null, REC=null, RECSTATE='', WORDS={};
-var BUILT={phone2:'+48 794 539 381',address:'Obed Edom, Syokimau, Machakos',instagram:'https://www.instagram.com/masaelimukwaneema',facebook:'https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/',tiktok:'https://www.tiktok.com/@elimu.kwa.neema'};
-var WKEYS=['headline','intro','mission','vision','fees','books','mothers','home','work'];
+var BUILT={mpesa:'+254 722 755 976',mpesa_name:'Molly Katei',blik:'+48 794 539 381',blik_name:'Marcella Abudho',address:'Obed Edom, Syokimau, Machakos',instagram:'https://www.instagram.com/masaelimukwaneema',facebook:'https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/',tiktok:'https://www.tiktok.com/@elimu.kwa.neema'};
+var WKEYS=['headline','intro','parents','mission','vision','fees','books','mothers','home','work'];
 var EMPTYREC={gifts:[],people:[],counting_key:''};
 var STORE={events:'events',quotes:'stories',stars:'allstars',photos:'gallery',faq:'faq',partners:'partners',reports:'reports'};
 var STATES={'':'Upcoming',postponed:'Postponed',completed:'Completed'};
@@ -115,7 +115,7 @@ function view(){
   var c=s.contacts||{}, st=s.settings||{};
   d.contacts={on:true,whatsapp:st.whatsapp?'+'+String(st.whatsapp).replace(/\D/g,''):'',email:st.email||''};
   Object.keys(BUILT).forEach(function(k){ d.contacts[k]=c[k]||BUILT[k]; });
-  d.gifts=withIds(REC.gifts).map(clone); d.people=withIds(REC.people).map(clone);
+  d.gifts=withIds(REC.gifts).map(clone); d.gifts.forEach(function(g){ g.currency=g.currency||'KSh'; }); d.people=withIds(REC.people).map(clone);
   DATA=d;
 }
 
@@ -143,7 +143,7 @@ var AREA={
    fields:[f('image','Photo','photo',{req:1}),f('alt','Say what the photo shows','text',{req:1,tr:1,ph:'e.g. Students receiving new books'}),f('consent','Everyone in it (or a parent) has agreed','consent')],
    title:function(d){return d.alt;},sub:function(){return 'Photo';}},
  words:{name:'Website words',one:'wording',web:true,noHide:1,about:'The main sentences on your website. Change them when your work changes.',
-   fields:[f('headline','Big heading at the top','text',{req:1,tr:1}),f('intro','The first paragraph','area',{req:1,tr:1,hint:'If you change this, check the student and school numbers in it.'}),f('mission','Our mission','area',{req:1,tr:1}),f('vision','Our vision','area',{req:1,tr:1}),f('fees','Uniforms and school fees','area',{req:1,tr:1}),f('books','Books and mentorship','area',{req:1,tr:1}),f('mothers','Young mothers','area',{req:1,tr:1}),f('home','Food and shelter','area',{req:1,tr:1}),f('work','From the classroom to a career','area',{req:1,tr:1})]},
+   fields:[f('headline','Big heading at the top','text',{req:1,tr:1}),f('intro','Who we are, the large sentence','area',{req:1,tr:1,hint:'The student and school counts under it follow "Our numbers".'}),f('parents','Line under the Kilifi meeting photo','text',{req:1,tr:1}),f('mission','Our mission','area',{req:1,tr:1}),f('vision','Our vision','area',{req:1,tr:1}),f('fees','Uniforms and school fees','area',{req:1,tr:1}),f('books','Books and mentorship','area',{req:1,tr:1}),f('mothers','Young mothers','area',{req:1,tr:1}),f('home','Food and shelter','area',{req:1,tr:1}),f('work','From the classroom to a career','area',{req:1,tr:1})]},
  faq:{name:'Questions people ask',one:'question',list:true,web:true,about:'Answers to what donors and parents ask you most.',
    fields:[f('q','Question','text',{req:1,tr:1}),f('a','Answer','area',{req:1,tr:1})],title:function(d){return d.q;},sub:function(d){var a=d.a||'';return a.slice(0,70)+(a.length>70?'\u2026':'');}},
  partners:{name:'Partners',one:'partner',list:true,web:true,about:'Organisations that stand with MASA. Ask them before you list them.',
@@ -151,13 +151,13 @@ var AREA={
  reports:{name:'Reports and accounts',one:'report',list:true,web:true,about:'Documents that show donors where money goes.',
    fields:[f('title','Title','text',{req:1,tr:1,ph:'e.g. Annual report 2026'}),f('file','The document (PDF)','file',{req:1})],title:function(d){return d.title;},sub:function(d){return d.file;}},
  gifts:{name:'Gifts',one:'gift',list:true,about:'Write down each gift so nobody is forgotten. Only your team sees this.',
-   fields:[f('date','Date received','date',{req:1,def:TODAY}),f('name','Who gave','text',{ph:'Leave empty if they did not say'}),f('amount','Amount in shillings','number',{req:1,ph:'e.g. 2500'}),f('how','How it came','choice',{opts:['M-Pesa','Card','Bank','Cash','Goods'],req:1}),f('purpose','What it is for','choice',{opts:['Where most needed','School fees','Uniforms','Books','Young mothers','Fundraiser'],def:'Where most needed'}),f('thanked','We have said thank you','consent')],
-   title:function(d){return money(d.amount)+' from '+(d.name||'someone');},sub:function(d){return [niceDate(d.date),d.how,d.purpose].join(' \u00b7 ');}},
+   fields:[f('date','Date received','date',{req:1,def:TODAY}),f('name','Who gave','text',{ph:'Leave empty if they did not say'}),f('currency','Currency','choice',{opts:['KSh','USD','PLN','EUR'],def:'KSh',req:1}),f('amount','Amount','number',{req:1,ph:'e.g. 2500'}),f('how','How it came','choice',{opts:['M-Pesa','BLIK','Card','Bank','Cash','Goods'],req:1}),f('purpose','What it is for','choice',{opts:['Where most needed','School fees','Uniforms','Books','Young mothers','Fundraiser'],def:'Where most needed'}),f('thanked','We have said thank you','consent')],
+   title:function(d){return money(d.amount,d.currency)+' from '+(d.name||'someone');},sub:function(d){return [niceDate(d.date),d.how,d.purpose].join(' \u00b7 ');}},
  people:{name:'People to call back',one:'person',list:true,about:'People who asked to volunteer, mentor or partner. Their messages arrive in your email or on WhatsApp; note them here so none are missed.',
    fields:[f('name','Name','text',{req:1}),f('phone','Phone or email','text',{req:1}),f('want','What they want','choice',{opts:['Volunteer','Mentor a student','Partner as an organisation','Give','Join an event','Something else'],req:1}),f('note','Notes','area'),f('status','Where are you with them?','choice',{opts:['New','Contacted','Joined'],def:'New'}),f('date','Date they asked','date',{def:TODAY})],
    title:function(d){return d.name;},sub:function(d){return d.want+' \u00b7 '+niceDate(d.date);}},
  contacts:{name:'Contacts and social media',one:'contact details',web:true,noHide:1,about:'These appear at the bottom of your website and on the WhatsApp buttons.',
-   fields:[f('whatsapp','WhatsApp number','text',{req:1,hint:'With the country code, like +254 722 000 000.'}),f('phone2','Second phone number','text'),f('email','Email','text',{req:1,email:1}),f('address','Where you are','text'),f('instagram','Instagram link','text',{url:1}),f('facebook','Facebook link','text',{url:1}),f('tiktok','TikTok link','text',{url:1})]}
+   fields:[f('whatsapp','WhatsApp number','text',{req:1,hint:'With the country code, like +254 722 000 000.'}),f('mpesa','M-Pesa number','text',{hint:'Donors send money here. Check every digit.'}),f('mpesa_name','Name donors see on M-Pesa','text'),f('blik','BLIK number','text',{hint:'Donors send money here. Check every digit.'}),f('blik_name','Name donors see on BLIK','text'),f('email','Email','text',{req:1,email:1}),f('address','Where you are','text'),f('instagram','Instagram link','text',{url:1}),f('facebook','Facebook link','text',{url:1}),f('tiktok','TikTok link','text',{url:1})]}
 };
 
 var MENU=[['',['home']],['On your website',['events','fund','story','quotes','stars','numbers','photos','words','faq','partners','reports']],['Only your team sees',['visitors','gifts','people']],['Settings and help',['contacts','giving','help']]];
@@ -351,10 +351,15 @@ function chipFor(k,x){
   return x.on?'<span class="chip on">On website</span>':'<span class="chip off">Not on website</span>';
 }
 function giftSummary(){
-  var m=TODAY.slice(0,7), mine=DATA.gifts.filter(function(g){return (g.date||'').slice(0,7)===m;}), total=0, by={};
-  mine.forEach(function(g){ total+=num(g.amount); by[g.purpose]=(by[g.purpose]||0)+num(g.amount); });
-  return '<section class="panel"><p>Received in '+niceMonth(m)+'</p><p class="big-number">'+money(total)+'</p>'+Object.keys(by).map(function(p){
-    return '<div><div class="pair"><span>'+esc(p)+'</span><b>'+money(by[p])+'</b></div><div class="bar" aria-hidden="true"><span style="width:'+Math.round(by[p]/(total||1)*100)+'%"></span></div></div>'; }).join('')+'</section>';
+  var m=TODAY.slice(0,7), mine=DATA.gifts.filter(function(g){return (g.date||'').slice(0,7)===m;});
+  /* each currency is totalled on its own: they are never added together */
+  var curs=['KSh','USD','PLN','EUR'].filter(function(c){return mine.some(function(g){return g.currency===c;});});
+  return '<section class="panel"><p>Received in '+niceMonth(m)+'</p>'+(curs.length?curs:['KSh']).map(function(c){
+    var total=0, by={};
+    mine.forEach(function(g){ if(g.currency!==c) return; total+=num(g.amount); by[g.purpose]=(by[g.purpose]||0)+num(g.amount); });
+    return '<p class="big-number">'+money(total,c)+'</p>'+Object.keys(by).map(function(p){
+      return '<div><div class="pair"><span>'+esc(p)+'</span><b>'+money(by[p],c)+'</b></div><div class="bar" aria-hidden="true"><span style="width:'+Math.round(by[p]/(total||1)*100)+'%"></span></div></div>'; }).join('');
+  }).join('')+'</section>';
 }
 function recordsProblem(){
   return '<section class="panel bad-news"><h2>'+(RECSTATE==='public'?'The private store is not private':'The private store is not connected')+'</h2><p>'+(RECSTATE==='public'?'The place for gifts and people is open to everyone, so nothing will be saved there. Ask the account owner to make "'+esc(CFG.records)+'" private.':'Ask the account owner to create a <b>private</b> repository called <b>'+esc(CFG.records)+'</b> and add it to your key.')+'</p><button class="b" data-act="retry">Check again</button></section>';
@@ -506,7 +511,7 @@ function preview(k,d){
   if(k==='faq') return h(t('q'),'Question')+p(t('a'));
   if(k==='partners') return h('Our partners')+p(d.name||'Partner name')+p(d.url);
   if(k==='reports') return h('Where your money goes')+p(d.title||'Report title');
-  if(k==='contacts') return h('Talk to us')+p(d.whatsapp)+p(d.phone2)+p(d.email)+p(d.address)+'<span class="fake">Message us on WhatsApp</span>';
+  if(k==='contacts') return h('Talk to us')+p(d.mpesa+' '+d.mpesa_name+' (M-Pesa)')+p(d.blik+' '+d.blik_name+' (BLIK)')+p(d.email)+p(d.address)+'<span class="fake">Chat with us on WhatsApp</span>';
   return '';
 }
 function previewBlock(k,d){
@@ -515,8 +520,8 @@ function previewBlock(k,d){
 }
 function thanksText(d){
   var who=d.name?' '+d.name:'';
-  if(thanksLang==='pl') return 'Dzie\u0144 dobry'+who+'. Bardzo dzi\u0119kujemy za dar w wysoko\u015bci '+money(d.amount)+' dla MASA Elimu Kwa Neema. Pomagasz dziecku zosta\u0107 w szkole. Niech B\u00f3g Ci b\u0142ogos\u0142awi.';
-  return thanksLang==='sw'?'Habari'+who+'. Asante sana kwa mchango wako wa '+money(d.amount)+' kwa MASA Elimu Kwa Neema. Unamsaidia mtoto kubaki shuleni. Mungu akubariki.':'Hello'+who+'. Thank you so much for your gift of '+money(d.amount)+' to MASA Elimu Kwa Neema. You are helping a child stay in school. God bless you.';
+  if(thanksLang==='pl') return 'Dzie\u0144 dobry'+who+'. Bardzo dzi\u0119kujemy za dar w wysoko\u015bci '+money(d.amount,d.currency)+' dla MASA Elimu Kwa Neema. Pomagasz dziecku zosta\u0107 w szkole. Niech B\u00f3g Ci b\u0142ogos\u0142awi.';
+  return thanksLang==='sw'?'Habari'+who+'. Asante sana kwa mchango wako wa '+money(d.amount,d.currency)+' kwa MASA Elimu Kwa Neema. Unamsaidia mtoto kubaki shuleni. Mungu akubariki.':'Hello'+who+'. Thank you so much for your gift of '+money(d.amount,d.currency)+' to MASA Elimu Kwa Neema. You are helping a child stay in school. God bless you.';
 }
 function sideFor(k,d){
   if(AREA[k].web) return previewBlock(k,d);
@@ -746,6 +751,7 @@ function validate(k,d,publishing){
   if(k==='gifts'&&d.amount&&num(d.amount)<1) e.amount='Type an amount above 0.';
   if(k==='fund'&&publishing&&d.goal&&num(d.goal)<1) e.goal='Type a goal above 0.';
   if(k==='contacts'&&d.whatsapp){ var n=String(d.whatsapp).replace(/\D/g,''); if(n.length<10||n.length>15) e.whatsapp='Type the whole number with the country code, like +254 722 000 000.'; }
+  if(k==='contacts') ['mpesa','blik'].forEach(function(key){ var v=String(d[key]||'').trim(), n=v.replace(/\D/g,''); if(v&&(!/^[+\d ]+$/.test(v)||n.length<9||n.length>15)) e[key]='Type the whole number, digits only, like +254 722 000 000.'; });
   return e;
 }
 function save(how){

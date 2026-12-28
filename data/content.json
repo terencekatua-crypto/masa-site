@@ -151,7 +151,10 @@
   },
   "words": {},
   "contacts": {
-    "phone2": "",
+    "mpesa": "",
+    "mpesa_name": "",
+    "blik": "",
+    "blik_name": "",
     "address": "",
     "facebook": "",
     "instagram": "",

@@ -87,7 +87,7 @@ function applyLang() {
   $('#langname').textContent = NAMES[lang];
   $$('#langpanel [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $$('[data-ph-sw]').forEach(i => { if (i.dataset.phEn === undefined) i.dataset.phEn = i.placeholder; i.placeholder = L(i.dataset.phEn, i.dataset.phSw, i.dataset.phPl); });
-  render(); chairLine(); giveLabels(); bookCaption(); autoLabel(); filmLabels(); prefLabels();
+  orderCurrencies(); render(); chairLine(); giveLabels(); bookCaption(); autoLabel(); filmLabels(); prefLabels();
   $$('[aria-invalid=true]').forEach(i => mark(i, true));
 }
 const langBtn = $('#lang'), langPanel = $('#langpanel');
@@ -237,12 +237,20 @@ function ownText() {
     if (+row.schools) text = text.replace(/\b16\b/, +row.schools);
     if (lang === 'en') n.innerHTML = text; else n.textContent = text;
   });
+  /* one leaf per student; far too many to draw, and the leaves and their line are left out */
+  const box = $('[data-leaves]'), pupils = +row.students || 38;
+  if (box) {
+    const draw = pupils <= 152;
+    box.hidden = !draw; $('[data-leafline]').hidden = !draw;
+    if (draw && box.childElementCount !== pupils) box.replaceChildren(...Array.from({ length: pupils }, () => box.firstElementChild.cloneNode(true)));
+  }
   $$('[data-mail]').forEach(n => { if (s.email) n.textContent = asBuilt(n).replace('masaelimukwaneema@gmail.com', s.email); });
   if (s.whatsapp) $$('[data-wa]').forEach(a => a.href = 'https://wa.me/' + String(s.whatsapp).replace(/\D/g, ''));
   $$('[data-c]').forEach(n => {
     const k = n.dataset.c;
     if (k === 'phone' && s.whatsapp) { n.textContent = phone(s.whatsapp); n.href = 'tel:+' + String(s.whatsapp).replace(/\D/g, ''); }
-    if (k === 'phone2' && c.phone2) { n.textContent = c.phone2; n.href = 'tel:' + c.phone2.replace(/[^+\d]/g, ''); }
+    if ((k === 'mpesa' || k === 'blik') && c[k]) { n.textContent = c[k]; const a = n.closest('a'); if (a) a.href = 'tel:' + c[k].replace(/[^+\d]/g, ''); }
+    if ((k === 'mpesa_name' || k === 'blik_name') && c[k]) n.textContent = c[k];
     if (k === 'email' && s.email) { n.textContent = s.email; n.href = 'mailto:' + s.email; }
     if (k === 'address' && c.address) n.textContent = c.address;
   });
@@ -712,24 +720,29 @@ if (room) {
 }
 
 /* ---------- giving ---------- */
-const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100] };
-const money = (cur, n) => (cur === 'KES' ? 'KSh ' : 'US$ ') + Number(n).toLocaleString('en-KE');
+const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100], PLN: [50, 100, 200, 500], EUR: [10, 25, 50, 100] };
+const money = (cur, n) => (cur === 'KES' ? 'KSh ' : cur + ' ') + Number(n).toLocaleString('en-KE');
 const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
 /* "closed" until giving_open is true in data/content.json and there is a key or a page to pay on */
-const method = f => f?.elements.method?.value || '';
+/* Paystack takes neither PLN nor EUR: PLN goes by BLIK, EUR is arranged by message */
+const abroad = f => ['PLN', 'EUR'].includes(f?.elements.cur?.value);
+const method = f => f?.elements.cur?.value === 'EUR' ? '' : f?.elements.method?.value || '';
 function mode(f) {
   const s = data.settings;
-  if (!s.giving_open) return 'closed';
+  if (!s.giving_open || abroad(f)) return 'closed';
   if (s.paystack_public_key) return 'popup';
   return s.paystack_page_kes && s.paystack_page_usd ? 'page' : 'closed';
 }
-const BY = { mpesa: 'M-Pesa', card: 'credit or debit card' };
+const BY = { blik: 'BLIK', mpesa: 'M-Pesa', card: 'credit or debit card' };
 const wish = (cur, amount, purpose, how) => `Hello MASA, I would like to give ${money(cur, amount)}${how ? ' by ' + BY[how] : ''} for: ${purpose}. Please tell me how.`;
 /* M-Pesa takes shillings only: change the other choice to match, and say so */
 function match(f, changed) {
+  f.dataset.cur = f.elements.cur.value;
   if (!f.elements.method) return;
   let said = '';
+  if (f.elements.cur.value === 'PLN') f.elements.method.value = 'blik';
+  else if (f.elements.cur.value !== 'EUR' && f.elements.method.value === 'blik') f.elements.method.value = f.elements.cur.value === 'KES' ? 'mpesa' : 'card';
   if (method(f) === 'mpesa' && f.elements.cur.value === 'USD') {
     if (changed === 'method') {
       f.elements.cur.value = 'KES'; f.elements.other.value = ''; drawAmounts(f);
@@ -757,7 +770,8 @@ function giveLabels() {
     }
     $('#details').hidden = $('#details').inert = m !== 'popup';
     $('#handoff').hidden = m !== 'page';
-    $('#closed').hidden = m !== 'closed';
+    $('#closed').hidden = m !== 'closed' || (data.settings.giving_open && abroad(f));
+    $('#abroad').hidden = !(data.settings.giving_open && abroad(f));
     const mail = $('#bymail');
     mail.hidden = m !== 'closed' || !amount;
     mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value, method(f)));
@@ -772,12 +786,14 @@ giveForms.forEach(f => {
     if (AMOUNTS[q.get('cur')]) f.elements.cur.value = q.get('cur');
     if (q.get('for')) f.elements.for.value = q.get('for');
     if (f.elements.cur.value === 'USD') f.elements.method.value = 'card';
+    if (q.get('cur')) f.dataset.picked = '1';
+    match(f);
   }
   const amt = f.id === 'donate' ? Number(q.get('other') || q.get('amount')) : 0;
   drawAmounts(f, amt);
   if (amt && !AMOUNTS[f.elements.cur.value].includes(amt)) { f.elements.other.value = amt; $$('[name=amount]', f).forEach(r => r.checked = false); }
   f.addEventListener('input', e => {
-    if (e.target.name === 'cur') { f.elements.other.value = ''; drawAmounts(f); match(f, 'cur'); }
+    if (e.target.name === 'cur') { f.dataset.picked = '1'; f.elements.other.value = ''; drawAmounts(f); match(f, 'cur'); }
     if (e.target.name === 'method') match(f, 'method');
     if (e.target.name === 'amount') f.elements.other.value = '';
     if (e.target.name === 'other' && e.target.value) $$('[name=amount]', f).forEach(r => r.checked = false);
@@ -785,6 +801,18 @@ giveForms.forEach(f => {
     giveLabels();
   });
 });
+
+/* Polish opens in PLN, then EUR; the other languages in shillings. A choice the visitor made is left alone. */
+function orderCurrencies() {
+  const order = lang === 'pl' ? ['PLN', 'EUR', 'KES', 'USD'] : ['KES', 'USD', 'PLN', 'EUR'];
+  giveForms.forEach(f => {
+    const set = $('.cur .slide', f);
+    order.forEach(v => set.append($(`[value=${v}]`, set).closest('label')));
+    if (!f.dataset.picked && f.elements.cur.value !== order[0]) {
+      f.elements.cur.value = order[0]; f.elements.other.value = ''; drawAmounts(f); match(f);
+    }
+  });
+}
 
 /* ---------- forms: a tick on each finished field ---------- */
 const valid = i => {

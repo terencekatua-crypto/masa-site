@@ -358,3 +358,23 @@ PL.update({
  "Yes, count me": "Tak, policzcie mnie",
  "No thanks": "Nie, dziękuję"
 })
+
+PL.update({
+"Poverty takes away opportunities. Education brings them back.": "Ubóstwo odbiera szanse. Edukacja je przywraca.",
+"Showing up with Dignity": "Z godnością",
+"Chat with us on WhatsApp": "Napisz do nas na WhatsApp",
+"Questions about giving? Chat with us on WhatsApp": "Pytania o darowizny? Napisz do nas na WhatsApp",
+"Payment by M-Pesa": "Płatność przez M-Pesa",
+"Payment by BLIK": "Płatność BLIK",
+"Send to": "Wyślij na",
+"This page does not take PLN or EUR payments yet. Send us your amount and we will reply with how.": "Ta strona nie przyjmuje jeszcze płatności w PLN ani EUR. Napisz, ile chcesz przekazać, a odpowiemy, jak to zrobić.",
+"Our parents, Mary and Samuel, support us in spirit.": "Nasi rodzice, Mary i Samuel, wspierają nas duchem.",
+"Who we are": "Kim jesteśmy",
+"A Christian, community-driven group keeping children in school.": "Chrześcijańska, oddolna grupa, która pomaga dzieciom zostać w szkole.",
+"38 students": "38 uczniów", "in": "w", "16 schools": "16 szkołach",
+", from PP1 to tertiary level.": ", od zerówki po studia.",
+"One leaf for each of them.": "Jeden listek za każdego z nich.",
+"In rural Kilifi, schooling can stop for want of": "Na wsi w Kilifi nauka może się urwać, gdy zabraknie",
+"fees": "czesnego", "a uniform": "mundurka", "a meal": "posiłku",
+})
+PL['Co-founder. An academic and community leader, lecturing at Pwani University and studying for a doctorate in Szczecin, Poland.'] = 'Współzałożycielka. Naukowczyni i liderka społeczna, wykłada na Pwani University i przygotowuje doktorat w Szczecinie, w Polsce.'

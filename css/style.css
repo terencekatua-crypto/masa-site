@@ -652,3 +652,50 @@ label.ok::after{bottom:calc(1.3rem + 20px)}
  .asking #toast{bottom:190px}
 }
 dialog[open]~#consent,.picking #consent{visibility:hidden}
+
+/* who we are: a card of leaves beside the headline */
+.hero .words{align-items:center}
+.lead-col h1{margin-bottom:.5em}
+.whoc{background:#fff;color:var(--ink);border-radius:8px 44px;padding:clamp(20px,2.6vw,34px)}
+.whoc h2{font:700 1rem "Atkinson",sans-serif;color:var(--maroon);margin:0 0 14px}
+main .whoc h2::after{width:110px}
+.hero .words .whoc p{margin:0;max-width:none}
+.hero .words .whoc .say{font:400 clamp(1.4rem,2.1vw,1.85rem)/1.22 var(--display);color:var(--deep);text-wrap:balance}
+.leaves{display:grid;grid-template-columns:repeat(19,1fr);gap:4px;margin:18px 0 10px;max-width:440px}
+.leaves[hidden]{display:none}
+.leaves svg{width:100%;aspect-ratio:1;fill:var(--maroon)}
+.leaves svg:nth-child(even){fill:#c0475c}
+.hero .words .whoc .whocount{font-size:1.05rem;color:var(--soft)}
+.whocount b{color:var(--ink)}
+.hero .words .whoc .lbl{margin-top:16px;padding-top:14px;border-top:1px solid var(--rule);font-size:1rem;color:var(--soft)}
+.need{display:flex;flex-wrap:wrap;gap:8px;list-style:none;margin:8px 0 0;padding:0}
+.need li{font:400 1.25rem/1.2 var(--display);padding:6px 16px;border-radius:var(--leaf);background:#fdeef0;color:var(--deep)}
+@media (max-width:480px){.leaves{gap:3px}.need{gap:6px}.need li{font-size:1.05rem;padding:6px 11px}}
+
+/* numbers with the names donors will see and how to pay */
+.pays{display:grid;gap:10px;margin:6px 0 14px;max-width:360px}
+footer .pays a,.pays a{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border-radius:var(--leaf);text-decoration:none;border:1px solid rgba(255,255,255,.35)}
+.pays b{font-size:1.15rem;letter-spacing:.01em}
+.pays .pm{display:flex;align-items:center;gap:10px;font-size:.95rem;margin-top:4px}
+img.mpesa{background:#fff;padding:3px 5px;border-radius:6px;object-fit:contain;box-shadow:0 0 0 1px var(--rule)}
+img.blik{background:#000;border-radius:6px;object-fit:contain;box-shadow:0 0 0 1px rgba(255,255,255,.45)}
+.pays.light{margin-top:14px}
+.pays.light a{background:#fff;border:2px solid var(--line);color:var(--ink)}
+.how label>span img{margin-right:auto}
+.how small [data-c]{white-space:nowrap}
+
+/* four currencies on one switch */
+.cur .slide{display:flex;max-width:320px}
+.cur .slide::before{width:calc((100% - 8px)/4)}
+.cur .slide:has(label:nth-child(2) input:checked)::before{transform:translateX(100%)}
+.cur .slide:has(label:nth-child(3) input:checked)::before{transform:translateX(200%)}
+.cur .slide:has(label:nth-child(4) input:checked)::before{transform:translateX(300%)}
+.cur .slide label>span{min-width:0;padding-inline:4px}
+#donate:not([data-cur=PLN]) .how .m-blik{display:none}
+#donate[data-cur=PLN] .how label:not(.m-blik),#donate[data-cur=PLN] .paid,#donate[data-cur=EUR] .how{display:none}
+
+/* the line under the meeting photo */
+.withline{margin:0;min-width:0}
+.withline figcaption{margin-top:14px;font:400 1.2rem/1.4 var(--display);color:var(--deep);text-align:center;text-wrap:balance}
+.cur .slide{width:320px;max-width:100%}
+@media (max-width:360px){.hero h1{font-size:2rem}}
