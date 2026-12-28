@@ -19,7 +19,9 @@ Learned from: the MASA mark (leaf, open book, red sweep), the MASA banner (sun o
 - red-accent: maroon is the MASA mark itself, not a borrowed accent.
 - full-colour-sections: deep maroon and sun orange mark the change of chapter, the way an exercise book has coloured dividers.
 - hand-drawn-stroke: the line under headings is the red sweep from the logo, drawn in sun orange.
-- margin-line: the red line on the message forms is the margin of a school exercise book.
+- form-fields: plain boxes with an example inside, chosen by the owner over ruled lines so nobody wonders where to type.
+- own-controls: language, choices, arrows and the phone menu are drawn by the site, not left to the phone.
+- hidden-until-real: events, fundraiser, yearly chart and empty story parts do not show until MASA adds real information.
 - leaf-shapes: corners come from the leaves in the logo.
 - fuller-copy: the owner asked for more words with feeling. They stay factual, with a source for every number.
 - no-paper-texture: discussed, then left out, because grain added to look crafted reads as a template.

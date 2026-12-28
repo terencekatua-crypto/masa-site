@@ -22,7 +22,6 @@ content:
           - { name: paystack_public_key, label: "Paystack PUBLIC key, starts with pk_ (never paste a key that starts with sk_)", type: string }
           - { name: paystack_page_kes, label: Paystack payment page link for shillings, type: string }
           - { name: paystack_page_usd, label: Paystack payment page link for dollars, type: string }
-          - { name: paypal_link, label: "PayPal donation link (dollars), from MASA's own PayPal account", type: string }
           - { name: web3forms_key, label: Web3Forms access key for the message forms, type: string }
           - { name: whatsapp, label: "WhatsApp number, digits only, e.g. 254722755976", type: string }
           - { name: email, label: Contact email, type: string }
@@ -49,15 +48,92 @@ content:
           - { name: role_pl, label: Who they are (Polish), type: string }
           - { name: quote_pl, label: Their words (Polish), type: text }
       - name: events
-        label: Events (past dates hide themselves)
+        label: "Events (past dates move to the past events list)"
         type: object
         list: true
         fields:
           - { name: date, label: Date, type: date }
-          - { name: title, label: Title (English), type: string }
-          - { name: title_sw, label: Title (Kiswahili), type: string }
-          - { name: title_pl, label: Title (Polish), type: string }
+          - { name: title, label: "Title (English)", type: string }
+          - { name: title_sw, label: "Title (Kiswahili)", type: string }
+          - { name: title_pl, label: "Title (Polish)", type: string }
           - { name: place, label: Place, type: string }
+          - { name: category, label: "Kind: School visit, Fundraising, Mentorship, Outreach, Graduation or Volunteering", type: string }
+          - { name: description, label: "What happens (English)", type: text }
+          - { name: description_sw, label: "What happens (Kiswahili)", type: text }
+          - { name: description_pl, label: "What happens (Polish)", type: text }
+          - { name: link, label: "Sign-up link (leave empty to use the message form)", type: string }
+          - { name: status, label: "Leave empty, or write: postponed, completed", type: string }
+      - name: impact
+        label: "Impact numbers, one entry per year (empty boxes stay hidden)"
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Year, type: string }
+          - { name: students, label: "Students supported", type: number }
+          - { name: schools, label: "Schools", type: number }
+          - { name: graduates, label: "Students who have graduated", type: number }
+          - { name: mothers, label: "Young mothers supported", type: number }
+          - { name: vocational, label: "Vocational training graduates", type: number }
+          - { name: communities, label: "Communities reached", type: number }
+          - { name: programmes, label: "Active programmes", type: number }
+      - name: allstars
+        label: "All Stars (achievements for a year)"
+        type: object
+        list: true
+        fields:
+          - { name: year, label: Year, type: string }
+          - { name: icon, label: "Picture: health, cap, trophy or notes", type: string }
+          - { name: title, label: "Heading (English)", type: string }
+          - { name: title_sw, label: "Heading (Kiswahili)", type: string }
+          - { name: title_pl, label: "Heading (Polish)", type: string }
+          - { name: text, label: "Words (English)", type: text }
+          - { name: text_sw, label: "Words (Kiswahili)", type: text }
+          - { name: text_pl, label: "Words (Polish)", type: text }
+      - name: story_month
+        label: "Story of the month (only with signed consent)"
+        type: object
+        fields:
+          - { name: show, label: Show on the website, type: boolean }
+          - { name: month, label: "Month, written like 2027-01", type: string }
+          - { name: image, label: Photo, type: image, options: { media: photos } }
+          - { name: alt, label: "What the photo shows (English)", type: string }
+          - { name: alt_sw, label: "What the photo shows (Kiswahili)", type: string }
+          - { name: alt_pl, label: "What the photo shows (Polish)", type: string }
+          - { name: caption, label: "Line under the photo (English)", type: string }
+          - { name: caption_sw, label: "Line under the photo (Kiswahili)", type: string }
+          - { name: caption_pl, label: "Line under the photo (Polish)", type: string }
+          - { name: background, label: "Background (English)", type: text }
+          - { name: background_sw, label: "Background (Kiswahili)", type: text }
+          - { name: background_pl, label: "Background (Polish)", type: text }
+          - { name: challenge, label: "The challenge (English)", type: text }
+          - { name: challenge_sw, label: "The challenge (Kiswahili)", type: text }
+          - { name: challenge_pl, label: "The challenge (Polish)", type: text }
+          - { name: help, label: "How MASA helped (English)", type: text }
+          - { name: help_sw, label: "How MASA helped (Kiswahili)", type: text }
+          - { name: help_pl, label: "How MASA helped (Polish)", type: text }
+          - { name: journey, label: "Their school journey (English)", type: text }
+          - { name: journey_sw, label: "Their school journey (Kiswahili)", type: text }
+          - { name: journey_pl, label: "Their school journey (Polish)", type: text }
+          - { name: achievements, label: "What they have achieved (English)", type: text }
+          - { name: achievements_sw, label: "What they have achieved (Kiswahili)", type: text }
+          - { name: achievements_pl, label: "What they have achieved (Polish)", type: text }
+          - { name: hopes, label: "What they hope to be (English)", type: text }
+          - { name: hopes_sw, label: "What they hope to be (Kiswahili)", type: text }
+          - { name: hopes_pl, label: "What they hope to be (Polish)", type: text }
+      - name: fundraiser
+        label: "Fundraiser (hidden until switched on with a goal)"
+        type: object
+        fields:
+          - { name: show, label: Show on the website, type: boolean }
+          - { name: title, label: "Heading (English)", type: string }
+          - { name: title_sw, label: "Heading (Kiswahili)", type: string }
+          - { name: title_pl, label: "Heading (Polish)", type: string }
+          - { name: about, label: "What the money is for (English)", type: text }
+          - { name: about_sw, label: "What the money is for (Kiswahili)", type: text }
+          - { name: about_pl, label: "What the money is for (Polish)", type: text }
+          - { name: goal, label: "Goal in shillings", type: number }
+          - { name: raised, label: "Raised so far in shillings (type it in yourself)", type: number }
+          - { name: updated, label: Date you last updated the amount, type: date }
       - name: reports
         label: Reports and accounts
         type: object

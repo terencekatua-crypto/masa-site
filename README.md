@@ -21,19 +21,24 @@ Before uploading: check that parents have agreed to every photo and video of the
 2. Pick this repository and branch `main`.
 3. Open **Website content**, make the change, press **Save**.
 
-Events, reports, partners, stories and extra photos stay hidden until you add something.
+Events, reports, partners, stories, the fundraiser and extra photos stay hidden until you add something.
+
+- **Events:** add the date, name, place and kind. A date that has passed moves to "See past events" by itself. Write `postponed` in the status box if plans change.
+- **Impact numbers:** one entry per year. An empty box stays hidden. The year buttons and the yearly chart appear once there are two years.
+- **All Stars:** one entry per achievement, with its year.
+- **Story of the month:** swap the photo and words each month, only with signed consent. Empty parts stay hidden.
+- **Fundraiser:** switch it on, type a goal, and update the amount raised and its date yourself. It does not count payments by itself.
 
 Headlines and section text are in `build.py`, with English and Kiswahili side by side. Polish is in `words_pl.py`. After editing it, run `python3 build.py` and upload the changed files. The county figures are in `data/counties.json`.
 
 ## Turn on online giving (later)
 
-Online giving is off. The Donate page takes no money; the visitor picks M-Pesa, card or PayPal and sends that choice to you by WhatsApp or email.
+Online giving is off. The Donate page takes no money; the visitor picks M-Pesa or card and sends that choice to you by WhatsApp or email.
 
 1. Confirm that the Paystack account is MASA's own, activated, and pays into MASA's bank account.
 2. Paste the **public** key (`pk_...`) or the two payment page links in Settings. Never put a secret key (`sk_...`) anywhere in this website.
 3. Switch on **Online giving is open**.
-4. For PayPal, paste MASA's own PayPal donation link in Settings. Paystack does not take PayPal.
-5. Give a small real amount by each method and check that it arrives before telling anyone.
+4. Give a small real amount by each method and check that it arrives before telling anyone.
 
 ## Make the message forms send by themselves
 

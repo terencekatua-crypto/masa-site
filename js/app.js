@@ -14,6 +14,7 @@ const root = document.documentElement;
 const calm = () => root.classList.contains('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 const LANGS = ['en', 'sw', 'pl'];
+const NAMES = { en: 'English', sw: 'Kiswahili', pl: 'Polski' };
 let lang = LANGS.includes(store.get('lang')) ? store.get('lang') : (/^pl\b/i.test(navigator.language || '') ? 'pl' : 'en');
 let data = JSON.parse($('#fallback').textContent);
 const PL = {
@@ -81,19 +82,27 @@ function applyLang() {
   });
   $$('img[data-alt-sw]').forEach(i => { if (!i.dataset.altEn) i.dataset.altEn = i.alt; i.alt = L(i.dataset.altEn, i.dataset.altSw, i.dataset.altPl); });
   $$('.zoom[data-cap]').forEach(z => z.dataset.shown = L(z.dataset.cap, z.dataset.capSw, z.dataset.capPl));
-  $('#lang').value = lang;
+  $('#langname').textContent = NAMES[lang];
+  $$('#langpanel [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  $$('[data-ph-sw]').forEach(i => { if (i.dataset.phEn === undefined) i.dataset.phEn = i.placeholder; i.placeholder = L(i.dataset.phEn, i.dataset.phSw, i.dataset.phPl); });
   render(); chairLine(); giveLabels(); bookCaption(); autoLabel(); filmLabels(); prefLabels();
   $$('[aria-invalid=true]').forEach(i => mark(i, true));
 }
-$('#lang').onchange = e => {
-  lang = e.target.value; store.set('lang', lang); applyLang();
+const langBtn = $('#lang'), langPanel = $('#langpanel');
+const setLangPanel = open => { langPanel.hidden = !open; langBtn.setAttribute('aria-expanded', open); root.classList.toggle('picking', open); };
+langBtn.onclick = () => { const open = langPanel.hidden; if (open) setMenu(false); setLangPanel(open); if (open) $(`[data-lang="${lang}"]`, langPanel).focus({ preventScroll: true }); };
+$$('[data-lang]', langPanel).forEach(b => b.onclick = () => {
+  lang = b.dataset.lang; store.set('lang', lang); applyLang(); setLangPanel(false); langBtn.focus({ preventScroll: true });
   note(L('You are now reading in English.', 'Sasa unasoma kwa Kiswahili.', 'Czytasz teraz po polsku.'));
-};
+});
+/* a tap anywhere else closes it, and does nothing more */
+document.addEventListener('click', e => { if (!langPanel.hidden && !e.target.closest('.langbox')) { e.preventDefault(); e.stopPropagation(); setLangPanel(false); } }, true);
+addEventListener('keydown', e => { if (e.key === 'Escape' && !langPanel.hidden) { setLangPanel(false); langBtn.focus(); } });
 
 /* ---------- menu, dialogs, reading settings ---------- */
 const burger = $('#burger'), menu = $('#menu');
 const setMenu = open => { menu.classList.toggle('open', open); burger.setAttribute('aria-expanded', open); };
-burger.onclick = () => setMenu(!menu.classList.contains('open'));
+burger.onclick = () => { setMenu(!menu.classList.contains('open')); };
 menu.addEventListener('click', e => e.target.closest('a,button') && setMenu(false));
 addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
 $$('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); $('#' + b.dataset.open).showModal(); });
@@ -154,7 +163,7 @@ $('.grab', quick).addEventListener('pointerup', release);
 $('.grab', quick).addEventListener('pointercancel', release);
 
 /* ---------- menu marks the section being read ---------- */
-const links = $$('#menu a').filter(a => a.pathname === location.pathname || (/index\.html$/.test(a.pathname) && /\/$/.test(location.pathname)));
+const links = $$('#menu a:not(.mdon)').filter(a => a.pathname === location.pathname || (/index\.html$/.test(a.pathname) && /\/$/.test(location.pathname)));
 if (links.length) {
   const seen = new Set(), sections = $$('main section[id]');
   const spy = new IntersectionObserver(es => {
@@ -172,7 +181,9 @@ $('#q').oninput = e => {
   list.textContent = '';
   if (q.length < 2) return;
   const faq = data.faq.map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, pl: f.q_pl || f.q, x: [f.q, f.a, f.q_sw, f.a_sw, f.q_pl, f.a_pl].join(' ').toLowerCase() }));
-  const hits = [...(window.SEARCH || []), ...faq].filter(i => q.split(/\s+/).every(w => norm(i.x).includes(w))).slice(0, 8);
+  /* never offer a section that is hidden because it has nothing in it yet */
+  const empty = { 'events-box': !(data.events || []).length, fund: !(data.fundraiser && data.fundraiser.show && data.fundraiser.goal > 0), month: !(data.story_month && data.story_month.show) };
+  const hits = [...(window.SEARCH || []), ...faq].filter(i => !empty[i.u.split('#')[1]] && q.split(/\s+/).every(w => norm(i.x).includes(w))).slice(0, 8);
   hits.forEach(h => list.append(el('li', {}, el('a', { href: h.u, textContent: h[lang] || h.en, onclick: () => $('#search').close() }))));
   if (!hits.length) list.append(el('li', { textContent: L(`Nothing found for "${e.target.value.trim()}". Try "fees", "volunteer" or "M-Pesa".`, 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".', `Brak wyników dla "${e.target.value.trim()}". Spróbuj "czesne", "wolontariat" lub "M-Pesa".`) }));
 };
@@ -194,13 +205,7 @@ function photo(g) {
 function render() {
   fill('gallery', 'photos', data.gallery || [], photo);
   fill('storylist', 'stories', (data.stories || []).filter(s => s.show), s => el('blockquote', { textContent: pick(s, 'quote') }, el('cite', { textContent: s.name + ', ' + pick(s, 'role') })));
-  const today = new Date().toISOString().slice(0, 10);
-  fill('events', 'events-box', (data.events || []).filter(e => e.date >= today).sort((a, b) => a.date.localeCompare(b.date)), e => {
-    const day = e.date.replaceAll('-', '');
-    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + day + '/' + day + '&text=' + encodeURIComponent(pick(e, 'title')) + '&location=' + encodeURIComponent(e.place || '');
-    return el('li', {}, el('b', { textContent: new Date(e.date + 'T12:00').toLocaleDateString(L('en-KE', 'sw-KE', 'pl-PL'), { day: 'numeric', month: 'long' }) + ': ' }),
-      pick(e, 'title') + (e.place ? ', ' + e.place : '') + '. ', el('a', { href: cal, textContent: L('Add to my calendar', 'Weka kwenye kalenda') }));
-  });
+  renderImpact(); renderEvents(); renderMonth(); renderFund();
   fill('partners', 'partners-box', data.partners || [], p => el('li', {}, p.url ? el('a', { href: p.url, textContent: p.name }) : p.name));
   fill('reportlist', 'reports', data.reports || [], r => el('li', {}, el('a', { href: r.file, textContent: r.title })));
   const faq = $('#faqlist');
@@ -208,6 +213,161 @@ function render() {
     faq.textContent = '';
     data.faq.forEach(f => faq.append(el('details', {}, el('summary', { textContent: pick(f, 'q') }), el('p', { textContent: pick(f, 'a') }))));
   }
+}
+
+/* ---------- impact numbers and All Stars ---------- */
+const reduce = () => calm();
+const NUMBERS = [
+  ['students', 'students supported, from PP1 to tertiary level', 'wanafunzi wanaosaidiwa, kuanzia PP1 hadi vyuo', 'wspieranych uczniów i studentów, od zerówki po studia'],
+  ['schools', 'schools', 'shule', 'szkół'],
+  ['graduates', 'students who have graduated', 'wanafunzi waliohitimu', 'absolwentów'],
+  ['mothers', 'young mothers supported', 'akina mama wachanga wanaosaidiwa', 'wspieranych młodych mam'],
+  ['vocational', 'vocational training graduates', 'wahitimu wa mafunzo ya ufundi', 'absolwentów szkoleń zawodowych'],
+  ['communities', 'communities reached', 'jamii zilizofikiwa', 'społeczności'],
+  ['programmes', 'active programmes', 'programu zinazoendelea', 'programów']
+];
+const ICONS = {
+  health: '<path d="M6 3v6a5 5 0 0 0 10 0V3M11 14v2a4 4 0 0 0 8 0v-2"/><circle cx="19" cy="12" r="2"/>',
+  cap: '<path d="M2 9l10-5 10 5-10 5zM6 11.5V16c3 3 9 3 12 0v-4.5M22 9v6"/>',
+  trophy: '<path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4c0 3 1 4 3 4M17 6h3c0 3-1 4-3 4M12 14v4M8 21h8"/>',
+  notes: '<path d="M5 3h11v18H5zM8 8h5M8 12h5M20 8v10l-1 3-1-3V8z"/>'
+};
+let year = '';
+/* a figure counts up the first time it is seen */
+const countUp = n => {
+  const to = +n.dataset.to; if (reduce() || !to) return;
+  const t0 = performance.now();
+  const step = t => { const p = Math.min(1, (t - t0) / 700); n.textContent = Math.round(to * (1 - (1 - p) ** 3)); if (p < 1) requestAnimationFrame(step); };
+  n.textContent = '0'; requestAnimationFrame(step);
+};
+const counted = new Set();
+const counter = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { counter.unobserve(e.target); counted.add(e.target.dataset.key); countUp(e.target); } }), { threshold: .6 });
+function renderImpact() {
+  const sec = $('#impact'); if (!sec) return;
+  const rows = (data.impact || []).filter(r => r.year).sort((a, b) => String(a.year).localeCompare(String(b.year)));
+  const stars = data.allstars || [];
+  const years = [...new Set([...rows.map(r => String(r.year)), ...stars.map(a => String(a.year))])].sort();
+  sec.hidden = !years.length;
+  if (!years.length) return;
+  if (!years.includes(year)) year = years[years.length - 1];
+  const pickYear = $('#years');
+  pickYear.hidden = years.length < 2; pickYear.textContent = '';
+  years.forEach(y => {
+    const b = el('button', { type: 'button', textContent: y });
+    b.setAttribute('aria-pressed', y === year);
+    b.onclick = () => { year = y; renderImpact(); $$('#years button').find(x => x.textContent === y)?.focus({ preventScroll: true }); };
+    pickYear.append(b);
+  });
+  const row = rows.find(r => String(r.year) === year) || {};
+  const box = $('#numbers'); box.textContent = '';
+  NUMBERS.filter(([k]) => Number(row[k]) > 0).forEach(([k, en, sw, pl]) => {
+    const b = el('b', { textContent: row[k] }); b.dataset.to = row[k];
+    box.append(el('div', { className: k }, b, el('span', { textContent: L(en, sw, pl) })));
+    b.dataset.key = k + year;
+    if (!counted.has(b.dataset.key)) counter.observe(b);
+  });
+  const trend = rows.filter(r => Number(r.students) > 0);
+  $('#trend').hidden = trend.length < 2;
+  const bars = $('#trendbars'); bars.textContent = '';
+  const top = Math.max(...trend.map(r => +r.students), 1);
+  trend.forEach(r => {
+    const i = el('i'); i.style.setProperty('--v', r.students / top);
+    bars.append(el('div', { className: String(r.year) === year ? 'on' : '' }, el('span', { textContent: r.students }), i, el('small', { textContent: r.year })));
+  });
+  const mine = stars.filter(a => String(a.year) === year);
+  $('#allstars').hidden = !mine.length;
+  $('#starsTitle').textContent = L(`Our ${year} All Stars`, `Nyota wetu wa ${year}`, `Nasze gwiazdy ${year}`);
+  const list = $('#stars'); list.textContent = '';
+  mine.forEach(a => {
+    const head = el('h4');
+    head.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon] || ICONS.trophy}</svg>`;
+    head.append(el('span', { textContent: pick(a, 'title') }));
+    list.append(el('article', {}, head, el('p', { textContent: pick(a, 'text') })));
+  });
+}
+
+/* ---------- events ---------- */
+let kind = '';
+const locale = () => L('en-KE', 'sw-KE', 'pl-PL');
+const todayIs = () => new Date().toLocaleDateString('en-CA');
+function eventRow(e, past) {
+  const d = new Date(e.date + 'T12:00'), status = String(e.status || '').trim().toLowerCase();
+  const state = status === 'postponed' ? 'post' : past ? 'done' : 'up';
+  const words = { up: L('Upcoming', 'Inakuja', 'Wkrótce'), post: L('Postponed', 'Imeahirishwa', 'Przełożone'), done: L('Completed', 'Imekamilika', 'Zakończone') };
+  const date = el('div', { className: 'date' }, el('b', { textContent: d.getDate() }), el('small', { textContent: d.toLocaleDateString(locale(), { month: 'short' }) + ' ' + d.getFullYear() }));
+  const body = el('div', {},
+    el('span', { className: 'state ' + state, textContent: words[state] }),
+    el('h3', { textContent: pick(e, 'title') }),
+    el('p', { textContent: [e.place, pick(e, 'description')].filter(Boolean).join('. ') }));
+  if (state === 'up') {
+    const link = /^https?:\/\//.test(e.link || '') ? e.link : '#contact';
+    const day = e.date.replaceAll('-', '');
+    const cal = 'https://calendar.google.com/calendar/render?action=TEMPLATE&dates=' + day + '/' + day + '&text=' + encodeURIComponent(pick(e, 'title')) + '&location=' + encodeURIComponent(e.place || '');
+    const join = el('a', { className: 'btn', href: link, textContent: L('Sign up to join', 'Jiandikishe kushiriki', 'Zapisz się') });
+    if (link === '#contact') join.addEventListener('click', () => {
+      const m = $('#contact textarea'); if (m && !m.value) m.value = L('I would like to join: ', 'Ningependa kushiriki: ', 'Chcę wziąć udział: ') + pick(e, 'title');
+    });
+    body.append(el('p', { className: 'acts' }, join, el('a', { href: cal, target: '_blank', rel: 'noopener', textContent: L('Add to my calendar', 'Weka kwenye kalenda', 'Dodaj do kalendarza') })));
+  }
+  return el('li', {}, date, body);
+}
+function renderEvents() {
+  const box = $('#events-box'); if (!box) return;
+  const all = (data.events || []).filter(e => e.date && e.title);
+  box.hidden = !all.length;
+  if (!all.length) return;
+  const kinds = [...new Set(all.map(e => (e.category || '').trim()).filter(Boolean))];
+  if (!kinds.includes(kind)) kind = '';
+  const bar = $('#eventfilters'); bar.hidden = kinds.length < 2; bar.textContent = '';
+  ['', ...kinds].forEach(k => {
+    const b = el('button', { type: 'button', textContent: k || L('All', 'Zote', 'Wszystkie') });
+    b.setAttribute('aria-pressed', k === kind);
+    b.onclick = () => { kind = k; renderEvents(); $$('#eventfilters button').find(x => x.getAttribute('aria-pressed') === 'true')?.focus({ preventScroll: true }); };
+    bar.append(b);
+  });
+  const mine = all.filter(e => !kind || (e.category || '').trim() === kind).sort((a, b) => a.date.localeCompare(b.date));
+  const over = e => String(e.status || '').trim().toLowerCase() === 'completed' || (e.date < todayIs() && String(e.status || '').trim().toLowerCase() !== 'postponed');
+  const next = mine.filter(e => !over(e)), old = mine.filter(over).reverse();
+  $('#events').replaceChildren(...next.map(e => eventRow(e, false)));
+  $('#noevents').hidden = next.length > 0;
+  $('#pastbox').hidden = !old.length;
+  $('#pastevents').replaceChildren(...old.map(e => eventRow(e, true)));
+}
+
+/* ---------- story of the month ---------- */
+const PATH = [['background', 'Background', 'Maisha yao', 'Skąd są'], ['challenge', 'The challenge', 'Changamoto', 'Przeszkoda'], ['help', 'How MASA helped', 'Jinsi MASA ilivyosaidia', 'Jak pomogła MASA'],
+  ['journey', 'Their school journey', 'Safari yao ya masomo', 'Droga przez szkołę'], ['achievements', 'What they have achieved', 'Walichofanikisha', 'Osiągnięcia'], ['hopes', 'What they hope to be', 'Matumaini yao', 'Marzenia']];
+function renderMonth() {
+  const box = $('#month'); if (!box) return;
+  const m = data.story_month;
+  box.hidden = !(m && m.show && m.image);
+  if (box.hidden) return;
+  $('#monthname').textContent = /^\d{4}-\d{2}/.test(m.month || '') ? new Date(m.month.slice(0, 7) + '-15T12:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' }) : '';
+  const alt = pick(m, 'alt'), shot = el('button', { type: 'button', className: 'zoom soft' }, el('img', { src: m.image, alt, loading: 'lazy', decoding: 'async' }));
+  shot.dataset.shown = pick(m, 'caption') || alt; shot.setAttribute('aria-label', L('Enlarge photo: ', 'Panua picha: ') + alt);
+  $('#monthphoto').replaceChildren(shot);
+  $('#monthcaption').textContent = pick(m, 'caption');
+  $('#monthpath').replaceChildren(...PATH.filter(([k]) => m[k]).map(([k, en, sw, pl]) => el('li', {}, el('h3', { textContent: L(en, sw, pl) }), el('p', { textContent: pick(m, k) }))));
+}
+
+/* ---------- fundraiser: the amount raised is typed in by MASA ---------- */
+function renderFund() {
+  const box = $('#fund'); if (!box) return;
+  const f = data.fundraiser;
+  box.hidden = !(f && f.show && Number(f.goal) > 0 && f.title);
+  if (box.hidden) return;
+  const goal = Number(f.goal), raised = Math.max(0, Number(f.raised) || 0), pct = Math.min(100, Math.round(raised / goal * 100));
+  $('#fundtitle').textContent = pick(f, 'title');
+  $('#fundabout').textContent = pick(f, 'about');
+  $('#fundraised').textContent = money('KES', raised);
+  $('#fundgoal').textContent = L(`raised of ${money('KES', goal)}`, `zimekusanywa kati ya ${money('KES', goal)}`, `zebrane z ${money('KES', goal)}`);
+  const meter = $('#fundmeter');
+  meter.setAttribute('aria-valuenow', pct); meter.setAttribute('aria-label', pick(f, 'title'));
+  meter.style.setProperty('--v', pct / 100);
+  $('#fundpct').textContent = pct + '%';
+  $('#fundleft').textContent = raised >= goal ? L('Goal reached. Thank you.', 'Lengo limefikiwa. Asante.', 'Cel osiągnięty. Dziękujemy.') : L(`${money('KES', goal - raised)} to go`, `Bado ${money('KES', goal - raised)}`, `Brakuje ${money('KES', goal - raised)}`);
+  $('#funddate').textContent = f.updated ? L('Last updated ', 'Ilisasishwa mwisho ', 'Ostatnia aktualizacja: ') + new Date(f.updated + 'T12:00').toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' }) : '';
+  $('#fundshare').href = 'https://wa.me/?text=' + encodeURIComponent(pick(f, 'title') + ' ' + new URL('index.html#fund', location.href).href);
 }
 
 /* ---------- the opening book ---------- */
@@ -419,6 +579,7 @@ const once = (nodes, fn, threshold = .35) => {
   nodes.forEach(n => o.observe(n));
 };
 once($$('.chart'), c => c.classList.add('seen'), .15);
+once($$('.fundbox, #trend'), c => c.classList.add('seen'), .3);
 once($$('.stage'), s => s.classList.add('seen'), .25);
 const bars = $('.bars');
 if (bars) {
@@ -443,7 +604,7 @@ function seat(n) {
     c.classList.toggle('full', full);
     c.firstElementChild.setAttribute('href', full ? '#seated' : '#chair');
   });
-  $('#count').textContent = n;
+  $('#count').textContent = n + '%';
 }
 function chairLine() {
   if (!room) return;
@@ -479,26 +640,22 @@ const method = f => f?.elements.method?.value || '';
 function mode(f) {
   const s = data.settings;
   if (!s.giving_open) return 'closed';
-  if (method(f) === 'paypal') return s.paypal_link ? 'paypal' : 'closed';
   if (s.paystack_public_key) return 'popup';
   return s.paystack_page_kes && s.paystack_page_usd ? 'page' : 'closed';
 }
-const BY = { mpesa: 'M-Pesa', card: 'credit or debit card', paypal: 'PayPal' };
+const BY = { mpesa: 'M-Pesa', card: 'credit or debit card' };
 const wish = (cur, amount, purpose, how) => `Hello MASA, I would like to give ${money(cur, amount)}${how ? ' by ' + BY[how] : ''} for: ${purpose}. Please tell me how.`;
-/* M-Pesa takes shillings and PayPal takes dollars: change the other choice to match, and say so */
+/* M-Pesa takes shillings only: change the other choice to match, and say so */
 function match(f, changed) {
   if (!f.elements.method) return;
-  const cur = f.elements.cur.value, how = method(f);
   let said = '';
-  if ((how === 'mpesa' && cur === 'USD') || (how === 'paypal' && cur === 'KES')) {
+  if (method(f) === 'mpesa' && f.elements.cur.value === 'USD') {
     if (changed === 'method') {
-      f.elements.cur.value = how === 'paypal' ? 'USD' : 'KES'; f.elements.other.value = ''; drawAmounts(f);
-      said = how === 'paypal' ? L('PayPal takes dollars, so we switched to US$.', 'PayPal inapokea dola, kwa hivyo tumebadilisha kuwa US$.', 'PayPal przyjmuje dolary, więc zmieniliśmy walutę na US$.')
-        : L('M-Pesa takes shillings, so we switched to KSh.', 'M-Pesa inapokea shilingi, kwa hivyo tumebadilisha kuwa KSh.', 'M-Pesa przyjmuje szylingi, więc zmieniliśmy walutę na KSh.');
+      f.elements.cur.value = 'KES'; f.elements.other.value = ''; drawAmounts(f);
+      said = L('M-Pesa takes shillings, so we switched to KSh.', 'M-Pesa inapokea shilingi, kwa hivyo tumebadilisha kuwa KSh.', 'M-Pesa przyjmuje szylingi, więc zmieniliśmy walutę na KSh.');
     } else {
       f.elements.method.value = 'card';
-      said = cur === 'USD' ? L('M-Pesa takes shillings only, so we switched to card.', 'M-Pesa inapokea shilingi tu, kwa hivyo tumechagua kadi.', 'M-Pesa przyjmuje tylko szylingi, więc wybraliśmy kartę.')
-        : L('PayPal takes dollars only, so we switched to card.', 'PayPal inapokea dola tu, kwa hivyo tumechagua kadi.', 'PayPal przyjmuje tylko dolary, więc wybraliśmy kartę.');
+      said = L('M-Pesa takes shillings only, so we switched to card.', 'M-Pesa inapokea shilingi tu, kwa hivyo tumechagua kadi.', 'M-Pesa przyjmuje tylko szylingi, więc wybraliśmy kartę.');
     }
   }
   $('#switched').textContent = said;
@@ -519,13 +676,11 @@ function giveLabels() {
     }
     $('#details').hidden = $('#details').inert = m !== 'popup';
     $('#handoff').hidden = m !== 'page';
-    $('#handoffpp').hidden = m !== 'paypal';
     $('#closed').hidden = m !== 'closed';
     const mail = $('#bymail');
     mail.hidden = m !== 'closed' || !amount;
     mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value, method(f)));
-    if (m === 'paypal') b.textContent = L('Continue to PayPal', 'Endelea hadi PayPal', 'Przejdź do PayPal');
-    else if (m === 'page') b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
+    if (m === 'page') b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
     else if (!(amount > 0)) b.textContent = L('Choose an amount', 'Chagua kiasi');
     else b.textContent = m === 'popup' ? L('Give ', 'Changia ') + money(cur, amount) : L('Send this on WhatsApp: ', 'Tuma kwa WhatsApp: ') + money(cur, amount);
   });
@@ -574,6 +729,8 @@ $$('.send [required], #details [required]').forEach((i, n) => {
   i.after(err); i.setAttribute('aria-describedby', err.id);
   i.addEventListener('blur', () => mark(i, i.value.trim() !== ''));
   i.addEventListener('input', () => { if (i.getAttribute('aria-invalid') === 'true' || i.closest('label').classList.contains('ok')) mark(i, i.getAttribute('aria-invalid') === 'true'); });
+  /* once every red field is put right, the "Not sent" message goes */
+  i.addEventListener('input', () => { const f = i.closest('form'), st = $('.status.bad', f); if (st && !$('[aria-invalid=true]', f)) { st.textContent = ''; st.className = 'status'; } });
 });
 /* kinds: ok (it went), wait (one more step is yours), bad (it did not go) */
 function say(form, text, kind, keep) {
@@ -598,7 +755,6 @@ const donate = $('#donate');
 if (donate) donate.onsubmit = async e => {
   e.preventDefault();
   const s = data.settings, { cur, amount } = chosen(donate), f = donate.elements, m = mode(donate);
-  if (m === 'paypal') { location.href = s.paypal_link; return; }
   if (m === 'page') { location.href = cur === 'KES' ? s.paystack_page_kes : s.paystack_page_usd; return; }
   if (!(amount >= 1)) { say(donate, L('Choose or type an amount.', 'Chagua au andika kiasi.'), 'bad'); f.other.focus(); return; }
   if (m === 'closed') {
@@ -666,7 +822,7 @@ const dockWatch = new IntersectionObserver(es => {
   es.forEach(e => donateOnScreen[e.isIntersecting ? 'add' : 'delete'](e.target));
   $('.dock').classList.toggle('away', donateOnScreen.size > 0);
 });
-$$('.hero .actions, .strip, .grace .btn, .gaps .btn, .story .btn, .last .btn').forEach(n => dockWatch.observe(n));
+$$('.hero .actions, .strip, .grace .btn, .gaps .btn, .story .btn, .month .btn, .fundraiser .actions, .last .btn').forEach(n => dockWatch.observe(n));
 
 /* ---------- start ---------- */
 applyLang();

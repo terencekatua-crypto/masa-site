@@ -79,7 +79,6 @@ PL = {
     "Credit or debit card": "Karta kredytowa lub debetowa",
     "Shillings or dollars": "Szylingi lub dolary",
     "Dollars": "Dolary",
-    "You will finish on PayPal, and confirm your amount there.": "Dokończysz w serwisie PayPal i tam potwierdzisz kwotę.",
 
     # opening
     "Poverty takes away opportunities. We work to give them back.": "Bieda odbiera szanse. Pracujemy, by je przywracać.",
@@ -287,8 +286,6 @@ PL = {
     "Your name, phone or email and message when you write to us, apply to help or sign up for updates, and your name and email when you donate online.":
         "Imię, telefon lub e-mail i treść wiadomości, gdy do nas piszesz, zgłaszasz chęć pomocy lub zapisujesz się na wiadomości, a przy wpłacie online imię i e-mail.",
     "Payments": "Płatności",
-    "When online giving opens, Paystack will process M-Pesa and card payments, and PayPal will process PayPal payments. Card details, M-Pesa PINs and PayPal passwords never reach this website or MASA.":
-        "Po uruchomieniu wpłat online płatności M-Pesa i kartą obsłuży Paystack, a płatności PayPal obsłuży PayPal. Dane karty, kod PIN M-Pesa i hasło PayPal nigdy nie trafiają na tę stronę ani do MASA.",
     "How we use it": "Jak z tego korzystamy",
     "To record your gift, send your receipt and reply to you. We do not sell your details. Form messages are delivered by email, through Web3Forms once that service is switched on.":
         "Aby zapisać Twój dar, wysłać potwierdzenie i odpowiedzieć. Nie sprzedajemy Twoich danych. Wiadomości z formularzy docierają e-mailem, przez Web3Forms, gdy ta usługa zostanie włączona.",
@@ -300,3 +297,40 @@ PL = {
     "Your choices": "Twoje prawa",
     "Ask to see, correct or delete your details by writing to masaelimukwaneema@gmail.com.": "Aby zobaczyć, poprawić lub usunąć swoje dane, napisz na masaelimukwaneema@gmail.com.",
 }
+
+# added 28 Dec 2026
+PL.update({
+ "e.g. Jane Wanjiru": "np. Jane Wanjiru",
+ "e.g. 0712 345 678 or your email": "np. 0712 345 678 lub e-mail",
+ "e.g. name@example.com": "np. imie@przyklad.pl",
+ "e.g. school fees": "np. czesne",
+ "e.g. 1500": "np. 1500",
+ "e.g. I would like to sponsor a child": "np. Chcę objąć opieką dziecko",
+ "Our impact": "Nasze efekty",
+ "We are a Christian, community-driven group supporting 38 students, from PP1 to tertiary level, across 16 schools. In rural Kilifi, a child's schooling can stop for want of fees, a uniform or a meal.": "Jesteśmy chrześcijańską grupą działającą razem ze społecznością. Wspieramy 38 uczniów i studentów, od zerówki po studia, w 16 szkołach. Na wsi w Kilifi nauka dziecka może się urwać z braku czesnego, mundurka lub posiłku.",
+ "Two brothers spent a school day by the shore instead of in class, not by choice, but because unpaid school fees kept them out.": "Dwaj bracia spędzili szkolny dzień nad brzegiem morza zamiast w klasie. Nie z własnego wyboru, lecz dlatego, że nieopłacone czesne zamknęło im drzwi szkoły.",
+ "From missing class to smiling in uniform. MASA stepped in to give these brothers the chance they deserve, proving that a little support can restore both hope and a child's future.": "Od opuszczonych lekcji do uśmiechu w mundurkach. MASA dała braciom szansę, na którą zasługują, pokazując, że niewielkie wsparcie może przywrócić dziecku nadzieję i przyszłość.",
+ "Poverty should not be a reason to miss school.": "Bieda nie powinna być powodem opuszczania szkoły.",
+ "What started with just two eager children has grown into a movement of hope. That same hunger to learn is still at the heart of everything we do.": "To, co zaczęło się od dwojga dzieci chętnych do nauki, stało się ruchem nadziei. Ten sam głód wiedzy wciąż jest sercem wszystkiego, co robimy.",
+ "Today, we support 38 students from PP1 to tertiary level across 16 schools, covering school fees, uniforms, books, and mentorship, alongside training young mothers and helping families with food and shelter. We are a Christian, community-driven group.": "Dziś wspieramy 38 uczniów i studentów od zerówki po studia w 16 szkołach: opłacamy czesne, mundurki i książki, zapewniamy mentoring, szkolimy młode mamy i pomagamy rodzinom w zakresie żywności i dachu nad głową. Jesteśmy chrześcijańską grupą działającą razem ze społecznością.",
+ "of people in Kilifi live in poverty": "mieszkańców Kilifi żyje w biedzie",
+ "of people in Kenya as a whole live in poverty": "mieszkańców całej Kenii żyje w biedzie",
+ "of people in Nairobi live in poverty": "mieszkańców Nairobi żyje w biedzie",
+ "Pupils who moved from primary to secondary school": "Uczniowie, którzy przeszli ze szkoły podstawowej do średniej",
+ "of children in Kilifi are enrolled in secondary school": "dzieci w Kilifi jest zapisanych do szkoły średniej",
+ "of children across Kenya are enrolled in secondary school": "dzieci w całej Kenii jest zapisanych do szkoły średniej",
+ "Picture 100 children. Only the filled chairs have someone in them.": "Wyobraź sobie 100 dzieci. Tylko na zajętych krzesłach ktoś siedzi.",
+ "M-Pesa and card payments are handled by Paystack.": "Płatności M-Pesa i kartą obsługuje Paystack.",
+ "When online giving opens, Paystack will process M-Pesa and card payments. Card details and M-Pesa PINs never reach this website or MASA.": "Po uruchomieniu wpłat online płatności M-Pesa i kartą będzie obsługiwać Paystack. Dane karty i PIN M-Pesa nigdy nie trafiają na tę stronę ani do MASA.",
+ "Who MASA stands with, and what they are achieving.": "Komu towarzyszy MASA i co ci ludzie osiągają.",
+ "Choose a year": "Wybierz rok",
+ "Students supported each year": "Wspierani uczniowie w kolejnych latach",
+ "What is coming up": "Co przed nami",
+ "Show one kind of event": "Pokaż jeden rodzaj wydarzeń",
+ "No new dates yet. Please check back soon.": "Nie ma jeszcze nowych terminów. Zajrzyj wkrótce.",
+ "See past events": "Zobacz minione wydarzenia",
+ "MASA story of the month": "Historia miesiąca MASA",
+ "Help a child like them": "Pomóż dziecku takiemu jak oni",
+ "Donate to this fundraiser": "Wesprzyj tę zbiórkę",
+ "Share it on WhatsApp": "Udostępnij na WhatsApp"
+})
