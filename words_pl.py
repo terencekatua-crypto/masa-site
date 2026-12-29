@@ -378,3 +378,9 @@ PL.update({
 "fees": "czesnego", "a uniform": "mundurka", "a meal": "posiłku",
 })
 PL['Co-founder. An academic and community leader, lecturing at Pwani University and studying for a doctorate in Szczecin, Poland.'] = 'Współzałożycielka. Naukowczyni i liderka społeczna, wykłada na Pwani University i przygotowuje doktorat w Szczecinie, w Polsce.'
+PL.update({
+    "Home": "Start", "Stories": "Historie", "Join us": "Dołącz",
+    "Parts of this website": "Części tej strony", "MASA home": "Strona główna MASA",
+    "MA from Mary, SA from Samuel": "MA od Mary, SA od Samuela",
+    "Tap a county to compare it with Kilifi.": "Dotknij hrabstwa, aby porównać je z Kilifi.",
+})

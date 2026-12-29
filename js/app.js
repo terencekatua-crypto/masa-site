@@ -70,8 +70,15 @@ async function copy(text, done) {
 }
 
 /* ---------- language ---------- */
+const TITLES = {
+  'page-index': ['MASA Elimu Kwa Neema: education by grace in Kilifi', 'MASA Elimu Kwa Neema: elimu kwa neema Kilifi', 'MASA Elimu Kwa Neema: edukacja z łaski w Kilifi'],
+  'page-give': ['Donate | MASA Elimu Kwa Neema', 'Changia | MASA Elimu Kwa Neema', 'Wesprzyj | MASA Elimu Kwa Neema'],
+  'page-privacy': ['Privacy policy | MASA Elimu Kwa Neema', 'Sera ya faragha | MASA Elimu Kwa Neema', 'Polityka prywatności | MASA Elimu Kwa Neema'],
+  'page-cookies': ['Cookie policy | MASA Elimu Kwa Neema', 'Sera ya vidakuzi | MASA Elimu Kwa Neema', 'Polityka plików cookie | MASA Elimu Kwa Neema']
+};
 function applyLang() {
   root.lang = lang;
+  if (TITLES[document.body.className]) document.title = L(...TITLES[document.body.className]);
   $$('.status').forEach(x => { x.textContent = ''; x.className = 'status'; });
   if ($('#switched')) $('#switched').textContent = '';
   $$('[data-sw]').forEach(n => {
@@ -87,7 +94,7 @@ function applyLang() {
   $('#langname').textContent = NAMES[lang];
   $$('#langpanel [data-lang]').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
   $$('[data-ph-sw]').forEach(i => { if (i.dataset.phEn === undefined) i.dataset.phEn = i.placeholder; i.placeholder = L(i.dataset.phEn, i.dataset.phSw, i.dataset.phPl); });
-  orderCurrencies(); render(); chairLine(); giveLabels(); bookCaption(); autoLabel(); filmLabels(); prefLabels();
+  orderCurrencies(); render(); chairLine(); giveLabels(); bookCaption(); autoLabel(); filmLabels(); prefLabels(); countyCard();
   $$('[aria-invalid=true]').forEach(i => mark(i, true));
 }
 const langBtn = $('#lang'), langPanel = $('#langpanel');
@@ -108,6 +115,10 @@ burger.onclick = () => { setMenu(!menu.classList.contains('open')); };
 menu.addEventListener('click', e => e.target.closest('a,button') && setMenu(false));
 addEventListener('keydown', e => e.key === 'Escape' && setMenu(false));
 $$('[data-open]').forEach(b => b.onclick = e => { e.preventDefault(); $('#' + b.dataset.open).showModal(); });
+$('.give-top').addEventListener('click', e => {
+  if (!matchMedia('(max-width: 820px)').matches || document.body.classList.contains('page-give')) return;
+  e.preventDefault(); $('#quick').showModal();
+});
 $$('[data-pref]').forEach(b => {
   const k = b.dataset.pref;
   b.append(el('span', { className: 'state' }));
@@ -149,7 +160,7 @@ function arrive() {
 /* ---------- phone touches ---------- */
 const buzz = () => { if (!calm() && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(12); };
 document.addEventListener('change', e => e.target.matches('input[type=radio]') && buzz());
-document.addEventListener('click', e => e.target.closest('[data-turn], .switch button, .dock .btn') && buzz());
+document.addEventListener('click', e => e.target.closest('[data-turn], .switch button, .tabs a') && buzz());
 /* pull the giving panel down to close it */
 const quick = $('#quick');
 let pull = null;
@@ -164,16 +175,54 @@ const release = e => {
 $('.grab', quick).addEventListener('pointerup', release);
 $('.grab', quick).addEventListener('pointercancel', release);
 
-/* ---------- menu marks the section being read ---------- */
-const links = $$('#menu a:not(.mdon)').filter(a => a.pathname === location.pathname || (/index\.html$/.test(a.pathname) && /\/$/.test(location.pathname)));
-if (links.length) {
-  const seen = new Set(), sections = $$('main section[id]');
-  const spy = new IntersectionObserver(es => {
-    es.forEach(e => seen[e.isIntersecting ? 'add' : 'delete'](e.target));
-    const current = sections.filter(x => seen.has(x)).pop()?.id;
-    links.forEach(a => { const on = a.hash === '#' + current; a.classList.toggle('here', on); on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); });
-  }, { rootMargin: '-35% 0px -60% 0px' });
-  sections.forEach(x => spy.observe(x));
+/* ---------- tabs: one part of the home page at a time ----------
+   The page is still one page, so links, search and the back button keep working, and without
+   this script everything simply shows. */
+const onHome = !!$('main > [data-tab]');
+const partOf = node => node && node.closest('main > [data-tab]');
+const aimed = hash => hash && hash.length > 1 ? document.getElementById(decodeURIComponent(hash.slice(1))) : null;
+function showTab(name) {
+  const changed = root.dataset.tab !== name;
+  root.dataset.tab = name;
+  $$('[data-tablink]').forEach(a => { const on = a.dataset.tablink === name; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
+  if (name === 'kilifi') requestAnimationFrame(startMap);
+  return changed;
+}
+/* go to a place on the home page: its part is shown first, then the page moves to it */
+function travel(hash, y) {
+  const node = aimed(hash), part = partOf(node);
+  if (node && !part) return;                       /* the skip link and the like */
+  const changed = showTab(part ? part.dataset.tab : 'home');
+  const top = !node || node === $('main > [data-tab="' + root.dataset.tab + '"]');
+  const behavior = changed || calm() ? 'instant' : 'smooth';
+  if (y != null) scrollTo({ top: y, behavior: 'instant' });
+  else if (top) scrollTo({ top: 0, behavior });
+  else node.scrollIntoView({ behavior });
+  if (changed) { const main = $('#main'); main.classList.remove('turned'); void main.offsetWidth; main.classList.add('turned'); }
+}
+let restoreAt = null;
+if (onHome) {
+  history.scrollRestoration = 'manual';
+  const keep = () => history.replaceState({ ...history.state, y: Math.round(scrollY) }, '');
+  let still = 0;
+  addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(keep, 250); }, { passive: true });
+  addEventListener('pagehide', keep);
+  document.addEventListener('click', e => {
+    if (e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey) return;
+    const a = e.target.closest('a[href]'); if (!a || a.target) return;
+    const here = x => x.replace(/index\.html$/, '');
+    if (a.origin !== location.origin || here(a.pathname) !== here(location.pathname)) return;
+    const hash = a.hash || (a.matches('.brand') ? '#home' : '');
+    if (!partOf(aimed(hash))) return;
+    e.preventDefault(); clearTimeout(still); keep();
+    if (hash !== location.hash) history.pushState({}, '', hash);
+    travel(hash); arrive();
+  });
+  addEventListener('popstate', e => { clearTimeout(still); travel(location.hash, e.state?.y); });
+  const saved = history.state?.y;
+  restoreAt = saved ?? null;
+  showTab(partOf(aimed(location.hash))?.dataset.tab || 'home');
+  addEventListener('DOMContentLoaded', () => travel(location.hash, saved), { once: true });
 }
 
 /* ---------- search ---------- */
@@ -463,7 +512,11 @@ function renderFund() {
 const book = $('#book');
 let spreads = [], at = 0, turning = false;
 const caption = i => L(spreads[i].cap, spreads[i].capSw, spreads[i].capPl);
-function bookCaption() { if (book) $('#bookcap').textContent = `${caption(at)} (${at + 1} / ${spreads.length || 3})`; }
+function bookCaption() {
+  if (!book) return;
+  $('#bookcap').textContent = `${caption(at)} (${at + 1} / ${spreads.length || 3})`;
+  const s = spreads[at]; if (s) $('.page.l img', book).alt = L(s.alt, s.altSw, s.altPl);
+}
 let paused = false;
 function autoLabel() {
   const b = $('#bookauto'); if (!b) return;
@@ -474,6 +527,7 @@ const bigScreen = matchMedia('(min-width: 821px)');
 const source = i => bigScreen.matches ? spreads[i].src : spreads[i].small;
 if (book) {
   spreads = JSON.parse(book.dataset.pages);
+  requestAnimationFrame(bookCaption);
   const [left, right] = $$('.page', book);
   const set = (page, i) => { const img = $('img', page); img.removeAttribute('srcset'); img.src = source(i); if (page === left) img.alt = L(spreads[i].alt, spreads[i].altSw, spreads[i].altPl); };
   const face = (side, i, back) => el('div', { className: `page ${side}${back ? ' back' : ''}` }, el('img', { src: source(i), alt: '' }));
@@ -631,7 +685,11 @@ const nudge = () => films.forEach(f => { if (f.visible && f.v.paused && !f.stopp
 
 /* ---------- Kenya map: the whole country, or close to Kilifi ---------- */
 const map = $('#kenya');
-if (map) {
+let mapReady = false, showKenya = () => {}, county = '';
+/* a map that is not on screen has no measurements, so it waits until its part is shown */
+function startMap() {
+  if (mapReady || !map || !map.getClientRects().length) return;
+  mapReady = true;
   const full = map.getAttribute('viewBox').split(' ').map(Number);
   const k = $('#kilifi-shape').getBBox(), cx = k.x + k.width / 2, cy = k.y + k.height / 2;
   const n = $('#nairobi-shape').getBBox();
@@ -658,9 +716,60 @@ if (map) {
     raf = requestAnimationFrame(step);
   };
   $$('.views button').forEach(b => b.onclick = () => { touched = true; go(b.dataset.view); });
+  showKenya = () => { touched = true; go('kenya'); };
   paint(now);
   if (!calm()) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(() => touched || go('kilifi'), 1400); } }, { threshold: .7 }).observe(map);
 }
+startMap();
+
+/* ---------- tap a county: its figure beside Kilifi's ---------- */
+const counties = new Map();
+if (map) $$('path', map).forEach(path => {
+  const m = ($('title', path)?.textContent || '').match(/^(.*): ([\d.]+)%$/);
+  if (m) counties.set(m[1], { path, rate: +m[2] });
+});
+function pickCounty(name) {
+  if (!counties.has(name)) return;
+  county = county === name ? '' : name;
+  if (county) buzz();
+  countyCard();
+  if (!county) return;
+  /* bring the name and figure into view, without pushing the map off the screen */
+  const need = $('#ccard').getBoundingClientRect().top + 150 - (innerHeight - (matchMedia('(max-width: 820px)').matches ? 66 : 0));
+  if (need > 0 && $('#kenya').getBoundingClientRect().top < innerHeight) scrollBy({ top: need, behavior: calm() ? 'instant' : 'smooth' });
+}
+function countyCard() {
+  const card = $('#ccard'); if (!card || !map) return;
+  map.classList.toggle('picking', !!county);
+  counties.forEach((c, n) => c.path.classList.toggle('sel', n === county));
+  $$('.bars i').forEach(i => i.classList.toggle('pick', !!county && i.dataset.t.startsWith(county + ':')));
+  card.hidden = !county; $('.maphint').hidden = !!county;
+  if (!county) return;
+  const c = counties.get(county), all = [...counties.values()], rank = all.filter(x => x.rate > c.rate).length + 1;
+  c.path.parentNode.append(c.path);
+  $$('text', map).forEach(t => t.parentNode.append(t));
+  const rate = n => Math.round(counties.get(n)?.rate || 0);
+  const row = (label, v, me) => el('div', { className: 'crow' + (me ? ' me' : '') }, el('span', { textContent: label }),
+    el('span', { className: 'track' }, el('i', { style: 'width:' + v + '%' })), el('b', { textContent: v + '%' }));
+  const rows = [row(county, rate(county), true)];
+  if (county !== 'Kilifi') rows.push(row('Kilifi', rate('Kilifi')));
+  rows.push(row(L('Kenya', 'Kenya', 'Kenia'), 40));
+  if (county !== 'Nairobi') rows.push(row('Nairobi', rate('Nairobi')));
+  card.replaceChildren(
+    el('div', { className: 'chead' }, el('h3', { textContent: county }),
+      el('button', { type: 'button', className: 'linklike', textContent: L('Close', 'Funga', 'Zamknij'), onclick: () => { county = ''; countyCard(); } })),
+    el('p', { className: 'big', textContent: rate(county) + '%' }),
+    el('p', { textContent: L(
+      'of people live below the poverty line. Number ' + rank + ' of 47, poorest first.',
+      'ya watu wanaishi chini ya mstari wa umaskini. Nambari ' + rank + ' kati ya 47, kuanzia maskini zaidi.',
+      'osób żyje poniżej granicy ubóstwa. Miejsce ' + rank + ' z 47, od najbiedniejszego.') }),
+    ...rows);
+}
+if (map) map.addEventListener('click', e => {
+  const path = e.target.closest('path'); if (!path) return;
+  const hit = [...counties].find(([, c]) => c.path === path);
+  if (hit) pickCounty(hit[0]);
+});
 
 /* ---------- once-only reveals: bars, leaves, chairs ---------- */
 const once = (nodes, fn, threshold = .35) => {
@@ -668,6 +777,7 @@ const once = (nodes, fn, threshold = .35) => {
   nodes.forEach(n => o.observe(n));
 };
 once($$('.chart'), c => c.classList.add('seen'), .15);
+once($$('.mapbox'), c => c.classList.add('seen'), .3);
 once($$('.fundbox, #trend'), c => c.classList.add('seen'), .3);
 once($$('.stage'), s => s.classList.add('seen'), .25);
 const bars = $('.bars');
@@ -677,7 +787,13 @@ if (bars) {
     $$('i', bars).forEach(x => x.classList.toggle('pick', x === i));
     $('#readout').textContent = i.dataset.t;
   };
-  bars.addEventListener('pointerover', name); bars.addEventListener('click', name);
+  bars.addEventListener('pointerover', name);
+  bars.addEventListener('click', e => {
+    const i = e.target.closest('i'); if (!i) return;
+    name(e);
+    const n = i.dataset.t.split(':')[0];
+    if (county !== n) { showKenya(); pickCounty(n); }
+  });
 }
 const tree = $('#tree');
 if (tree) once([tree], t => t.classList.add('grown'), 0);
@@ -711,7 +827,7 @@ function seatSlowly(from) {
 if (room) {
   room.innerHTML = '<svg viewBox="0 0 24 32"><use href="#chair"/></svg>'.repeat(100);
   seat(chosenN());
-  if (room.getBoundingClientRect().top > innerHeight && !calm()) { seat(0); once([room], () => seatSlowly(0), .1); }
+  if ((!room.getClientRects().length || room.getBoundingClientRect().top > innerHeight) && !calm()) { seat(0); once([room], () => seatSlowly(0), .1); }
   $$('.switch button').forEach(b => b.onclick = () => {
     const before = chosenN();
     $$('.switch button').forEach(x => x.setAttribute('aria-pressed', x === b));
@@ -926,19 +1042,17 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
   rest(btn, label);
 });
 
-/* phone donate bar stays out of the way while the giving strip is on screen */
-const donateOnScreen = new Set();
-const dockWatch = new IntersectionObserver(es => {
-  es.forEach(e => donateOnScreen[e.isIntersecting ? 'add' : 'delete'](e.target));
-  $('.dock').classList.toggle('away', donateOnScreen.size > 0);
-});
-$$('.hero .actions, .strip, .grace .btn, .gaps .btn, .story .btn, .month .btn, .fundraiser .actions, .last .btn').forEach(n => dockWatch.observe(n));
-
 /* ---------- start ---------- */
 applyLang();
+root.classList.remove('wait-lang');
+root.classList.add('ready');
+const fresh = () => root.classList.add('fresh');
+setTimeout(fresh, 2500);                      /* a very slow line shows the built-in words rather than gaps */
 fetch('data/content.json', { cache: 'no-cache' })
   .then(r => r.ok ? r.json() : Promise.reject())
   .then(d => {
     data = d; render(); giveLabels();
+    if (restoreAt != null && Math.abs(scrollY - restoreAt) > 2) scrollTo({ top: restoreAt, behavior: 'instant' });
   })
-  .catch(() => {});
+  .catch(() => {})
+  .finally(fresh);
