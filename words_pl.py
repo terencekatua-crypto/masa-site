@@ -287,8 +287,8 @@ PL = {
         "Imię, telefon lub e-mail i treść wiadomości, gdy do nas piszesz, zgłaszasz chęć pomocy lub zapisujesz się na wiadomości, a przy wpłacie online imię i e-mail.",
     "Payments": "Płatności",
     "How we use it": "Jak z tego korzystamy",
-    "To record your gift, send your receipt and reply to you. We do not sell your details. Form messages are delivered by email, through Web3Forms once that service is switched on.":
-        "Aby zapisać Twój dar, wysłać potwierdzenie i odpowiedzieć. Nie sprzedajemy Twoich danych. Wiadomości z formularzy docierają e-mailem, przez Web3Forms, gdy ta usługa zostanie włączona.",
+    "To record your gift, send your receipt and reply to you. We do not sell your details. What you write in our forms is sent to us by email through a service called Web3Forms.":
+        "Aby zapisać Twój dar, wysłać potwierdzenie i odpowiedzieć. Nie sprzedajemy Twoich danych. To, co wpisujesz w naszych formularzach, trafia do nas e-mailem przez usługę Web3Forms.",
     "On your device": "Na Twoim urządzeniu",
     "We remember your language and reading settings in your browser. We set no advertising cookies.": "Zapamiętujemy w przeglądarce język i ustawienia czytania. Nie używamy reklamowych plików cookie.",
     "Photos of children": "Zdjęcia dzieci",

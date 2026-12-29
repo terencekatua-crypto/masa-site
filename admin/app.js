@@ -258,10 +258,13 @@ var VIS={range:'7',picked:-1,data:{},busy:{},error:'',setup:false,msg:''};
 var RANGES={'7':'Last 7 days','30':'Last 30 days','365':'Last 12 months'};
 function countName(){ return (SITE&&SITE.settings&&SITE.settings.counting)||''; }
 function countingOn(){ return !!(countName()&&REC&&REC.counting_key); }
-function gc(name,key,path){
+function gc(name,key,path,again){
   return fetch('https://'+name+'.goatcounter.com/api/v0/'+path,{cache:'no-store',headers:{'Authorization':'Bearer '+key,'Content-Type':'application/json'}})
-    .catch(function(){ throw Problem('The counting service cannot be reached. Check your internet and try again.',0); })
-    .then(function(r){ if(r.ok) return r.json(); throw Problem(r.status===401||r.status===403?'The counting service did not accept the reading key. Make a new one with "Read statistics" ticked.':r.status===404?'No counting account was found under that name.':'The counting service answered with a problem ('+r.status+'). Try again shortly.',r.status); });
+    .catch(function(){ throw Problem('The counting service cannot be reached. An ad blocker or privacy blocker in this browser may be stopping it: pause it for this page, or use another browser. If not, check your internet and try again.',0); })
+    .then(function(r){ if(r.ok) return r.json();
+      /* a reading key's first use of the day can answer "not found" once, so ask a second time before saying so */
+      if(r.status===404&&!again) return pause().then(function(){ return gc(name,key,path,true); });
+      throw Problem(r.status===401||r.status===403?'The counting service did not accept the reading key. Make a new one with "Read statistics" ticked.':r.status===404?'No counting account was found under that name.':'The counting service answered with a problem ('+r.status+'). Try again shortly.',r.status); });
 }
 function pause(){ return new Promise(function(ok){setTimeout(ok,300);}); } /* the service allows four questions a second */
 function loadVisitors(range){
@@ -294,10 +297,12 @@ function loadVisitors(range){
     }).then(function(s){
       var phone=0, comp=0; s.forEach(function(x){ var id=String(x.id||x.name).toLowerCase(); if(/phone|tablet/.test(id)) phone+=x.count; else if(/desktop/.test(id)) comp+=x.count; });
       if(phone||comp) out.splits.push(['Phone or computer',[['Phone or tablet',phone],['Computer',comp]]]);
-      return list('locations/KE').then(function(k){
-        var named=k.filter(function(x){return x.name;});
-        if(named.length) out.splits.splice(1,0,['Places in Kenya (roughly)',named.map(function(x){return [x.name,x.count];})]);
-      },function(){});
+      var places=[], region=function(code,title){ return list('locations/'+code).then(function(r){
+        var named=r.filter(function(x){return x.name;});
+        if(named.length) places.push([title,named.map(function(x){return [x.name,x.count];})]);
+      },function(){}); };
+      return region('KE','Places in Kenya (roughly)').then(function(){ return region('PL','Places in Poland (roughly)'); })
+        .then(function(){ Array.prototype.splice.apply(out.splits,[1,0].concat(places)); });
     });
   }).then(function(){ VIS.data[range]=out; VIS.busy[range]=false; if(/^(visitors|home)$/.test(route().area)) render(false); })
     .catch(function(e){ VIS.busy[range]=false; VIS.error=e.plain||'The visitor figures could not be read.'; if(route().area==='visitors') render(false); });
@@ -607,6 +612,7 @@ function render(moved){
   if(active&&active!==document.body){
     if(active.dataset&&active.dataset.act) keepSel='[data-act="'+active.dataset.act+'"]'+(active.dataset.k?'[data-k="'+active.dataset.k+'"]':'')+(active.dataset.v?'[data-v="'+active.dataset.v.replace(/"/g,'\\"')+'"]':'');
   }
+  var typedCount=['gcname','gckey'].map(function(id){var i=document.getElementById(id); return i?[id,i.value]:null;}).filter(Boolean);
   var open=[].map.call($app.querySelectorAll('details[open]'),function(x){return x.querySelector('summary').textContent;});
   var body;
   if(doneInfo) body=doneView();
@@ -620,6 +626,7 @@ function render(moved){
   else body=home();
   $app.innerHTML=shell(body);
   if(!moved){
+    typedCount.forEach(function(t){ var i=document.getElementById(t[0]); if(i&&!VIS.fresh) i.value=t[1]; }); VIS.fresh=false;
     [].forEach.call($app.querySelectorAll('details'),function(x){ if(!x.dataset.cal&&open.indexOf(x.querySelector('summary').textContent)>-1) x.open=true; });
     var bad=Object.keys(errors).some(function(k){return /_(sw|pl)$/.test(k);}), trb=$app.querySelector('details[data-tr]'); if(bad&&trb) trb.open=true;
     window.scrollTo(0,y);
@@ -850,7 +857,7 @@ function countSwitch(name,key){
   return gc(name,key,'stats/total?start='+encodeURIComponent(end.slice(0,10)+'T00:00:00Z')+'&end='+encodeURIComponent(end))
     .then(function(){ return saveRec(function(o){ o.counting_key=key; },'save counting key'); })
     .then(function(){ return saveSite(function(s){ s.settings.counting=name; },'switch visitor counting on'); })
-    .then(function(){ saving=''; VIS.data={}; VIS.error=''; record('Visitor counting switched on'); render(false); toast('Counting is on. Visitors are asked first.'); },
+    .then(function(){ saving=''; VIS.data={}; VIS.error=''; VIS.fresh=true; record('Visitor counting switched on'); render(false); toast('Counting is on. Visitors are asked first.'); },
       function(e){ saving=''; VIS.msg=e.plain||'That did not work. Try again.'; render(false); });
 }
 document.addEventListener('click',function(ev){

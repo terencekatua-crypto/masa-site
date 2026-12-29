@@ -258,3 +258,6 @@ details>.inner{display:flex;flex-direction:column;gap:14px;padding:4px 0 16px}
 .translate p{margin:4px 0 0;font-size:.875rem;color:var(--deep)}
 .translate .b{min-height:48px}
 @media (max-width:520px){.translate .b{width:100%;justify-content:center}}
+
+/* the counting form is short: its buttons sit under the boxes, so they never cover the message */
+form[data-counting] .actions{position:static;margin:0;padding:12px 0 4px}
