@@ -34,11 +34,6 @@
   "sw": "Kundi la Kikristo linaloendeshwa na jamii, linalosaidia watoto kubaki shuleni.",
   "pl": "Chrześcijańska, oddolna grupa, która pomaga dzieciom zostać w szkole."
  },
- "parents": {
-  "en": "Our parents, Mary and Samuel, support us in spirit.",
-  "sw": "Wazazi wetu, Mary na Samuel, wanatuunga mkono kiroho.",
-  "pl": "Nasi rodzice, Mary i Samuel, wspierają nas duchem."
- },
  "mission": {
   "en": "To empower children through quality education and a supportive family environment, guided by holistic Kingdom living.",
   "sw": "Kuwawezesha watoto kupitia elimu bora na mazingira ya kifamilia yenye msaada, tukiongozwa na maisha kamili ya Ufalme.",
@@ -48,5 +43,10 @@
   "en": "To sow the seeds of God's truth in rural communities through education and sustainable livelihood support.",
   "sw": "Kupanda mbegu za kweli ya Mungu katika jamii za vijijini kupitia elimu na njia endelevu za kipato.",
   "pl": "Siać ziarna Bożej prawdy w wiejskich społecznościach przez edukację i trwałe wsparcie w zarabianiu na życie."
+ },
+ "parents": {
+  "en": "Our parents, Mary and Samuel, support us in spirit.",
+  "sw": "Wazazi wetu, Mary na Samuel, wanatuunga mkono kiroho.",
+  "pl": "Nasi rodzice, Mary i Samuel, wspierają nas duchem."
  }
 }

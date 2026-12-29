@@ -47,7 +47,7 @@ def choices(name, legend, legend_sw, options):
     return f'<fieldset class="chips"><legend>{t(legend, legend_sw)}</legend><div>{items}</div></fieldset>'
 
 EXAMPLE_NAME = ("e.g. Jane Wanjiru", "mf. Jane Wanjiru")
-EXAMPLE_CONTACT = ("e.g. 0712 345 678 or your email", "mf. 0712 345 678 au barua pepe")
+EXAMPLE_CONTACT = ("e.g. 0712 345 678", "mf. 0712 345 678")
 EXAMPLE_EMAIL = ("e.g. name@example.com", "mf. jina@mfano.com")
 
 SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000)}
@@ -55,7 +55,7 @@ SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933
 def pic(name, alt, alt_sw, cap, cap_sw, cls="", eager=False):
     w, h = SIZES[name]
     lazy = 'fetchpriority="high"' if eager else 'loading="lazy" decoding="async"'
-    small = (f'srcset="photos/{name}-s.webp 760w, photos/{name}.webp {w}w" sizes="(max-width: 820px) 100vw, 50vw" '
+    small = (f'srcset="photos/{name}-s.webp 760w, photos/{name}.webp {w}w" sizes="(max-width: 600px) 50vw, (max-width: 820px) 100vw, 50vw" '
              if (ROOT / f"photos/{name}-s.webp").exists() else "")
     return (f'<button type="button" class="zoom {cls}" data-cap="{html.escape(cap)}" data-cap-sw="{html.escape(cap_sw)}" data-cap-pl="{html.escape(pl(cap))}" data-shown="{html.escape(cap)}">'
             f'<img {small}src="photos/{name}.webp" width="{w}" height="{h}" alt="{html.escape(alt)}" data-alt-sw="{html.escape(alt_sw)}" data-alt-pl="{html.escape(pl(alt))}" {lazy}></button>')
@@ -70,17 +70,17 @@ def film(name, start, end, what, what_sw, cap, cap_sw, full=True):
 
 # the five parts of the home page: tab, where it starts, English, Kiswahili, drawing
 TABS = [("home", "home", "Home", "Nyumbani", '<path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/>'),
+        ("about", "about", "About us", "Kutuhusu", '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'),
         ("work", "work", "Our work", "Kazi yetu", '<path d="M4 5c3-1 6-1 8 1 2-2 5-2 8-1v13c-3-1-6-1-8 1-2-2-5-2-8-1z"/><path d="M12 6v13"/>'),
-        ("kilifi", "kilifi", "Why Kilifi", "Kwa nini Kilifi", '<path d="M12 21s7-6 7-11a7 7 0 10-14 0c0 5 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>'),
         ("stories", "story", "Stories", "Hadithi", '<path d="M5 5h14v11H9l-4 4z"/><path d="M9 9h6M9 12h4"/>'),
         ("join", "involved", "Join us", "Jiunge nasi", '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><path d="M18 8v6M15 11h6"/>')]
 # which part each block of the home page belongs to, by its id (or its class when it has none)
-PARTS = {"home": "home", "grace": "home", "fund": "home", "who": "home", "about": "home",
+PARTS = {"home": "home", "grace": "home", "fund": "home", "who": "home", "about": "about",
          "work": "work", "impact": "work", "events-box": "work", "photos": "work",
-         "kilifi": "kilifi", "story": "stories", "month": "stories", "stories": "stories",
+         "kilifi": "about", "story": "stories", "month": "stories", "stories": "stories",
          "involved": "join", "partners-box": "join", "reports": "join", "ask": "join", "last": "join"}
 # only listed in the phone and tablet menu, as short cuts into a tab
-MORE = [("index.html#impact", "Our impact", "Matokeo yetu"), ("index.html#about", "About us", "Kutuhusu")]
+MORE = [("index.html#impact", "Our impact", "Matokeo yetu"), ("index.html#kilifi", "Why Kilifi", "Kwa nini Kilifi")]
 
 # where the website lives today; change it when MASA has its own web address
 SITE_URL = "https://terencekatua-crypto.github.io/masa-site/"
@@ -167,7 +167,7 @@ def book():
     pages = json.dumps([{"src": f"photos/{n}.webp", "small": f"photos/{n}-s.webp", "alt": a, "altSw": b, "altPl": pl(a), "cap": c, "capSw": d, "capPl": pl(c)} for n, a, b, c, d in SPREADS])
     def half(side):
         alt = html.escape(first[1]) if side == "l" else ""
-        return f'<div class="page {side}"><img srcset="photos/{first[0]}-s.webp 760w, photos/{first[0]}.webp {SIZES[first[0]][0]}w" sizes="100vw" src="photos/{first[0]}.webp" alt="{alt}"></div>'
+        return f'<div class="page {side}"><img srcset="photos/{first[0]}-s.webp 760w, photos/{first[0]}.webp {SIZES[first[0]][0]}w" sizes="(max-width: 600px) 50vw, 100vw" src="photos/{first[0]}.webp" alt="{alt}" fetchpriority="high"></div>'
     return f'''<figure class="bookwrap">
  <div class="book" id="book" data-pages="{html.escape(pages)}">{half("l")}{half("r")}</div>
  <svg class="pages-edge" viewBox="0 0 1000 40" preserveAspectRatio="none" aria-hidden="true">
@@ -279,7 +279,7 @@ HOME_STAGE = f'''<article class="stage home">
 
 STAGES = (
  stage(pic("sixsiblings", "Six children in new pink school uniforms inside a uniform shop", "Watoto sita wakiwa na sare mpya za pinki dukani", "New uniforms, fitted at the shop.", "Sare mpya, zikipimwa dukani.", "tall"),
-   "Showing up with Dignity", "Kujitokeza kwa heshima",
+   "A uniform, and the fees to wear it to class", "Sare, na karo ya kuivaa darasani",
    "A uniform is more than cloth. It tells a child, and everyone watching, that this child belongs in school. We pay school fees, provide uniforms and help students find a place in a good secondary or vocational school.",
    "Sare ni zaidi ya kitambaa. Inamwambia mtoto na kila anayemtazama kwamba mtoto huyu anastahili kuwa shuleni. Tunalipa karo, tunatoa sare na kusaidia wanafunzi kupata nafasi katika shule nzuri ya sekondari au ya ufundi.",
    give_link("School fees", "Give towards school fees", "Changia karo"), key="fees")
@@ -368,56 +368,10 @@ INDEX = f'''<section class="hero" id="home">
  </div>
 </section>
 
-<section class="kilifi" id="kilifi">
- <div class="wrap">
-  <h2>{t("Why Kilifi", "Kwa nini Kilifi")}</h2>
-  <p class="lead">{t("Poverty in Kilifi is more than three times what it is in Nairobi.", "Umaskini Kilifi ni zaidi ya mara tatu ya ule wa Nairobi.")}</p>
-  <div class="gap-grid">
-   <div class="chart gaps">
-    <h3>{t("People living below the poverty line", "Watu wanaoishi chini ya mstari wa umaskini")} <small>(2022)</small></h3>
-    {gap()}
-    <p>{t(f"Only {WORSE} of Kenya's 47 counties are worse off than Kilifi.", f"Ni kaunti {WORSE} tu kati ya 47 za Kenya zilizo katika hali mbaya kuliko Kilifi.")}</p>
-    <p><a class="btn" href="give.html">{t("Donate to a child in Kilifi", "Changia mtoto Kilifi")}</a></p>
-   </div>
-   <div class="mapbox">{kenya_map()}
-    <p class="maphint">{t("Tap a county to compare it with Kilifi.", "Gusa kaunti kuilinganisha na Kilifi.")}</p>
-    <div class="ccard" id="ccard" aria-live="polite" hidden></div>
-    <p class="key" aria-hidden="true"><span>{t("Fewer poor", "Maskini wachache")}</span><i style="background:#f4dde0"></i><i style="background:#e3a9b1"></i><i style="background:#c96374"></i><i style="background:#a4243c"></i><i style="background:#5a0b1d"></i><span>{t("More poor", "Maskini wengi")}</span></p>
-    <div class="views" role="group" {aria("Map view", "Mwonekano wa ramani")}><button type="button" data-view="kenya" aria-pressed="true">{t("Show all of Kenya", "Onyesha Kenya nzima")}</button><button type="button" data-view="kilifi" aria-pressed="false">{t("Zoom in to Kilifi", "Sogeza karibu Kilifi")}</button></div>
-   </div>
-  </div>
-
-  <h3 class="mid">{t("Where Kilifi stands among all 47 counties", "Kilifi ilipo kati ya kaunti zote 47")}</h3>
-  {county_chart()}
-  <p class="source">{t("Source:", "Chanzo:")} <a href="https://www.knbs.or.ke/wp-content/uploads/2024/10/The-Kenya-Poverty-Report-2022.pdf">KNBS, The Kenya Poverty Report 2022</a>. {t("Map outlines: svg-maps, CC BY 4.0.", "Ramani: svg-maps, CC BY 4.0.")}</p>
-
-  <div class="room-block">{CHAIR}
-   <h3 class="mid">{t("Fewer children in Kilifi move from primary to secondary school.", "Watoto wachache zaidi Kilifi wanatoka shule ya msingi kwenda sekondari.")}</h3>
-   <div class="split top-align chart">
-    {compare("Pupils who moved from primary to secondary school", "Wanafunzi waliotoka shule ya msingi kwenda sekondari", [("Kilifi", "Kilifi", 81, "kil"), ("National average", "Wastani wa kitaifa", 86, "nat"), ("Nairobi", "Nairobi", 90, "nbo")], "%", 2020, 100)}
-    {compare("Average years spent in school", "Wastani wa miaka shuleni", [("Kilifi", "Kilifi", 6.7, "kil"), ("National average", "Wastani wa kitaifa", 7.8, "nat"), ("Nairobi", "Nairobi", 10.5, "nbo")], "", 2014, 12)}
-   </div>
-   <div class="split top-align seats">
-    <div>
-     <h4>{t("Children of secondary age who are in secondary school", "Watoto wenye umri wa sekondari walio shule ya sekondari")} <small>(2020)</small></h4>
-     <p class="count"><b id="count">31%</b> <span id="chairline" aria-live="polite">{t("of children in Kilifi are enrolled in secondary school", "ya watoto Kilifi wamesajiliwa shule ya sekondari")}</span></p>
-     <p class="chairnote">{t("Picture 100 children. Only the filled chairs have someone in them.", "Fikiria watoto 100. Viti vilivyojaa tu ndivyo vyenye mtu.")}</p>
-     <div class="switch" role="group" {aria("Compare", "Linganisha")}>
-      <button type="button" aria-pressed="true" data-n="31" data-en="of children in Kilifi are enrolled in secondary school" data-swt="ya watoto Kilifi wamesajiliwa shule ya sekondari" data-plt="{pl('of children in Kilifi are enrolled in secondary school')}">Kilifi</button>
-      <button type="button" aria-pressed="false" data-n="54" data-en="of children across Kenya are enrolled in secondary school" data-swt="ya watoto kote Kenya wamesajiliwa shule ya sekondari" data-plt="{pl('of children across Kenya are enrolled in secondary school')}">{t("National average", "Wastani wa kitaifa")}</button>
-     </div>
-     <div class="room" id="room" aria-hidden="true"></div>
-    </div>
-    <figure class="withline">{pic("meeting", "Families and students seated on blue chairs under palm trees at a community meeting", "Familia na wanafunzi wameketi kwenye viti vya bluu chini ya minazi", "A community meeting under the palms.", "Mkutano wa jamii chini ya minazi.", "soft")}<figcaption>{word("parents", "Our parents, Mary and Samuel, support us in spirit.", "Wazazi wetu, Mary na Samuel, wanatuunga mkono kiroho.")}</figcaption></figure>
-   </div>
-   <p class="source">{t("Sources:", "Vyanzo:")} <a href="https://kippra.or.ke/wp-content/uploads/2024/09/Kilifi-County-Labour-Productivity.pdf">KIPPRA, Kilifi</a>, <a href="https://kippra.or.ke/wp-content/uploads/2024/09/Nairobi-County-Labour-Productivity.pdf">KIPPRA, Nairobi</a>. {t("Secondary enrolment is the net rate; some older children are still in primary school.", "Usajili wa sekondari ni kiwango halisi; baadhi ya watoto wakubwa bado wako shule ya msingi.")}</p>
-  </div>
- </div>
-</section>
 
 <section class="work curve" id="work">
  <div class="wrap">
-  <h2>{t("From the first uniform to the first job", "Kutoka sare ya kwanza hadi kazi ya kwanza")}</h2>
+  <h2>{t("Showing up with Dignity", "Kujitokeza kwa heshima")}</h2>
   <div class="tree" id="tree"><span class="trunk" aria-hidden="true"></span>{STAGES}</div>
  </div>
 </section>
@@ -504,6 +458,53 @@ INDEX = f'''<section class="hero" id="home">
      <div><h4>{t("What the form tells parents", "Fomu inawaeleza nini wazazi")}</h4><ul><li>{t("They can say yes or no.", "Wanaweza kukubali au kukataa.")}</li><li>{t("Photos and stories are used only to support MASA's work.", "Picha na hadithi zinatumika tu kusaidia kazi ya MASA.")}</li><li>{t("No payment is made for their use.", "Hakuna malipo kwa matumizi hayo.")}</li><li>{t("They can withdraw consent in writing at any time. What has already been published stays.", "Wanaweza kuondoa ridhaa kwa maandishi wakati wowote. Machapisho yaliyokwisha tolewa yatabaki.")}</li></ul></div>
     </div>
     <p><a class="btn pale" href="#contact">{t("Ask us about a photo", "Tuulize kuhusu picha")}</a></p></div>
+  </div>
+ </div>
+</section>
+
+<section class="kilifi" id="kilifi">
+ <div class="wrap">
+  <h2>{t("Why Kilifi", "Kwa nini Kilifi")}</h2>
+  <p class="lead">{t("Poverty in Kilifi is more than three times what it is in Nairobi.", "Umaskini Kilifi ni zaidi ya mara tatu ya ule wa Nairobi.")}</p>
+  <div class="gap-grid">
+   <div class="chart gaps">
+    <h3>{t("People living below the poverty line", "Watu wanaoishi chini ya mstari wa umaskini")} <small>(2022)</small></h3>
+    {gap()}
+    <p>{t(f"Only {WORSE} of Kenya's 47 counties are worse off than Kilifi.", f"Ni kaunti {WORSE} tu kati ya 47 za Kenya zilizo katika hali mbaya kuliko Kilifi.")}</p>
+    <p><a class="btn" href="give.html">{t("Donate to a child in Kilifi", "Changia mtoto Kilifi")}</a></p>
+   </div>
+   <div class="mapbox">{kenya_map()}
+    <p class="maphint">{t("Tap a county to compare it with Kilifi.", "Gusa kaunti kuilinganisha na Kilifi.")}</p>
+    <div class="ccard" id="ccard" aria-live="polite" hidden></div>
+    <p class="key" aria-hidden="true"><span>{t("Fewer poor", "Maskini wachache")}</span><i style="background:#f4dde0"></i><i style="background:#e3a9b1"></i><i style="background:#c96374"></i><i style="background:#a4243c"></i><i style="background:#5a0b1d"></i><span>{t("More poor", "Maskini wengi")}</span></p>
+    <div class="views" role="group" {aria("Map view", "Mwonekano wa ramani")}><button type="button" data-view="kenya" aria-pressed="true">{t("Show all of Kenya", "Onyesha Kenya nzima")}</button><button type="button" data-view="kilifi" aria-pressed="false">{t("Zoom in to Kilifi", "Sogeza karibu Kilifi")}</button></div>
+   </div>
+  </div>
+
+  <h3 class="mid">{t("Where Kilifi stands among all 47 counties", "Kilifi ilipo kati ya kaunti zote 47")}</h3>
+  {county_chart()}
+  <p class="source">{t("Source:", "Chanzo:")} <a href="https://www.knbs.or.ke/wp-content/uploads/2024/10/The-Kenya-Poverty-Report-2022.pdf">KNBS, The Kenya Poverty Report 2022</a>. {t("Map outlines: svg-maps, CC BY 4.0.", "Ramani: svg-maps, CC BY 4.0.")}</p>
+
+  <div class="room-block">{CHAIR}
+   <h3 class="mid">{t("Fewer children in Kilifi move from primary to secondary school.", "Watoto wachache zaidi Kilifi wanatoka shule ya msingi kwenda sekondari.")}</h3>
+   <div class="split top-align chart">
+    {compare("Pupils who moved from primary to secondary school", "Wanafunzi waliotoka shule ya msingi kwenda sekondari", [("Kilifi", "Kilifi", 81, "kil"), ("National average", "Wastani wa kitaifa", 86, "nat"), ("Nairobi", "Nairobi", 90, "nbo")], "%", 2020, 100)}
+    {compare("Average years spent in school", "Wastani wa miaka shuleni", [("Kilifi", "Kilifi", 6.7, "kil"), ("National average", "Wastani wa kitaifa", 7.8, "nat"), ("Nairobi", "Nairobi", 10.5, "nbo")], "", 2014, 12)}
+   </div>
+   <div class="split top-align seats">
+    <div>
+     <h4>{t("Children of secondary age who are in secondary school", "Watoto wenye umri wa sekondari walio shule ya sekondari")} <small>(2020)</small></h4>
+     <p class="count"><b id="count">31%</b> <span id="chairline" aria-live="polite">{t("of children in Kilifi are enrolled in secondary school", "ya watoto Kilifi wamesajiliwa shule ya sekondari")}</span></p>
+     <p class="chairnote">{t("Picture 100 children. Only the filled chairs have someone in them.", "Fikiria watoto 100. Viti vilivyojaa tu ndivyo vyenye mtu.")}</p>
+     <div class="switch" role="group" {aria("Compare", "Linganisha")}>
+      <button type="button" aria-pressed="true" data-n="31" data-en="of children in Kilifi are enrolled in secondary school" data-swt="ya watoto Kilifi wamesajiliwa shule ya sekondari" data-plt="{pl('of children in Kilifi are enrolled in secondary school')}">Kilifi</button>
+      <button type="button" aria-pressed="false" data-n="54" data-en="of children across Kenya are enrolled in secondary school" data-swt="ya watoto kote Kenya wamesajiliwa shule ya sekondari" data-plt="{pl('of children across Kenya are enrolled in secondary school')}">{t("National average", "Wastani wa kitaifa")}</button>
+     </div>
+     <div class="room" id="room" aria-hidden="true"></div>
+    </div>
+    <figure class="withline">{pic("meeting", "Families and students seated on blue chairs under palm trees at a community meeting", "Familia na wanafunzi wameketi kwenye viti vya bluu chini ya minazi", "A community meeting under the palms.", "Mkutano wa jamii chini ya minazi.", "soft")}<figcaption>{word("parents", "Our parents, Mary and Samuel, support us in spirit.", "Wazazi wetu, Mary na Samuel, wanatuunga mkono kiroho.")}</figcaption></figure>
+   </div>
+   <p class="source">{t("Sources:", "Vyanzo:")} <a href="https://kippra.or.ke/wp-content/uploads/2024/09/Kilifi-County-Labour-Productivity.pdf">KIPPRA, Kilifi</a>, <a href="https://kippra.or.ke/wp-content/uploads/2024/09/Nairobi-County-Labour-Productivity.pdf">KIPPRA, Nairobi</a>. {t("Secondary enrolment is the net rate; some older children are still in primary school.", "Usajili wa sekondari ni kiwango halisi; baadhi ya watoto wakubwa bado wako shule ya msingi.")}</p>
   </div>
  </div>
 </section>

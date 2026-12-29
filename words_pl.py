@@ -302,6 +302,7 @@ PL = {
 PL.update({
  "e.g. Jane Wanjiru": "np. Jane Wanjiru",
  "e.g. 0712 345 678 or your email": "np. 0712 345 678 lub e-mail",
+    "e.g. 0712 345 678": "np. 0712 345 678",
  "e.g. name@example.com": "np. imie@przyklad.pl",
  "e.g. school fees": "np. czesne",
  "e.g. 1500": "np. 1500",

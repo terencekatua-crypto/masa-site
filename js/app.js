@@ -101,7 +101,7 @@ const langBtn = $('#lang'), langPanel = $('#langpanel');
 const setLangPanel = open => { langPanel.hidden = !open; langBtn.setAttribute('aria-expanded', open); root.classList.toggle('picking', open); };
 langBtn.onclick = () => { const open = langPanel.hidden; if (open) setMenu(false); setLangPanel(open); if (open) $(`[data-lang="${lang}"]`, langPanel).focus({ preventScroll: true }); };
 $$('[data-lang]', langPanel).forEach(b => b.onclick = () => {
-  lang = b.dataset.lang; store.set('lang', lang); applyLang(); setLangPanel(false); langBtn.focus({ preventScroll: true });
+  lang = b.dataset.lang; store.set('lang', lang); applyLang(); fade($('#main'), .2); setLangPanel(false); langBtn.focus({ preventScroll: true });
   note(L('You are now reading in English.', 'Sasa unasoma kwa Kiswahili.', 'Czytasz teraz po polsku.'));
 });
 /* a tap anywhere else closes it, and does nothing more */
@@ -148,14 +148,18 @@ document.addEventListener('click', e => {
   else if (h.startsWith('mailto:')) note(L('Opening your email app. Our address is ', 'Inafungua barua pepe. Anwani yetu ni ') + data.settings.email);
   else if (a.dataset.social) note(L('Opening ', 'Inafungua ', 'Otwieramy ') + a.dataset.social + '…');
   else if (h.startsWith('tel:')) note(L('Opening your phone…', 'Inafungua simu…'));
-  else if (a.hash) setTimeout(arrive, 650);
 });
-/* arriving at a section draws the line under its heading again */
+/* when another part of the page opens, the line under its heading draws itself, once */
 function arrive() {
   const h = location.hash && document.getElementById(location.hash.slice(1))?.querySelector('h2');
   if (!h) return;
-  h.classList.remove('arrive'); void h.offsetWidth; h.classList.add('arrive');
+  $$('h2.arrive').forEach(o => o.classList.remove('arrive'));
+  void h.offsetWidth; h.classList.add('arrive');
 }
+
+/* the row of tabs on tablets sits exactly under the header, whatever its height */
+const headHeight = () => root.style.setProperty('--headh', $('header.top').offsetHeight + 'px');
+new ResizeObserver(headHeight).observe($('header.top'));
 
 /* ---------- phone touches ---------- */
 const buzz = () => { if (!calm() && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(12); };
@@ -185,7 +189,7 @@ function showTab(name) {
   const changed = root.dataset.tab !== name;
   root.dataset.tab = name;
   $$('[data-tablink]').forEach(a => { const on = a.dataset.tablink === name; on ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'); });
-  if (name === 'kilifi') requestAnimationFrame(startMap);
+  if (name === 'about') requestAnimationFrame(startMap);
   return changed;
 }
 /* go to a place on the home page: its part is shown first, then the page moves to it */
@@ -216,7 +220,9 @@ if (onHome) {
     if (!partOf(aimed(hash))) return;
     e.preventDefault(); clearTimeout(still); keep();
     if (hash !== location.hash) history.pushState({}, '', hash);
-    travel(hash); arrive();
+    const before = root.dataset.tab;
+    travel(hash);
+    if (root.dataset.tab !== before) arrive();
   });
   addEventListener('popstate', e => { clearTimeout(still); travel(location.hash, e.state?.y); });
   const saved = history.state?.y;
@@ -542,7 +548,7 @@ if (book) {
     f.addEventListener('transitionend', end, { once: true });
     f.getBoundingClientRect();
     f.style.transform = `rotateY(${to}deg)`;
-    setTimeout(end, 1300);
+    setTimeout(end, 1000);
   };
   const turn = dir => {
     if (turning) return;
@@ -568,7 +574,7 @@ if (book) {
     timer = setTimeout(() => {
       if (onScreen && !paused && !hovering && !document.hidden && !calm() && !root.classList.contains('lite') && !book.parentElement.matches(':focus-within')) { $('#bookcap').setAttribute('aria-live', 'off'); turn(1); }
       schedule();
-    }, 4500);
+    }, 3200);
   };
   const byHand = dir => { $('#bookcap').setAttribute('aria-live', 'polite'); turn(dir); schedule(); };
   $$('[data-turn]').forEach(b => b.onclick = e => { byHand(+b.dataset.turn); if (e.detail) b.blur(); });
@@ -601,7 +607,7 @@ let shown = [], here = 0;
 function show(i) {
   here = (i + shown.length) % shown.length;
   const z = shown[here], src = $('img', z), img = $('figure img', box);
-  img.src = src.src; img.alt = src.alt;
+  img.src = src.src; img.alt = src.alt; fade(img);
   $('figcaption', box).textContent = z.dataset.shown || src.alt;
   $('.steps > span', box).textContent = `${here + 1} / ${shown.length}`;
 }
@@ -622,6 +628,65 @@ box.addEventListener('pointerup', e => {
   if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) show(here + (dx < 0 ? 1 : -1));
   else if (dy > 90) box.close();
 });
+
+/* ---------- opening and closing, gently ---------- */
+let atOnce = false;
+const stillness = () => atOnce || calm() || root.classList.contains('lite');
+const EASE = 'cubic-bezier(.3,.7,.2,1)';
+const SHUT = { height: '0px', minHeight: '0px', paddingTop: '0px', paddingBottom: '0px', marginTop: '0px', marginBottom: '0px', borderTopWidth: '0px', borderBottomWidth: '0px', opacity: 0 };
+/* show or hide a block, easing its height so nothing below it jumps */
+function slide(node, show) {
+  if (!node) return;
+  const shown = !node.hidden && !node.dataset.leaving;
+  if (show === shown) return;
+  node.getAnimations().forEach(a => a.cancel()); delete node.dataset.leaving;
+  const settle = () => { node.style.overflow = ''; delete node.dataset.leaving; node.hidden = !show; };
+  /* nothing moves before the visitor has done something, or for those who asked for stillness */
+  if (stillness() || !node.animate || navigator.userActivation?.hasBeenActive === false) return settle();
+  node.hidden = false;
+  if (!node.getClientRects().length) return settle();
+  /* something above the screen just changes, so the page keeps its place */
+  if (node.getBoundingClientRect().top + node.offsetHeight < 0) return settle();
+  const cs = getComputedStyle(node);
+  const full = { height: node.offsetHeight + 'px', minHeight: '0px', paddingTop: cs.paddingTop, paddingBottom: cs.paddingBottom, marginTop: cs.marginTop, marginBottom: cs.marginBottom, borderTopWidth: cs.borderTopWidth, borderBottomWidth: cs.borderBottomWidth, opacity: 1 };
+  if (!show) node.dataset.leaving = '1';
+  node.style.overflow = 'hidden';
+  node.animate(show ? [SHUT, full] : [full, SHUT], { duration: 320, easing: EASE }).onfinish = settle;
+}
+const fade = (node, from = .25) => { if (node && !stillness() && node.animate) node.animate([{ opacity: from }, { opacity: 1 }], { duration: 300, easing: 'ease-out' }); };
+/* "Read more", questions and lists: they open and fold away instead of snapping */
+document.addEventListener('click', e => {
+  const head = e.target.closest('summary'), box = head?.parentElement;
+  if (!head || box.tagName !== 'DETAILS' || stillness() || !box.animate) return;
+  e.preventDefault();
+  const from = box.offsetHeight;
+  box.getAnimations().forEach(a => a.cancel());
+  const opening = !box.open || !!box.dataset.closing;
+  delete box.dataset.closing;
+  box.open = opening;
+  const to = box.offsetHeight;
+  if (!opening) { box.open = true; box.dataset.closing = '1'; }
+  box.style.overflow = 'hidden';
+  box.animate({ height: [from + 'px', to + 'px'] }, { duration: 340, easing: EASE }).onfinish = () => {
+    box.style.overflow = '';
+    if (box.dataset.closing) { delete box.dataset.closing; box.open = false; }
+  };
+});
+
+/* ---------- photos: a soft tint until each one arrives ---------- */
+$$('img[src^="photos/"]').forEach(i => {
+  if (i.complete && i.naturalWidth) return;
+  i.classList.add('loading');
+  const done = () => i.classList.remove('loading');
+  i.addEventListener('load', done); i.addEventListener('error', done);
+});
+/* once the first screen is in, quietly get the first two photos of the other parts */
+addEventListener('load', () => setTimeout(() => {
+  const c = navigator.connection;
+  if (root.classList.contains('lite') || (c && (c.saveData || /2g|3g/.test(c.effectiveType)))) return;
+  $$('main > [data-tab]').filter(s => !s.getClientRects().length)
+    .forEach(s => $$('img[loading=lazy]', s).slice(0, 2).forEach(i => { i.loading = 'eager'; }));
+}, 1000));
 
 /* ---------- videos: a light silent copy loops by itself; the button plays all of it with sound ---------- */
 const mayAutoplay = () => {
@@ -679,13 +744,21 @@ const watcher = new IntersectionObserver(es => es.forEach(e => {
   else if (e.intersectionRatio < .15) { f.v.pause(); f.quiet(); filmLabels(); }
 }), { threshold: [0, .15, .35, .6] });
 films.forEach(f => watcher.observe(f.v));
+/* start fetching a film a screen before it arrives, so it can play as soon as it is seen */
+const ahead = new IntersectionObserver(es => es.forEach(e => {
+  if (!e.isIntersecting || !mayAutoplay()) return;
+  ahead.unobserve(e.target);
+  const v = e.target;
+  if (v.paused && v.readyState === 0) { v.preload = 'auto'; v.load(); }
+}), { rootMargin: '700px 0px' });
+films.forEach(f => ahead.observe(f.v));
 /* some phones only allow video after a first touch: try again then */
 const nudge = () => films.forEach(f => { if (f.visible && f.v.paused && !f.stopped && mayAutoplay()) f.go(); });
 ['touchend', 'click'].forEach(t => document.addEventListener(t, nudge, { once: true, passive: true }));
 
 /* ---------- Kenya map: the whole country, or close to Kilifi ---------- */
 const map = $('#kenya');
-let mapReady = false, showKenya = () => {}, county = '';
+let mapReady = false, showKenya = () => {}, holdView = () => {}, county = '';
 /* a map that is not on screen has no measurements, so it waits until its part is shown */
 function startMap() {
   if (mapReady || !map || !map.getClientRects().length) return;
@@ -717,6 +790,13 @@ function startMap() {
   };
   $$('.views button').forEach(b => b.onclick = () => { touched = true; go(b.dataset.view); });
   showKenya = () => { touched = true; go('kenya'); };
+  /* a tap means the visitor is looking: no automatic zoom after it, and no county left off the screen */
+  holdView = path => {
+    touched = true;
+    if ($('.views [data-view=kilifi]')?.getAttribute('aria-pressed') !== 'true') return;
+    const b = path.getBBox(), [x, y, w, h] = views.kilifi;
+    if (b.x < x || b.y < y || b.x + b.width > x + w || b.y + b.height > y + h) go('kenya');
+  };
   paint(now);
   if (!calm()) new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); setTimeout(() => touched || go('kilifi'), 1400); } }, { threshold: .7 }).observe(map);
 }
@@ -734,16 +814,25 @@ function pickCounty(name) {
   if (county) buzz();
   countyCard();
   if (!county) return;
-  /* bring the name and figure into view, without pushing the map off the screen */
-  const need = $('#ccard').getBoundingClientRect().top + 150 - (innerHeight - (matchMedia('(max-width: 820px)').matches ? 66 : 0));
-  if (need > 0 && $('#kenya').getBoundingClientRect().top < innerHeight) scrollBy({ top: need, behavior: calm() ? 'instant' : 'smooth' });
+  holdView(counties.get(county).path);
+  /* scroll until the whole card can be read, without pushing its top under the header */
+  const card = $('#ccard').getBoundingClientRect(), tabs = $('.tabs').getBoundingClientRect();
+  const low = tabs.height && tabs.top > innerHeight / 2;
+  const floor = low ? tabs.top : innerHeight;
+  const roof = Math.max($('header.top').getBoundingClientRect().bottom, !low && tabs.height ? tabs.bottom : 0);
+  const move = Math.min(card.top + $('#ccard').scrollHeight + 14 - floor, card.top - roof - 8);
+  if (move > 0) scrollBy({ top: move, behavior: calm() ? 'instant' : 'smooth' });
 }
+const barHint = () => L('Point at or tap a bar to name the county.', 'Gusa mstari kuona jina la kaunti.', 'Wskaż lub dotknij słupek, aby zobaczyć nazwę hrabstwa.');
 function countyCard() {
   const card = $('#ccard'); if (!card || !map) return;
   map.classList.toggle('picking', !!county);
   counties.forEach((c, n) => c.path.classList.toggle('sel', n === county));
   $$('.bars i').forEach(i => i.classList.toggle('pick', !!county && i.dataset.t.startsWith(county + ':')));
-  card.hidden = !county; $('.maphint').hidden = !!county;
+  slide($('.maphint'), !county);
+  if (!county) slide(card, false);
+  const readout = $('#readout');
+  if (readout) readout.textContent = $('.bars i.pick')?.dataset.t || barHint();
   if (!county) return;
   const c = counties.get(county), all = [...counties.values()], rank = all.filter(x => x.rate > c.rate).length + 1;
   c.path.parentNode.append(c.path);
@@ -764,6 +853,7 @@ function countyCard() {
       'ya watu wanaishi chini ya mstari wa umaskini. Nambari ' + rank + ' kati ya 47, kuanzia maskini zaidi.',
       'osób żyje poniżej granicy ubóstwa. Miejsce ' + rank + ' z 47, od najbiedniejszego.') }),
     ...rows);
+  slide(card, true);
 }
 if (map) map.addEventListener('click', e => {
   const path = e.target.closest('path'); if (!path) return;
@@ -782,17 +872,20 @@ once($$('.fundbox, #trend'), c => c.classList.add('seen'), .3);
 once($$('.stage'), s => s.classList.add('seen'), .25);
 const bars = $('.bars');
 if (bars) {
-  const name = e => {
-    const i = e.target.closest('i'); if (!i) return;
-    $$('i', bars).forEach(x => x.classList.toggle('pick', x === i));
-    $('#readout').textContent = i.dataset.t;
-  };
+  const name = e => { const i = e.target.closest('i'); if (i) $('#readout').textContent = i.dataset.t; };
   bars.addEventListener('pointerover', name);
+  bars.addEventListener('pointerleave', () => { $('#readout').textContent = $('i.pick', bars)?.dataset.t || barHint(); });
   bars.addEventListener('click', e => {
     const i = e.target.closest('i'); if (!i) return;
     name(e);
     const n = i.dataset.t.split(':')[0];
-    if (county !== n) { showKenya(); pickCounty(n); }
+    if (county === n) return;
+    /* the county box opens above the chart, so hold the chart still under the finger */
+    const held = bars.getBoundingClientRect().top;
+    root.style.overflowAnchor = 'none'; atOnce = true;
+    showKenya(); pickCounty(n); atOnce = false;
+    scrollBy({ top: bars.getBoundingClientRect().top - held, behavior: 'instant' });
+    requestAnimationFrame(() => root.style.overflowAnchor = '');
   });
 }
 const tree = $('#tree');
@@ -884,10 +977,10 @@ function giveLabels() {
       b.textContent = amount > 0 ? L('Continue with ', 'Endelea na ') + money(cur, amount) : L('Choose an amount', 'Chagua kiasi');
       return;
     }
-    $('#details').hidden = $('#details').inert = m !== 'popup';
-    $('#handoff').hidden = m !== 'page';
-    $('#closed').hidden = m !== 'closed' || (data.settings.giving_open && abroad(f));
-    $('#abroad').hidden = !(data.settings.giving_open && abroad(f));
+    slide($('#details'), m === 'popup'); $('#details').inert = m !== 'popup';
+    slide($('#handoff'), m === 'page');
+    slide($('#closed'), !(m !== 'closed' || (data.settings.giving_open && abroad(f))));
+    slide($('#abroad'), !(!(data.settings.giving_open && abroad(f))));
     const mail = $('#bymail');
     mail.hidden = m !== 'closed' || !amount;
     mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value, method(f)));
