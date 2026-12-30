@@ -385,3 +385,12 @@ PL.update({
     "MA from Mary, SA from Samuel": "MA od Mary, SA od Samuela",
     "Tap a county to compare it with Kilifi.": "Dotknij hrabstwa, aby porównać je z Kilifi.",
 })
+
+PL.update({
+"Receiving the chair from a donor.": "Odbieramy wózek od darczyńcy.",
+"A woman and a man holding a new wheelchair between them in a paved car park": "Kobieta i mężczyzna trzymają nowy wózek na wybrukowanym parkingu",
+"A gift of books": "Książki w prezencie",
+"Receiving books from Parklands Baptist Church for our children.": "Odbieramy od Parklands Baptist Church książki dla naszych dzieci.",
+"Video of books being sorted from a box and loaded into a car": "Film: przeglądanie książek z kartonu i pakowanie ich do samochodu",
+"The books, from the box to the car.": "Książki, z kartonu do samochodu.",
+})

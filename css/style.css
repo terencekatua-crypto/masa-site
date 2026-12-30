@@ -780,3 +780,9 @@ details[data-closing]>summary~*{opacity:0}
 details[data-closing]>summary::after{transform:rotate(45deg)}
 #thanks:not([hidden]){animation:turned .4s ease-out}
 #quick{transition:transform .25s ease-out,translate .25s ease,display .25s allow-discrete,overlay .25s allow-discrete}
+
+.wheels{grid-template-columns:repeat(3,minmax(0,1fr))}
+.wheels figure:nth-child(2) .zoom{border-radius:6px}
+.wheels figure:nth-child(2) img{object-position:50% 100%}
+@media (max-width:600px){.wheels{grid-template-columns:minmax(0,1fr);gap:18px}.wheels figure .zoom{border-radius:30px 8px}}
+.stage>.gift{grid-column:1/-1;order:3;max-width:920px;width:100%;margin:0 auto}

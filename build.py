@@ -50,7 +50,7 @@ EXAMPLE_NAME = ("e.g. Jane Wanjiru", "mf. Jane Wanjiru")
 EXAMPLE_CONTACT = ("e.g. 0712 345 678", "mf. 0712 345 678")
 EXAMPLE_EMAIL = ("e.g. name@example.com", "mf. jina@mfano.com")
 
-SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000)}
+SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'donorchair': (1079, 1080)}
 
 def pic(name, alt, alt_sw, cap, cap_sw, cls="", eager=False):
     w, h = SIZES[name]
@@ -82,8 +82,8 @@ PARTS = {"home": "home", "grace": "home", "fund": "home", "who": "home", "about"
 # only listed in the phone and tablet menu, as short cuts into a tab
 MORE = [("index.html#impact", "Our impact", "Matokeo yetu"), ("index.html#kilifi", "Why Kilifi", "Kwa nini Kilifi")]
 
-# where the website lives today; change it when MASA has its own web address
-SITE_URL = "https://terencekatua-crypto.github.io/masa-site/"
+# MASA's own web address (also written in the CNAME file, which GitHub reads)
+SITE_URL = "https://masaelimu.org/"
 
 ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>'
 ICON_ACCESS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5m0 0-3.5 6M12 15l3.5 6"/></svg>'
@@ -242,11 +242,11 @@ CHAIR = '''<svg width="0" height="0" style="position:absolute" aria-hidden="true
 def give_link(purpose, en, sw):
     return f'<a class="btn pale" href="give.html?for={purpose}">{t(en, sw)}</a>'
 
-def stage(media, title, title_sw, body, body_sw, action, cls="", key=""):
+def stage(media, title, title_sw, body, body_sw, action, cls="", key="", gift=""):
     return f'''<article class="stage {cls}">
  <svg class="leaf-mark" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/><path class="vein" d="M4 36 28 12"/></svg>
  <div class="media">{media}</div>
- <div class="text"><h3>{t(title, title_sw)}</h3><p>{word(key, body, body_sw)}</p>{action}</div></article>'''
+ <div class="text"><h3>{t(title, title_sw)}</h3><p>{word(key, body, body_sw)}</p>{action}</div>{gift}</article>'''
 
 def chair_shot(name, alt, alt_sw, words, words_sw):
     return f'<figure>{pic(name, alt, alt_sw, words, words_sw)}<figcaption>{t(words, words_sw)}</figcaption></figure>'
@@ -260,6 +260,7 @@ HOME_STAGE = f'''<article class="stage home">
   {give_link("School meals", "Give towards meals", "Changia chakula")}</div>
  <div class="wheels">
   {chair_shot("oldchair", "An old, worn wheelchair with a red wooden tray, standing on sand", "Kiti cha magurudumu cha zamani kilichochakaa, chenye meza nyekundu, juu ya mchanga", "The old wheelchair.", "Kiti cha zamani.")}
+  {chair_shot("donorchair", "A woman and a man holding a new wheelchair between them in a paved car park", "Mwanamke na mwanamume wakiwa wameshika kiti kipya cha magurudumu katika maegesho", "Receiving the chair from a donor.", "Tukipokea kiti kutoka kwa mfadhili.")}
   {chair_shot("newchair", "A young boy laughing in a new wheelchair while his family and the MASA team fit the straps", "Kijana akicheka kwenye kiti kipya huku familia na timu ya MASA wakifunga mikanda", "The new wheelchair.", "Kiti kipya.")}
  </div>
  <div class="chair-story">
@@ -285,7 +286,11 @@ STAGES = (
    "Books of their own, and someone who listens", "Vitabu vyao wenyewe, na mtu wa kuwasikiliza",
    "With books of their own, a child can carry on learning long after the lesson ends. We give learning materials and, just as important, we stay close, with mentorship and coaching as each student grows, all the way into college and work.",
    "Akiwa na vitabu vyake, mtoto anaweza kuendelea kujifunza hata baada ya somo kuisha. Tunatoa vifaa vya masomo na, muhimu vilevile, tunabaki karibu kwa ushauri na uelekezi kila mwanafunzi anapokua, hadi chuoni na kazini.",
-   give_link("Uniforms and stationery", "Give towards books and uniforms", "Changia vitabu na sare"), "rev", key="books")
+   give_link("Uniforms and stationery", "Give towards books and uniforms", "Changia vitabu na sare"), "rev", key="books", gift=f'''<div class="chair-story gift">
+  <div><h4>{t("A gift of books", "Zawadi ya vitabu")}</h4>
+   <p class="lead">{t("Receiving books from Parklands Baptist Church for our children.", "Tukipokea vitabu kutoka Kanisa la Parklands Baptist kwa ajili ya watoto wetu.")}</p></div>
+  {film("books", 0, 0, "Video of books being sorted from a box and loaded into a car", "Video ya vitabu vikichambuliwa kutoka kwenye sanduku na kupakiwa garini", "The books, from the box to the car.", "Vitabu, kutoka sandukuni hadi garini.")}
+ </div>''')
  + stage(pic("mothers", "Two young women in maroon MASA shirts standing beside a visitor who holds a baby", "Wasichana wawili wenye fulana za MASA kando ya mgeni aliyebeba mtoto mchanga", "Together at an outreach day.", "Pamoja siku ya ziara."),
    "Young mothers get a second start", "Akina mama wachanga wanaanza upya",
    "Becoming a mother should not be the end of learning. Young mothers get vocational training and hygiene supplies, while their children are cared for and begin early learning.",
