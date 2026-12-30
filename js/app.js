@@ -176,7 +176,7 @@ $('.grab', quick).addEventListener('pointerup', release);
 $('.grab', quick).addEventListener('pointercancel', release);
 
 /* ---------- tabs: one part of the home page at a time ----------
-   The page is still one page, so links, search and the back button keep working, and without
+   The page is still one page, so links and the back button keep working, and without
    this script everything simply shows. */
 const onHome = !!$('main > [data-tab]');
 const partOf = node => node && node.closest('main > [data-tab]');
@@ -226,20 +226,6 @@ if (onHome) {
   showTab(partOf(aimed(location.hash))?.dataset.tab || 'home');
   addEventListener('DOMContentLoaded', () => travel(location.hash, saved), { once: true });
 }
-
-/* ---------- search ---------- */
-$('#q').oninput = e => {
-  const norm = v => v.toLowerCase().replaceAll('-', '');
-  const q = norm(e.target.value.trim()), list = $('#results');
-  list.textContent = '';
-  if (q.length < 2) return;
-  const faq = visible(data.faq).map(f => ({ u: 'index.html#faq', en: f.q, sw: f.q_sw || f.q, pl: f.q_pl || f.q, x: [f.q, f.a, f.q_sw, f.a_sw, f.q_pl, f.a_pl].join(' ').toLowerCase() }));
-  /* never offer a section that is hidden because it has nothing in it yet */
-  const empty = { 'events-box': !visible(data.events).length, fund: !(data.fundraiser && data.fundraiser.show && data.fundraiser.goal > 0), month: !(data.story_month && data.story_month.show) };
-  const hits = [...(window.SEARCH || []), ...faq].filter(i => !empty[i.u.split('#')[1]] && q.split(/\s+/).every(w => norm(i.x).includes(w))).slice(0, 8);
-  hits.forEach(h => list.append(el('li', {}, el('a', { href: h.u, textContent: h[lang] || h.en, onclick: () => $('#search').close() }))));
-  if (!hits.length) list.append(el('li', { textContent: L(`Nothing found for "${e.target.value.trim()}". Try "fees", "volunteer" or "M-Pesa".`, 'Hakuna matokeo. Jaribu "karo", "kujitolea" au "M-Pesa".', `Brak wyników dla "${e.target.value.trim()}". Spróbuj "czesne", "wolontariat" lub "M-Pesa".`) }));
-};
 
 /* ---------- content you can edit: hidden until there is something to show ---------- */
 function fill(listId, boxId, items, make) {
@@ -492,10 +478,11 @@ const trip = $('.trip');
 if (trip) {
   const way = $('.way', trip), stops = $$('.stop', trip);
   let far = -1;
+  const spot = s => { const r = $('.mark', s).getBoundingClientRect(), t = trip.getBoundingClientRect(); return [r.left + r.width / 2 - t.left, r.top + r.height / 2 - t.top]; };
   const reach = () => {
     const bed = $('.bed', way);
     /* how much of the road lies behind the furthest stop seen */
-    const ys = stops.map(s => s.offsetTop + $('.mark', s).offsetTop);
+    const ys = stops.map(s => spot(s)[1]);
     const all = ys[ys.length - 1] - ys[0];
     bed.style.strokeDashoffset = far < 0 || !all ? 1 : 1 - Math.min(1, (ys[far] - ys[0]) / all);
   };
@@ -503,7 +490,7 @@ if (trip) {
     if (!trip.offsetWidth) return;
     const w = trip.offsetWidth, h = trip.offsetHeight, sway = w > 700 ? 52 : 10;
     way.setAttribute('viewBox', `0 0 ${w} ${h}`);
-    const points = stops.map(s => { const m = $('.mark', s); return [s.offsetLeft + m.offsetLeft + m.offsetWidth / 2, s.offsetTop + m.offsetTop + m.offsetHeight / 2]; });
+    const points = stops.map(spot);
     const d = points.map(([x, y], i) => {
       if (!i) return `M${x} ${y}`;
       const [px, py] = points[i - 1], side = i % 2 ? sway : -sway, third = (y - py) / 3;
@@ -963,6 +950,7 @@ once($$('.chart'), c => c.classList.add('seen'), .15);
 once($$('.mapbox'), c => c.classList.add('seen'), .3);
 once($$('.fundbox, #trend'), c => c.classList.add('seen'), .3);
 once($$('.stage'), s => s.classList.add('seen'), .25);
+once($$('.market'), m => m.classList.add('seen'), .2);
 const bars = $('.bars');
 if (bars) {
   const name = e => { const i = e.target.closest('i'); if (i) $('#readout').textContent = i.dataset.t; };
@@ -1027,13 +1015,15 @@ const money = (cur, n) => (cur === 'KES' ? 'KSh ' : cur + ' ') + Number(n).toLoc
 const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
 /* "closed" until giving_open is true in data/content.json and there is a key or a page to pay on */
-/* Paystack takes neither PLN nor EUR: PLN goes by BLIK, EUR is arranged by message */
-const abroad = f => ['PLN', 'EUR'].includes(f?.elements.cur?.value);
-const method = f => f?.elements.cur?.value === 'EUR' ? '' : f?.elements.method?.value || '';
+/* Paystack takes neither PLN nor EUR: PLN goes by BLIK, EUR is arranged by message.
+   Dollars too until Paystack switches them on for MASA ("paystack_usd" in data/content.json). */
+const abroad = f => ['PLN', 'EUR'].includes(f?.elements.cur?.value) || (f?.elements.cur?.value === 'USD' && data.settings.giving_open && !data.settings.paystack_usd);
+const byMessage = f => abroad(f) && f.elements.cur.value !== 'PLN';
+const method = f => f && byMessage(f) ? '' : f?.elements.method?.value || '';
 function mode(f) {
   const s = data.settings;
   if (!s.giving_open || abroad(f)) return 'closed';
-  if (s.paystack_public_key) return 'popup';
+  if (/^pk_live_/.test(s.paystack_public_key || '')) return 'popup';
   return s.paystack_page_kes && s.paystack_page_usd ? 'page' : 'closed';
 }
 const BY = { blik: 'BLIK', mpesa: 'M-Pesa', card: 'credit or debit card' };
@@ -1063,9 +1053,26 @@ function drawAmounts(f, want) {
     el('input', { type: 'radio', name: 'amount', value: n, checked: want ? n === want : i === (cur === 'PLN' ? 2 : 1) }),
     el('span', { textContent: money(cur, n) }))));
 }
+/* small moves that answer a touch: start an animation again from the beginning */
+const again = (n, c) => { n.classList.remove(c); void n.offsetWidth; n.classList.add(c); };
+/* leaves fall when a gift goes through */
+function leaves() {
+  if (calm()) return;
+  for (let i = 0; i < 22; i++) {
+    const l = el('i', { className: 'fall' + (i % 3 ? i % 3 === 1 ? ' sun' : ' green' : ''), ariaHidden: 'true' });
+    l.style.left = (i * 41 + 7) % 100 + 'vw';
+    l.style.setProperty('--x', ((i * 37) % 140 - 70) + 'px');
+    l.style.setProperty('--t', 2.2 + (i % 5) * .35 + 's');
+    l.style.setProperty('--d', (i % 7) * .12 + 's');
+    l.onanimationend = () => l.remove();
+    document.body.append(l);
+  }
+}
 function giveLabels() {
   giveForms.forEach(f => {
     const { cur, amount } = chosen(f), m = mode(f), b = $('[data-givelabel]', f);
+    f.toggleAttribute('data-off', byMessage(f));
+    queueMicrotask(() => { if (b.dataset.was && b.dataset.was !== b.textContent) again(b, 'bump'); b.dataset.was = b.textContent; });
     if (f.classList.contains('strip')) {
       b.textContent = amount > 0 ? L('Continue with ', 'Endelea na ') + money(cur, amount) : L('Choose an amount', 'Chagua kiasi');
       return;
@@ -1191,9 +1198,10 @@ if (donate) donate.onsubmit = async e => {
         const t = $('#thanks'); t.hidden = false;
         $('#receipt').textContent = money(cur, amount) + ' · ' + L('Reference: ', 'Kumbukumbu: ') + tx.reference;
         t.focus(); t.scrollIntoView({ block: 'center' });
+        leaves(); navigator.vibrate?.(30);
       },
-      onCancel: () => { done(); say(donate, L('The payment window was closed before we got a confirmation. If M-Pesa sent you a payment message, do not pay again; message us on WhatsApp.', 'Dirisha la malipo lilifungwa kabla ya uthibitisho. Ukipata ujumbe wa M-Pesa wa malipo, usilipe tena; tutumie ujumbe WhatsApp.'), 'bad'); },
-      onError: err => { done(); say(donate, L('Paystack could not start the payment: ', 'Paystack haikuweza kuanza malipo: ') + err.message, 'bad'); }
+      onCancel: () => { done(); again(btn, 'shake'); say(donate, L('The payment window was closed before we got a confirmation. If M-Pesa sent you a payment message, do not pay again; message us on WhatsApp.', 'Dirisha la malipo lilifungwa kabla ya uthibitisho. Ukipata ujumbe wa M-Pesa wa malipo, usilipe tena; tutumie ujumbe WhatsApp.'), 'bad'); },
+      onError: err => { done(); again(btn, 'shake'); say(donate, L('Paystack could not start the payment: ', 'Paystack haikuweza kuanza malipo: ') + err.message, 'bad'); }
     });
   } catch {
     done();

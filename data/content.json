@@ -1,7 +1,8 @@
 {
   "settings": {
-    "giving_open": false,
-    "paystack_public_key": "",
+    "giving_open": true,
+    "paystack_public_key": "pk_live_12fb2cc719520a97aa727c6186234b1ab96f2e93",
+    "paystack_usd": false,
     "paystack_page_kes": "",
     "paystack_page_usd": "",
     "web3forms_key": "859354b0-940d-4229-a757-3920b0f2b9e8",

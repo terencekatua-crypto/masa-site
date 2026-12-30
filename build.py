@@ -50,7 +50,7 @@ EXAMPLE_NAME = ("e.g. Jane Wanjiru", "mf. Jane Wanjiru")
 EXAMPLE_CONTACT = ("e.g. 0712 345 678", "mf. 0712 345 678")
 EXAMPLE_EMAIL = ("e.g. name@example.com", "mf. jina@mfano.com")
 
-SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'beachfamily': (899, 1124), 'donorchair': (1079, 1080), 'bannergroup': (1780, 1126), 'mikingirini': (899, 750), 'market': (1080, 1440)}
+SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'betterhope': (720, 601), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'beachfamily': (899, 1124), 'donorchair': (1079, 1080), 'mikingirini': (899, 750), 'market': (1080, 1440)}
 
 def pic(name, alt, alt_sw, cap, cap_sw, cls="", eager=False):
     w, h = SIZES[name]
@@ -78,14 +78,13 @@ TABS = [("home", "home", "Home", "Nyumbani", '<path d="M3 11l9-7 9 7"/><path d="
 PARTS = {"home": "home", "nyota": "home", "grace": "home", "fund": "home", "who": "home", "about": "about",
          "work": "work", "road": "work", "impact": "work", "events-box": "work", "photos": "work",
          "kilifi": "about", "story": "stories", "month": "stories", "stories": "stories",
-         "involved": "join", "market": "join", "partners-box": "join", "reports": "join", "ask": "join", "last": "join"}
+         "involved": "join", "market": "home", "partners-box": "join", "reports": "join", "ask": "join", "last": "join"}
 # only listed in the phone and tablet menu, as short cuts into a tab
 MORE = [("index.html#impact", "Our impact", "Matokeo yetu"), ("index.html#kilifi", "Why Kilifi", "Kwa nini Kilifi")]
 
 # MASA's own web address (also written in the CNAME file, which GitHub reads)
 SITE_URL = "https://masaelimu.org/"
 
-ICON_SEARCH = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 5 5"/></svg>'
 ICON_ACCESS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4.5" r="1.8"/><path d="M4 8.5l8 1.5 8-1.5M12 10v5m0 0-3.5 6M12 15l3.5 6"/></svg>'
 
 def header():
@@ -96,12 +95,10 @@ def header():
  <a class="brand" href="index.html"><img src="images/logo-mark.svg" alt="MASA home" data-alt-sw="Mwanzo wa MASA" data-alt-pl="{html.escape(pl('MASA home'))}" width="58" height="40"><span><b>MASA</b><small>Elimu Kwa Neema</small></span></a>
  <nav id="menu" {aria("Main", "Kuu")}>{links}
   <div class="mtools">
-   <button class="menu-only" data-open="search">{t("Search", "Tafuta")}</button>
    <button class="menu-only" data-open="access">{t("Reading settings", "Mipangilio ya usomaji")}</button>
   </div>
   <a class="btn sun menu-only mdon" href="give.html">{t("Donate to a child", "Changia mtoto")}</a></nav>
  <div class="tools">
-  <button class="icon wide-only" data-open="search" {aria("Search", "Tafuta")}>{ICON_SEARCH}</button>
   <button class="icon wide-only" data-open="access" {aria("Reading settings", "Mipangilio ya usomaji")}>{ICON_ACCESS}</button>
   <div class="langbox">
    <button type="button" class="lang" id="lang" aria-expanded="false" aria-controls="langpanel"><span id="langname">English</span><span class="sr"> · Language / Lugha / Język</span><svg viewBox="0 0 12 8" aria-hidden="true"><path d="M1 1.5l5 5 5-5"/></svg></button>
@@ -122,9 +119,7 @@ FOOTER = f'''<footer>
    <p><a href="https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/" target="_blank" rel="noopener" data-social="Facebook"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>Facebook</a><br><a href="https://www.instagram.com/masaelimukwaneema" target="_blank" rel="noopener" data-social="Instagram"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Instagram</a><br><a href="https://www.tiktok.com/@elimu.kwa.neema" target="_blank" rel="noopener" data-social="TikTok"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a><br><button class="linklike" type="button" data-share>{t("Share this page", "Sambaza ukurasa huu")}</button><br><a href="privacy.html">{t("Privacy policy", "Sera ya faragha")}</a><br><a href="cookies.html">{t("Cookie policy", "Sera ya vidakuzi")}</a><br><button class="linklike" type="button" data-consent hidden>{t("Cookie choices", "Chaguo za vidakuzi")}</button></p></div>
  </div>
 </footer>
-<!--quick--><dialog id="search" {aria("Search", "Tafuta")}><form method="dialog"><button class="close">{t("Close", "Funga")}</button></form>
- <label for="q">{t("Search this website", "Tafuta kwenye tovuti")}</label><input id="q" type="search" autocomplete="off" {ph("e.g. school fees", "mf. karo")}><ul id="results" aria-live="polite"></ul></dialog>
-<dialog id="access" {aria("Reading settings", "Mipangilio ya usomaji")}><form method="dialog"><button class="close">{t("Close", "Funga")}</button></form>
+<!--quick--><dialog id="access" {aria("Reading settings", "Mipangilio ya usomaji")}><form method="dialog"><button class="close">{t("Close", "Funga")}</button></form>
  <h2>{t("Make reading easier", "Rahisisha usomaji")}</h2>
  <button class="toggle" data-pref="big" aria-pressed="false">{t("Larger text", "Maandishi makubwa")}</button>
  <button class="toggle" data-pref="contrast" aria-pressed="false">{t("Stronger contrast", "Rangi zinazoonekana zaidi")}</button>
@@ -156,12 +151,11 @@ FOOTER = FOOTER.replace("<!--quick-->", QUICK)
 # ---------- the opening book ----------
 SPREADS = [
  ("opening", "A large group of children in maroon MASA shirts with their families and the MASA team in Kilifi", "Kundi kubwa la watoto waliovaa fulana za MASA pamoja na familia zao na timu ya MASA", "Outreach day in Kilifi.", "Siku ya ziara Kilifi."),
- ("bannergroup", "Women, a man and children posing together in front of a MASA banner outside a stone house", "Wanawake, mwanamume na watoto wakiwa pamoja mbele ya bango la MASA nje ya nyumba ya mawe", "Together under the MASA banner.", "Pamoja mbele ya bango la MASA."),
  ("students", "Students in MASA shirts holding new exercise books, with parents and the team standing behind them", "Wanafunzi wenye madaftari mapya, wazazi na timu wamesimama nyuma yao", "New books, and the grown-ups standing behind them.", "Vitabu vipya, na watu wazima wakiwa nyuma yao."),
  ("visitor", "A visitor standing to speak to families seated in a circle outdoors", "Mgeni akizungumza na familia zilizoketi kwa mduara nje", "Visitors sit and listen with us.", "Wageni huketi na kusikiliza pamoja nasi."),
 ]
 
-BOOK_POS = {"bannergroup": "50% 18%"}
+BOOK_POS = {}
 
 def book():
     first = SPREADS[0]
@@ -342,6 +336,16 @@ INDEX = f'''<section class="hero" id="home">
  </div>
 </section>
 
+<section class="market" id="market">
+ <div class="wrap">
+  <figure class="stall">{pic("market", "A woman wrapped in a striped orange cloth smiling behind a table of beadwork, baskets and carvings, beside a MASA poster", "Mwanamke aliyejifunika kitambaa cha mistari cha rangi ya machungwa akitabasamu nyuma ya meza ya shanga, vikapu na vinyago, kando ya bango la MASA", "Our stall at market day in Poland.", "Meza yetu siku ya soko nchini Poland.")}<span class="hangtag"><b>100%</b><small>{t("of proceeds go to school", "ya mapato yanaenda shuleni")}</small></span></figure>
+  <div class="pitch"><h2>{t("Market day in Poland", "Siku ya soko nchini Poland")}</h2>
+   <p class="lead">{t("Every artifact sold here has a purpose: 100% of the proceeds are sent back to fund school fees, uniforms, and supplies for our students.", "Kila kazi ya sanaa inayouzwa hapa ina kusudi: asilimia 100 ya mapato hurudishwa kulipia karo, sare na vifaa vya wanafunzi wetu.")}</p>
+   <p class="big">{t("When you buy a piece of art, you’re directly keeping a child in school.", "Unaponunua kazi ya sanaa, unamsaidia mtoto moja kwa moja kubaki shuleni.")}</p>
+   <p class="actions"><a class="btn" data-wa href="https://wa.me/{WA}">{t("Ask about our art on WhatsApp", "Uliza kuhusu sanaa yetu kwa WhatsApp")}</a></p></div>
+ </div>
+</section>
+
 <section class="grace" id="grace">
  <div class="wrap">
   <div class="grace-head">
@@ -403,8 +407,8 @@ INDEX = f'''<section class="hero" id="home">
      <div class="say"><h3>{t("On the road", "Njiani")}</h3><p>{t("By boda boda, down sandy roads, to reach the families.", "Kwa bodaboda, kwenye barabara za mchanga, hadi kuzifikia familia.")}</p></div>
      <div class="view">{film("boda", 0, 0, "Video of a team member riding a boda boda along a sandy road, with another motorcycle behind", "Video ya mwanatimu akiwa kwenye bodaboda katika barabara ya mchanga, pikipiki nyingine nyuma", "On the way.", "Tukiwa njiani.")}</div></li>
     <li class="stop s-school"><span class="mark" aria-hidden="true">2</span>
-     <div class="say"><h3>{t("At the school", "Shuleni")}</h3><p>{t("At Mikingirini Comprehensive School, with MASA bags in hand.", "Katika shule ya Mikingirini Comprehensive, tukiwa na mikoba ya MASA.")}</p></div>
-     <div class="view"><figure class="card">{pic("mikingirini", "Three women holding MASA bags in front of the painted wall of Mikingirini Comprehensive School", "Wanawake watatu wameshika mikoba ya MASA mbele ya ukuta uliopakwa rangi wa shule ya Mikingirini", "At Mikingirini Comprehensive School.", "Katika shule ya Mikingirini Comprehensive.")}<figcaption>{t("Mikingirini, Kilifi", "Mikingirini, Kilifi")}</figcaption></figure></div></li>
+     <div class="say"><h3>{t("At the school", "Shuleni")}</h3><p>{t("With MASA bags in hand, at Mikingirini Comprehensive School and at a junior secondary school.", "Tukiwa na mikoba ya MASA, katika shule ya Mikingirini Comprehensive na katika shule ya sekondari ya chini.")}</p></div>
+     <div class="view"><div class="cards"><figure class="card">{pic("mikingirini", "Three women holding MASA bags in front of the painted wall of Mikingirini Comprehensive School", "Wanawake watatu wameshika mikoba ya MASA mbele ya ukuta uliopakwa rangi wa shule ya Mikingirini", "At Mikingirini Comprehensive School.", "Katika shule ya Mikingirini Comprehensive.")}<figcaption>{t("Mikingirini, Kilifi", "Mikingirini, Kilifi")}</figcaption></figure><figure class="card">{pic("betterhope", "Three people holding MASA bags in front of a whitewashed junior secondary school with its name painted in black", "Watu watatu wameshika mikoba ya MASA mbele ya shule ya sekondari ya chini iliyopakwa rangi nyeupe", "A school visit with MASA bags.", "Ziara ya shule na mikoba ya MASA.")}</figure></div></div></li>
     <li class="stop s-walk"><span class="mark" aria-hidden="true">3</span>
      <div class="say"><h3>{t("Walking in", "Tukiingia kwa miguu")}</h3><p>{t("On foot now, between the trees.", "Sasa kwa miguu, kati ya miti.")}</p></div>
      <div class="view">{film("walk", 0, 0, "Video of two women in bright dresses walking along a sandy path between trees", "Video ya wanawake wawili waliovaa magauni ya rangi wakitembea kwenye njia ya mchanga kati ya miti", "Down the path.", "Kwenye njia.")}</div></li>
@@ -587,15 +591,6 @@ INDEX = f'''<section class="hero" id="home">
 </section>
 
 <section class="extra" id="photos" hidden><div class="wrap"><h2>{t("More from the ground", "Zaidi kutoka mashinani")}</h2><div class="more" id="gallery"></div></div></section>
-<section class="market" id="market">
- <div class="wrap">
-  <figure class="stall">{pic("market", "A woman wrapped in a striped orange cloth smiling behind a table of beadwork, baskets and carvings, beside a MASA poster", "Mwanamke aliyejifunika kitambaa cha mistari cha rangi ya machungwa akitabasamu nyuma ya meza ya shanga, vikapu na vinyago, kando ya bango la MASA", "Our stall at market day in Poland.", "Meza yetu siku ya soko nchini Poland.")}<span class="hangtag"><b>100%</b><small>{t("of proceeds go to school", "ya mapato yanaenda shuleni")}</small></span></figure>
-  <div class="pitch"><h2>{t("Market day in Poland", "Siku ya soko nchini Poland")}</h2>
-   <p class="lead">{t("Every artifact sold here has a purpose: 100% of the proceeds are sent back to fund school fees, uniforms, and supplies for our students.", "Kila kazi ya sanaa inayouzwa hapa ina kusudi: asilimia 100 ya mapato hurudishwa kulipia karo, sare na vifaa vya wanafunzi wetu.")}</p>
-   <p class="big">{t("When you buy a piece of art, you’re directly keeping a child in school.", "Unaponunua kazi ya sanaa, unamsaidia mtoto moja kwa moja kubaki shuleni.")}</p>
-   <p class="actions"><a class="btn" data-wa href="https://wa.me/{WA}">{t("Ask about our art on WhatsApp", "Uliza kuhusu sanaa yetu kwa WhatsApp")}</a></p></div>
- </div>
-</section>
 
 <section class="extra" id="partners-box" hidden><div class="wrap"><h2>{t("Our partners", "Washirika wetu")}</h2><ul class="list" id="partners"></ul></div></section>
 <section class="extra" id="reports" hidden><div class="wrap"><h2>{t("Where your money goes", "Pesa zako zinakwenda wapi")}</h2><ul class="list" id="reportlist"></ul></div></section>
@@ -630,7 +625,7 @@ GIVE = f'''<section class="givepage">
  <div class="panel">
   <form id="donate" novalidate>
    <p class="closed" id="closed" hidden><b>{t("Online giving is being set up.", "Mfumo wa kuchangia mtandaoni unaandaliwa.")}</b> {t("No money is taken on this page. Tell us what you would like to give and we will reply with how.", "Hakuna pesa inayotozwa kwenye ukurasa huu. Tuambie unachotaka kutoa nasi tutakujibu jinsi ya kufanya.")}</p>
-   <p class="closed" id="abroad" hidden>{t("This page does not take PLN or EUR payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya PLN au EUR. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
+   <p class="closed" id="abroad" hidden>{t("This page does not take USD, PLN or EUR payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya USD, PLN au EUR. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
    <fieldset class="cur"><legend>{t("Currency", "Sarafu")}</legend><div class="slide">
     <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label><label><input type="radio" name="cur" value="EUR"><span>EUR</span></label></div></fieldset>
    <fieldset class="amounts"><legend>{t("Amount", "Kiasi")}</legend><div data-amounts></div></fieldset>
@@ -639,7 +634,7 @@ GIVE = f'''<section class="givepage">
    <fieldset class="how"><legend>{t("How would you like to pay?", "Ungependa kulipa vipi?")}</legend><div>
      <label><input type="radio" name="method" value="mpesa" checked><span><b>M-Pesa</b><img class="mpesa" src="images/mpesa.png" alt="" width="60" height="31"><small>{t("Shillings", "Shilingi")}</small></span></label>
      <label class="m-blik"><input type="radio" name="method" value="blik"><span><b>BLIK</b><img class="blik" src="images/blik.png" alt="" width="50" height="30"><small>{t("Send to", "Tuma kwa")} <span data-c="blik">+48 794 539 381</span>, <span data-c="blik_name">Marcella Abudho</span></small></span></label>
-     <label><input type="radio" name="method" value="card"><span><b>{t("Credit or debit card", "Kadi ya mkopo au ya benki")}</b><small>{t("Shillings or dollars", "Shilingi au dola")}</small></span></label></div>
+     <label><input type="radio" name="method" value="card"><span><b>{t("Credit or debit card", "Kadi ya mkopo au ya benki")}</b><small>{t("Shillings", "Shilingi")}</small></span></label></div>
      <p class="paid">{t("M-Pesa and card payments are handled by Paystack.", "Malipo ya M-Pesa na kadi yanashughulikiwa na Paystack.")}</p>
      <p class="note" id="switched" role="status"></p></fieldset>
    <div id="details">
@@ -666,7 +661,7 @@ def p(h, h_sw, en, sw):
 
 PRIVACY = f'''<section class="prose"><h1>{t("Privacy policy", "Sera ya faragha")}</h1>
 {p("What we collect", "Tunachokusanya", "Your name, phone or email and message when you write to us, apply to help or sign up for updates, and your name and email when you donate online.", "Jina, simu au barua pepe na ujumbe unapotuandikia, unapoomba kusaidia au kujiandikisha kwa habari, na jina na barua pepe unapochangia mtandaoni.")}
-{p("Payments", "Malipo", "When online giving opens, Paystack will process M-Pesa and card payments. Card details and M-Pesa PINs never reach this website or MASA.", "Kuchangia mtandaoni kutakapofunguliwa, Paystack itashughulikia malipo ya M-Pesa na kadi. Maelezo ya kadi na PIN za M-Pesa hazifikii tovuti hii wala MASA.")}
+{p("Payments", "Malipo", "Paystack processes the M-Pesa and card payments made on this website. It receives your name, email and what your gift is for, and asks for your phone number or card details in its own window. Card details and M-Pesa PINs never reach this website or MASA.", "Paystack inashughulikia malipo ya M-Pesa na kadi yanayofanywa kwenye tovuti hii. Inapokea jina lako, barua pepe na mchango wako ni wa nini, na inaomba nambari ya simu au maelezo ya kadi kwenye dirisha lake. Maelezo ya kadi na PIN za M-Pesa hazifikii tovuti hii wala MASA.")}
 {p("How we use it", "Tunavyoitumia", "To record your gift, send your receipt and reply to you. We do not sell your details. What you write in our forms is sent to us by email through a service called Web3Forms.", "Kurekodi mchango wako, kutuma risiti na kukujibu. Hatuuzi maelezo yako. Unachoandika kwenye fomu zetu kinatumwa kwetu kwa barua pepe kupitia huduma inayoitwa Web3Forms.")}
 {p("Our team's records", "Kumbukumbu za timu yetu", "Our team keeps a private list of gifts received and of people who asked to help, so that we can thank them and call them back. The list is stored privately with GitHub, the service that also hosts this website.", "Timu yetu huweka orodha ya faragha ya michango iliyopokelewa na ya watu walioomba kusaidia, ili tuweze kuwashukuru na kuwapigia simu. Orodha huhifadhiwa kwa faragha katika GitHub, huduma inayohifadhi tovuti hii pia.")}
 {p("Counting visits", "Kuhesabu ziara", "When visitor counting is switched on, we ask you first. If you agree, we count the pages read, the country or area, phone or computer, and the website you came from, using a service called GoatCounter. It uses no cookies and does not tell us your name.", "Kuhesabu wageni kukiwashwa, tunakuuliza kwanza. Ukikubali, tunahesabu kurasa zilizosomwa, nchi au eneo, simu au kompyuta, na tovuti uliyotoka, kwa kutumia huduma inayoitwa GoatCounter. Haitumii vidakuzi na haituambii jina lako.")}
@@ -679,7 +674,7 @@ COOKIES = f'''<section class="prose"><h1>{t("Cookie policy", "Sera ya vidakuzi")
 {p("The short version", "Kwa ufupi", "This website sets no cookies of its own and shows no adverts.", "Tovuti hii haiweki vidakuzi vyake yenyewe na haionyeshi matangazo.")}
 {p("What stays on your device", "Kinachobaki kwenye kifaa chako", "Your browser remembers your language, your reading settings and your answer to the counting question, so that you are not asked again. Clearing your browser data removes them.", "Kivinjari chako hukumbuka lugha, mipangilio ya usomaji na jibu lako kuhusu kuhesabiwa, ili usiulizwe tena. Ukifuta data ya kivinjari, vinaondoka.")}
 {p("Counting visits", "Kuhesabu ziara", "When visitor counting is switched on, we ask you first. If you agree, we count the pages read, the country or area, phone or computer, the language you read in, the website you came from, and whether a donate or WhatsApp button was pressed. We use GoatCounter, which uses no cookies and does not tell us your name. If you say no, nothing is counted.", "Kuhesabu wageni kukiwashwa, tunakuuliza kwanza. Ukikubali, tunahesabu kurasa zilizosomwa, nchi au eneo, simu au kompyuta, lugha unayosoma, tovuti uliyotoka, na kama kitufe cha kuchangia au WhatsApp kilibonyezwa. Tunatumia GoatCounter, ambayo haitumii vidakuzi wala haituambii jina lako. Ukikataa, hakuna kinachohesabiwa.")}
-{p("Payments", "Malipo", "When online giving opens, Paystack will handle payments on its own secure window and may use its own cookies there.", "Kuchangia mtandaoni kutakapofunguliwa, Paystack itashughulikia malipo kwenye dirisha lake salama na inaweza kutumia vidakuzi vyake humo.")}
+{p("Payments", "Malipo", "Paystack handles payments in its own secure window and may use its own cookies there.", "Paystack inashughulikia malipo kwenye dirisha lake salama na inaweza kutumia vidakuzi vyake humo.")}
 {p("Other services", "Huduma nyingine", "Buttons that open WhatsApp, Facebook, Instagram, TikTok or a calendar take you to those services, which have their own cookie rules.", "Vitufe vinavyofungua WhatsApp, Facebook, Instagram, TikTok au kalenda vinakupeleka kwenye huduma hizo, zenye sheria zao za vidakuzi.")}
 <h2>{t("Changing your mind", "Kubadilisha uamuzi")}</h2><p>{t("Use Cookie choices at the bottom of any page. It appears once counting is switched on.", "Tumia Chaguo za vidakuzi chini ya ukurasa wowote. Huonekana kuhesabu kukiwashwa.")}</p>
 <p><button class="btn pale" type="button" data-consent hidden>{t("Cookie choices", "Chaguo za vidakuzi")}</button></p>
@@ -696,22 +691,6 @@ PAGES = {"index.html": ("MASA Elimu Kwa Neema: education by grace in Kilifi", IN
          "cookies.html": ("Cookie policy | MASA Elimu Kwa Neema", COOKIES)}
 
 fallback = json.dumps(content, ensure_ascii=False).replace("</", "<\\/")
-
-# ---------- search index ----------
-index = []
-for name, (title, body) in PAGES.items():
-    for chunk in re.split(r'(?=<(?:section|div)[^>]* id="(?:home|grace|who|kilifi|work|impact|events-box|story|month|fund|about|protect|involved|faq|contact)")', body):
-        sid = re.match(r'<(?:section|div)[^>]* id="([\w-]+)"', chunk)
-        head = re.search(r'<h[12][^>]*><span data-sw="([^"]*)" data-pl="([^"]*)">(.*?)</span>', chunk)
-        if not head:
-            continue
-        clean = re.sub(r'<svg.*?</svg>|<ol class="ranks">.*?</ol>', " ", chunk, flags=re.S)
-        words = re.sub(r"<[^>]+>", " ", clean) + " " + " ".join(re.findall(r'data-(?:sw|pl)="([^"]*)"', clean))
-        if sid and sid.group(1) == "nyota":
-            words += " " + " ".join(str(v) for a in content.get("allstars", []) for k, v in a.items() if k.startswith(("title", "text")))
-        index.append({"u": name + (f"#{sid.group(1)}" if sid else ""), "en": head.group(3), "sw": html.unescape(head.group(1)), "pl": html.unescape(head.group(2)),
-                      "x": html.unescape(" ".join(words.split())).lower()})
-(ROOT / "js/search-index.js").write_text("window.SEARCH=" + json.dumps(index, ensure_ascii=False) + ";\n", encoding="utf-8")
 
 def into_parts(body):
     """Adds data-tab to each block, and lists which ids sit in which part."""
@@ -778,7 +757,6 @@ for name, (title, body) in PAGES.items():
 {FOOTER}
 {CONSENT}
 <script type="application/json" id="fallback">{fallback}</script>
-<script src="js/search-index.js" defer></script>
 <script src="js/app.js" defer></script>
 </body>
 </html>
