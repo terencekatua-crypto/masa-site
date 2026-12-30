@@ -625,7 +625,7 @@ GIVE = f'''<section class="givepage">
  <div class="panel">
   <form id="donate" novalidate>
    <p class="closed" id="closed" hidden><b>{t("Online giving is being set up.", "Mfumo wa kuchangia mtandaoni unaandaliwa.")}</b> {t("No money is taken on this page. Tell us what you would like to give and we will reply with how.", "Hakuna pesa inayotozwa kwenye ukurasa huu. Tuambie unachotaka kutoa nasi tutakujibu jinsi ya kufanya.")}</p>
-   <p class="closed" id="abroad" hidden>{t("This page does not take USD, PLN or EUR payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya USD, PLN au EUR. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
+   <p class="closed" id="abroad" hidden>{t("This page does not take PLN or EUR payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya PLN au EUR. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
    <fieldset class="cur"><legend>{t("Currency", "Sarafu")}</legend><div class="slide">
     <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label><label><input type="radio" name="cur" value="EUR"><span>EUR</span></label></div></fieldset>
    <fieldset class="amounts"><legend>{t("Amount", "Kiasi")}</legend><div data-amounts></div></fieldset>
@@ -634,7 +634,7 @@ GIVE = f'''<section class="givepage">
    <fieldset class="how"><legend>{t("How would you like to pay?", "Ungependa kulipa vipi?")}</legend><div>
      <label><input type="radio" name="method" value="mpesa" checked><span><b>M-Pesa</b><img class="mpesa" src="images/mpesa.png" alt="" width="60" height="31"><small>{t("Shillings", "Shilingi")}</small></span></label>
      <label class="m-blik"><input type="radio" name="method" value="blik"><span><b>BLIK</b><img class="blik" src="images/blik.png" alt="" width="50" height="30"><small>{t("Send to", "Tuma kwa")} <span data-c="blik">+48 794 539 381</span>, <span data-c="blik_name">Marcella Abudho</span></small></span></label>
-     <label><input type="radio" name="method" value="card"><span><b>{t("Credit or debit card", "Kadi ya mkopo au ya benki")}</b><small>{t("Shillings", "Shilingi")}</small></span></label></div>
+     <label><input type="radio" name="method" value="card"><span><b>{t("Credit or debit card", "Kadi ya mkopo au ya benki")}</b><small>{t("Shillings or dollars", "Shilingi au dola")}</small></span></label></div>
      <p class="paid">{t("M-Pesa and card payments are handled by Paystack.", "Malipo ya M-Pesa na kadi yanashughulikiwa na Paystack.")}</p>
      <p class="note" id="switched" role="status"></p></fieldset>
    <div id="details">
