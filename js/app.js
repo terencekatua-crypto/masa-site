@@ -1010,14 +1010,14 @@ if (room) {
 }
 
 /* ---------- giving ---------- */
-const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100], PLN: [10, 50, 100, 200], EUR: [10, 25, 50, 100] };
+const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100], PLN: [10, 50, 100, 200] };
 const money = (cur, n) => (cur === 'KES' ? 'KSh ' : cur + ' ') + Number(n).toLocaleString('en-KE');
 const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
 /* "closed" until giving_open is true in data/content.json and there is a key or a page to pay on */
-/* Paystack takes neither PLN nor EUR: PLN goes by BLIK, EUR is arranged by message.
-   Dollars too until Paystack switches them on for MASA ("paystack_usd" in data/content.json). */
-const abroad = f => ['PLN', 'EUR'].includes(f?.elements.cur?.value) || (f?.elements.cur?.value === 'USD' && data.settings.giving_open && !data.settings.paystack_usd);
+/* Paystack does not take PLN: it goes by BLIK.
+   Dollars are arranged by message until Paystack switches them on for MASA ("paystack_usd" in data/content.json). */
+const abroad = f => f?.elements.cur?.value === 'PLN' || (f?.elements.cur?.value === 'USD' && data.settings.giving_open && !data.settings.paystack_usd);
 const byMessage = f => abroad(f) && f.elements.cur.value !== 'PLN';
 const method = f => f && byMessage(f) ? '' : f?.elements.method?.value || '';
 function mode(f) {
@@ -1034,7 +1034,7 @@ function match(f, changed) {
   if (!f.elements.method) return;
   let said = '';
   if (f.elements.cur.value === 'PLN') f.elements.method.value = 'blik';
-  else if (f.elements.cur.value !== 'EUR' && f.elements.method.value === 'blik') f.elements.method.value = f.elements.cur.value === 'KES' ? 'mpesa' : 'card';
+  else if (f.elements.method.value === 'blik') f.elements.method.value = f.elements.cur.value === 'KES' ? 'mpesa' : 'card';
   if (method(f) === 'mpesa' && f.elements.cur.value === 'USD') {
     if (changed === 'method') {
       f.elements.cur.value = 'KES'; f.elements.other.value = ''; drawAmounts(f);
@@ -1079,6 +1079,7 @@ function giveLabels() {
     }
     slide($('#details'), m === 'popup'); $('#details').inert = m !== 'popup';
     slide($('#handoff'), m === 'page');
+    slide($('#mpesanext'), m === 'popup' && method(f) === 'mpesa');
     slide($('#closed'), !(m !== 'closed' || (data.settings.giving_open && abroad(f))));
     slide($('#abroad'), !(!(data.settings.giving_open && abroad(f))));
     const mail = $('#bymail');
@@ -1111,9 +1112,55 @@ giveForms.forEach(f => {
   });
 });
 
-/* Polish opens in PLN, then EUR; the other languages in shillings. A choice the visitor made is left alone. */
+/* one thing after another: after a tap, bring the next part of the form into view.
+   Never while someone is typing, never for keyboard users moving through choices. */
+const shownPart = n => n && !n.hidden && !n.inert && !n.dataset.leaving && n.getClientRects().length;
+function onward(next) {
+  if (!shownPart(next)) return;
+  const head = $('header')?.getBoundingClientRect().bottom || 0, r = next.getBoundingClientRect();
+  /* after M-Pesa the line and the name box should be seen together */
+  const end = (next.id === 'mpesanext' && $('#details label')) || next;
+  const bottom = end.getBoundingClientRect().bottom;
+  if (bottom > innerHeight - 24) {
+    const by = r.top - Math.max(head + 12, Math.min(innerHeight * .22, innerHeight - (bottom - r.top) - 24));
+    if (by > 0) scrollBy({ top: by, behavior: calm() ? 'auto' : 'smooth' });
+  }
+  again(next, 'cue');
+}
+(() => {
+  const f = $('#donate');
+  if (!f) return;
+  const set = n => f.elements[n][0].closest('fieldset');
+  const afterHow = () => [$('#mpesanext'), $('#details'), $('[data-givelabel]', f)].find(shownPart);
+  let timer, downAt = 0;
+  const go = (find, wait = 280) => { clearTimeout(timer); timer = setTimeout(() => onward(find()), wait); };
+  document.addEventListener('pointerdown', () => downAt = Date.now(), true);
+  f.addEventListener('click', e => {
+    const box = e.detail && e.target.closest('fieldset');   /* detail is 0 when a key made the click */
+    if (!box || !e.target.closest('label')) return;
+    if (box.classList.contains('cur')) go(() => $('.amounts', f));
+    else if (box.classList.contains('amounts')) go(() => set('for'));
+    else if (box.classList.contains('how')) go(afterHow, 340);
+    else go(() => $('.how', f));
+  });
+  const after = { other: () => set('for'), email: () => $('[data-givelabel]', f) };
+  f.addEventListener('keydown', e => {
+    if (e.key !== 'Enter') return;
+    if (e.target.name === 'other') { e.preventDefault(); e.target.blur(); go(after.other, 60); }
+    if (e.target.name === 'name') { e.preventDefault(); f.elements.email.focus(); }
+  });
+  /* "Done" on a phone keyboard: move on, unless they are already tapping something else */
+  f.addEventListener('change', e => {
+    const next = after[e.target.name];
+    if (!next || !e.target.value) return;
+    const at = Date.now();
+    setTimeout(() => { if (downAt < at - 600 && document.activeElement === document.body) go(next, 0); }, 420);
+  });
+})();
+
+/* Polish opens in PLN; the other languages in shillings. A choice the visitor made is left alone. */
 function orderCurrencies() {
-  const order = lang === 'pl' ? ['PLN', 'EUR', 'KES', 'USD'] : ['KES', 'USD', 'PLN', 'EUR'];
+  const order = lang === 'pl' ? ['PLN', 'KES', 'USD'] : ['KES', 'USD', 'PLN'];
   giveForms.forEach(f => {
     const set = $('.cur .slide', f);
     order.forEach(v => set.append($(`[value=${v}]`, set).closest('label')));
@@ -1169,6 +1216,15 @@ function working(btn, text) { btn.disabled = true; btn.classList.add('busy'); bt
 function rest(btn, html) { btn.disabled = false; btn.classList.remove('busy'); if (html !== undefined) btn.innerHTML = html; }
 const loadScript = src => new Promise((ok, no) => document.head.append(el('script', { src, onload: ok, onerror: () => no(new Error('load')) })));
 
+/* a choice on the cover picks the same choice in the form */
+$$('[data-pick]').forEach(b => b.onclick = () => {
+  const r = $$('#donate [name=for]').find(i => i.value === b.dataset.pick);
+  if (!r) return;
+  r.checked = true; r.dispatchEvent(new Event('input', { bubbles: true }));
+  r.closest('fieldset').scrollIntoView({ block: 'center', behavior: calm() ? 'auto' : 'smooth' });
+});
+function showPick() { const v = $('#donate')?.elements.for.value; $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === v)); }
+$('#donate')?.addEventListener('input', showPick); showPick();
 const donate = $('#donate');
 if (donate) donate.onsubmit = async e => {
   e.preventDefault();

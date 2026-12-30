@@ -394,8 +394,6 @@ dialog::backdrop{background:rgba(35,10,16,.82)}
 /* donate page */
 .givepage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:var(--gap);align-items:start;padding-top:36px;max-width:1260px;margin:0 auto}
 /* the whole photo: she and her bag are never cut off */
-.givephoto{aspect-ratio:4/5;max-width:440px;margin:8px 0 18px}
-.givephoto img{width:100%;height:100%;object-fit:cover}
 .panel{background:#fff;border:1px solid var(--rule);border-radius:8px 40px;padding:clamp(18px,3vw,36px);box-shadow:0 30px 50px -38px rgba(35,10,16,.7)}
 .panel form{display:grid;gap:20px}
 #details{display:grid;gap:4px}
@@ -810,13 +808,12 @@ img.blik{background:#000;border-radius:6px;object-fit:contain;box-shadow:0 0 0 1
 
 /* four currencies on one switch */
 .cur .slide{display:flex;max-width:320px}
-.cur .slide::before{width:calc((100% - 8px)/4)}
+.cur .slide::before{width:calc((100% - 8px)/3)}
 .cur .slide:has(label:nth-child(2) input:checked)::before{transform:translateX(100%)}
 .cur .slide:has(label:nth-child(3) input:checked)::before{transform:translateX(200%)}
-.cur .slide:has(label:nth-child(4) input:checked)::before{transform:translateX(300%)}
 .cur .slide label>span{min-width:0;padding-inline:4px}
 #donate:not([data-cur=PLN]) .how .m-blik{display:none}
-#donate[data-cur=PLN] .how label:not(.m-blik),#donate[data-cur=PLN] .paid,#donate[data-cur=EUR] .how{display:none}
+#donate[data-cur=PLN] .how label:not(.m-blik),#donate[data-cur=PLN] .paid{display:none}
 
 /* the line under the meeting photo */
 .withline{margin:0;min-width:0}
@@ -998,3 +995,42 @@ html.calm .chapter{animation:none!important}
 .market .pitch>:nth-child(2){transition-delay:.1s}.market .pitch>:nth-child(3){transition-delay:.2s}.market .pitch>:nth-child(4){transition-delay:.3s}
 .js .market:not(.seen) .stall{opacity:0;translate:0 48px}
 .js .market:not(.seen) .pitch>*{opacity:0;translate:0 20px}
+
+/* the Polish mission is longer: keep its paragraphs */
+.purpose p:has(>[data-word=mission]):lang(pl),.purpose p:has(>[data-word=mission]:lang(pl)){font:400 1.125rem/1.6 "Atkinson",system-ui,sans-serif}
+:lang(pl) [data-word=mission]{white-space:pre-line}
+.s-parents .view{max-width:520px}
+
+/* Give page cover: the photo, what a gift pays for, and how it is kept safe */
+.cover{position:relative;margin:8px 0 20px;background:var(--deep);color:#fff;border-radius:44px 10px;overflow:hidden;box-shadow:0 30px 44px -30px rgba(35,10,16,.75)}
+.cover .zoom{display:block;width:100%;aspect-ratio:1023/559}
+.cover .zoom img{width:100%;height:100%;object-fit:cover}
+.cover .seal{position:absolute;right:18px;top:16px;width:74px;padding:9px 8px;background:#fff;border-radius:var(--leaf);box-shadow:0 8px 18px rgba(0,0,0,.25)}
+.cover .words{padding:20px clamp(18px,2.4vw,28px) 18px}
+.cover h2{font-size:clamp(1.45rem,2.3vw,1.95rem);line-height:1.25;margin:0 0 14px;color:#fff}
+.cover h2::after{display:block;content:"";width:96px;height:5px;margin-top:10px;background:var(--sun);border-radius:6px}
+.cover .for{margin:0 0 8px;font-weight:700;color:var(--sun)}
+.picks{display:flex;flex-wrap:wrap;gap:8px}
+.picks button{min-height:44px;padding:6px 14px;font:inherit;font-size:1rem;color:#fff;background:transparent;border:1px solid rgba(255,255,255,.45);border-radius:var(--leaf);cursor:pointer;transition:background-color .15s,color .15s,border-radius .2s,translate .15s}
+@media (hover:hover){.picks button:hover{translate:0 -2px;border-color:var(--sun)}}
+.picks button:active{scale:.96}
+.picks button[aria-pressed=true]{background:var(--sun);border-color:var(--sun);color:var(--ink);font-weight:700;border-radius:5px 22px}
+.secured{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin:0;padding:12px clamp(18px,2.4vw,28px);background:#fff8ea;color:var(--ink);font-size:1rem}
+.secured .lock{display:flex;align-items:center;gap:8px;font-weight:700}
+.secured svg{width:20px;height:20px;fill:none;stroke:var(--maroon);stroke-width:2}
+.secured .ways{display:flex;align-items:center;gap:8px}
+.secured .ways .mpesa,.chip-logo{display:grid;place-items:center;box-sizing:border-box;height:36px;min-width:58px;padding:4px 8px;background:#fff;border:1px solid var(--line);border-radius:6px;transition:translate .15s}
+.secured .ways .mpesa{width:58px;object-fit:contain}
+.chip-logo img{display:block;width:auto}
+@media (hover:hover){.secured .ways>:hover{translate:0 -2px}}
+.abroadtip{margin:-8px 0 0;padding:10px 14px;background:#fff8ea;border-left:4px solid var(--sun);border-radius:4px 14px 14px 4px;font-size:1rem}
+@media (max-width:820px){.cover{margin-top:4px}}
+
+/* the part to fill in next says so */
+#donate .cue>legend,#donate .cue>label:first-child{animation:cue 1s ease}
+#donate p.cue,#donate button.cue{animation:cue 1s ease}
+@keyframes cue{25%{translate:0 -5px;color:var(--maroon)}55%{translate:0 2px}}
+#donate button.cue{animation-name:cuebtn}
+@keyframes cuebtn{30%{scale:1.04}60%{scale:.99}}
+.mpesanext{margin:0 0 16px}
+html.still #donate .cue,html.still #donate .cue>*{animation:none}

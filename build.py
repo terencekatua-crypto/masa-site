@@ -50,7 +50,7 @@ EXAMPLE_NAME = ("e.g. Jane Wanjiru", "mf. Jane Wanjiru")
 EXAMPLE_CONTACT = ("e.g. 0712 345 678", "mf. 0712 345 678")
 EXAMPLE_EMAIL = ("e.g. name@example.com", "mf. jina@mfano.com")
 
-SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'betterhope': (720, 601), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'beachfamily': (899, 1124), 'donorchair': (1079, 1080), 'mikingirini': (899, 750), 'market': (1080, 1440)}
+SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'betterhope': (720, 601), 'giftday': (1023, 559), 'gathering': (1144, 817), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'beachfamily': (899, 1124), 'donorchair': (1079, 1080), 'mikingirini': (899, 750), 'market': (1080, 1440)}
 
 def pic(name, alt, alt_sw, cap, cap_sw, cls="", eager=False):
     w, h = SIZES[name]
@@ -134,7 +134,7 @@ FOOTER = f'''<footer>
 def giving_strip(ident="strip"):
     return f'''<form class="strip" id="{ident}" action="give.html">
  <fieldset class="cur"><legend>{t("Give in", "Changia kwa")}</legend><div class="slide">
-  <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label><label><input type="radio" name="cur" value="EUR"><span>EUR</span></label></div></fieldset>
+  <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label></div></fieldset>
  <fieldset class="amounts"><legend>{t("Choose an amount", "Chagua kiasi")}</legend><div data-amounts></div></fieldset>
  <label class="other">{t("Or type your own", "Au andika kiasi chako")}<input name="other" type="number" inputmode="numeric" min="1" {ph("e.g. 1500", "mf. 1500")}></label>
  <button class="btn" data-givelabel>{t("Continue to donate", "Endelea kuchangia")}</button>
@@ -308,7 +308,7 @@ def founder(img, name, short_en, short_sw, more):
 VALUES = [("Compassion", "Huruma", "We feel it, and then we act on it.", "Tunaguswa, kisha tunatenda."),
           ("Equity", "Usawa", "Every child gets a fair chance to thrive.", "Kila mtoto apate nafasi sawa ya kustawi."),
           ("Hope", "Tumaini", "We help children see what is possible for them.", "Tunawasaidia watoto kuona kinachowezekana kwao."),
-          ("Holistic Kingdom living", "Maisha kamili ya Ufalme", "Mind, spirit, dignity and purpose grow together.", "Akili, roho, heshima na kusudi hukua pamoja.")]
+          ("Well-being", "Ustawi", "Mind, spirit, dignity and purpose grow together.", "Akili, roho, heshima na kusudi hukua pamoja.")]
 VALUE_HTML = "".join(f"<div><dt>{t(a, b)}</dt><dd>{t(c, d)}</dd></div>" for a, b, c, d in VALUES)
 
 INDEX = f'''<section class="hero" id="home">
@@ -415,7 +415,10 @@ INDEX = f'''<section class="hero" id="home">
     <li class="stop s-palms"><span class="mark" aria-hidden="true">4</span>
      <div class="say"><h3>{t("Under the palms", "Chini ya minazi")}</h3><p>{t("Families and children gather on blue chairs, to read, listen and talk together.", "Familia na watoto hukusanyika kwenye viti vya bluu, kusoma, kusikiliza na kuzungumza pamoja.")}</p></div>
      <div class="view"><div class="pair">{film("reading", 0, 0, "Video of a woman reading aloud from a book to families seated outdoors", "Video ya mwanamke akisoma kitabu kwa sauti mbele ya familia zilizoketi nje", "Reading together.", "Kusoma pamoja.", full=False)}{film("circle", 0, 0, "Video panning across children and parents listening on blue chairs", "Video ikiwaonyesha watoto na wazazi wakisikiliza kwenye viti vya bluu", "Young and old, listening.", "Wakubwa na wadogo, wakisikiliza.", full=False)}</div></div></li>
-    <li class="stop s-word"><span class="mark" aria-hidden="true">5</span>
+    <li class="stop s-parents"><span class="mark" aria-hidden="true">5</span>
+     <div class="say"><h3>{t("With the parents", "Pamoja na wazazi")}</h3><p>{t("Community policing representative counselling parents while sharing a meal with families.", "Mwakilishi wa polisi jamii akiwashauri wazazi huku wakishiriki chakula na familia.")}</p></div>
+     <div class="view">{pic("gathering", "A woman speaking beside a MASA banner, next to a table of food packs and MASA bags with a wheelchair in front", "Mwanamke akizungumza kando ya bango la MASA, karibu na meza yenye vyakula na mifuko ya MASA na kiti cha magurudumu mbele", "Sharing a meal with families.", "Kushiriki chakula na familia.", "soft")}</div></li>
+    <li class="stop s-word"><span class="mark" aria-hidden="true">6</span>
      <div class="say"><h3>{t("A word from our team", "Neno kutoka kwa timu yetu")}</h3><p>{t("Press Watch with sound to hear the message.", "Bonyeza Tazama na sauti ili kusikia ujumbe.")}</p>
       <p class="actions"><a class="btn" href="give.html">{t("Donate to a child's schooling", "Changia elimu ya mtoto")}</a><a class="btn pale" href="#involved">{t("Come with us", "Jiunge nasi")}</a></p></div>
      <div class="view">{film("message", 0, 0, "Video of a team member in a maroon MASA shirt speaking to the camera in a garden", "Video ya mwanatimu aliyevaa fulana ya MASA akiongea mbele ya kamera bustanini", "A message from our team.", "Ujumbe kutoka kwa timu yetu.")}</div></li>
@@ -503,7 +506,7 @@ INDEX = f'''<section class="hero" id="home">
    <div><h3>{t("Our vision", "Maono yetu")}</h3><p>{word("vision", "To sow the seeds of God's truth in rural communities through education and sustainable livelihood support.", "Kupanda mbegu za kweli ya Mungu katika jamii za vijijini kupitia elimu na njia endelevu za kipato.")}</p></div>
   </div>
 
-  <h3 class="mid">{t("Every child matters in God's plan. So we hold to four things.", "Kila mtoto ni muhimu katika mpango wa Mungu. Kwa hiyo tunashikilia mambo manne.")}</h3>
+  <h3 class="mid">{t("Every child matters. So we hold to four things.", "Kila mtoto ni muhimu. Kwa hiyo tunashikilia mambo manne.")}</h3>
   <dl class="values">{VALUE_HTML}</dl>
 
   <h3 class="mid">{t("Our founders", "Waanzilishi wetu")}</h3>
@@ -618,27 +621,38 @@ GIVE = f'''<section class="givepage">
  <div class="intro">
   <h1>{t("Help a child stay in school", "Msaidie mtoto abaki shuleni")}</h1>
   <p class="lead">{t("Fees, a uniform, books, a meal. Choose what you want your gift to do.", "Karo, sare, vitabu, chakula. Chagua unachotaka mchango wako ufanye.")}</p>
-  {pic("student", "A young woman in a maroon MASA shirt smiling, holding a book and a MASA bag", "Msichana mwenye fulana ya MASA akitabasamu, ameshika daftari na mfuko", "Holding her new books.", "Ameshika vitabu vyake vipya.", "soft givephoto", True)}
+  <div class="cover">
+   {pic("giftday", "A boy in a maroon MASA shirt holding a new book, smiling with three women, one holding a MASA bag, and a man behind them", "Mvulana mwenye fulana ya MASA ameshika kitabu kipya, akitabasamu na wanawake watatu, mmoja akiwa na mfuko wa MASA, na mwanamume nyuma yao", "A gift day in Kilifi.", "Siku ya zawadi Kilifi.", "", True)}
+   <img class="seal" src="images/logo-mark.svg" alt="" width="70" height="49">
+   <div class="words">
+    <h2>{t("Restoring hope and opening doors for children and families", "Kurejesha matumaini na kufungua milango kwa watoto na familia")}</h2>
+    <p class="for">{t("Your gift can pay for", "Mchango wako unaweza kulipia")}</p>
+    <div class="picks"><button type="button" data-pick="School fees">{t("School fees", "Karo")}</button><button type="button" data-pick="Uniforms and stationery">{t("Uniforms and stationery", "Sare na vifaa")}</button><button type="button" data-pick="School meals">{t("School meals", "Chakula shuleni")}</button><button type="button" data-pick="Young mothers">{t("Young mothers", "Akina mama wachanga")}</button><button type="button" data-pick="Scholarships">{t("Scholarships", "Ufadhili wa masomo")}</button><button type="button" data-pick="Mentorship">{t("Mentorship", "Ushauri")}</button><button type="button" data-pick="Hygiene support">{t("Hygiene support", "Vifaa vya usafi")}</button></div>
+   </div>
+   <p class="secured"><span class="lock"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="10" width="14" height="10" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>{t("Payments secured by Paystack", "Malipo yanalindwa na Paystack")}</span><span class="ways"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="54" height="28"><span class="chip-logo"><img src="images/visa.png" alt="Visa" width="56" height="18"></span><span class="chip-logo"><img src="images/mastercard.png" alt="Mastercard" width="44" height="26"></span></span></p>
+  </div>
   <p><a data-wa href="https://wa.me/{WA}">{t("Questions about giving? Chat with us on WhatsApp", "Una swali kuhusu kuchangia? Zungumza nasi kwa WhatsApp")}</a></p>
   <div class="pays light"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="payee" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="payee" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div><p class="safe">{t("Before you confirm, check that the name on your phone matches the name shown here. MASA will never ask for your PIN.", "Kabla ya kuthibitisha, hakikisha jina kwenye simu yako linalingana na jina lililoonyeshwa hapa. MASA haitakuuliza nambari yako ya siri (PIN) kamwe.")}</p>
  </div>
  <div class="panel">
   <form id="donate" novalidate>
    <p class="closed" id="closed" hidden><b>{t("Online giving is being set up.", "Mfumo wa kuchangia mtandaoni unaandaliwa.")}</b> {t("No money is taken on this page. Tell us what you would like to give and we will reply with how.", "Hakuna pesa inayotozwa kwenye ukurasa huu. Tuambie unachotaka kutoa nasi tutakujibu jinsi ya kufanya.")}</p>
-   <p class="closed" id="abroad" hidden>{t("This page does not take PLN or EUR payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya PLN au EUR. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
+   <p class="closed" id="abroad" hidden>{t("This page does not take PLN payments yet. Send us your amount and we will reply with how.", "Ukurasa huu bado haupokei malipo ya PLN. Tutumie kiasi chako nasi tutakujibu jinsi ya kulipa.")}</p>
    <fieldset class="cur"><legend>{t("Currency", "Sarafu")}</legend><div class="slide">
-    <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label><label><input type="radio" name="cur" value="EUR"><span>EUR</span></label></div></fieldset>
+    <label><input type="radio" name="cur" value="KES" checked><span>KSh</span></label><label><input type="radio" name="cur" value="USD"><span>USD</span></label><label><input type="radio" name="cur" value="PLN"><span>PLN</span></label></div></fieldset>
+   <p class="abroadtip">{t("Paying by card from another country? Choose USD. Your bank converts it for you.", "Unalipa kwa kadi kutoka nchi nyingine? Chagua USD. Benki yako itabadilisha pesa.")}</p>
    <fieldset class="amounts"><legend>{t("Amount", "Kiasi")}</legend><div data-amounts></div></fieldset>
    <label>{t("Another amount", "Kiasi kingine")}<input name="other" type="number" inputmode="numeric" min="1" {ph("e.g. 1500", "mf. 1500")}></label>
-   {choices("for", "Use my gift for", "Tumia mchango wangu kwa", [("Where most needed", "Where it is needed most", "Penye hitaji kubwa zaidi"), ("School fees", "School fees", "Karo"), ("Uniforms and stationery", "Uniforms and stationery", "Sare na vifaa"), ("School meals", "School meals", "Chakula shuleni"), ("Young mothers", "Young mothers", "Akina mama wachanga")])}
+   {choices("for", "Use my gift for", "Tumia mchango wangu kwa", [("Where most needed", "Where it is needed most", "Penye hitaji kubwa zaidi"), ("School fees", "School fees", "Karo"), ("Uniforms and stationery", "Uniforms and stationery", "Sare na vifaa"), ("School meals", "School meals", "Chakula shuleni"), ("Young mothers", "Young mothers", "Akina mama wachanga"), ("Scholarships", "Scholarships", "Ufadhili wa masomo"), ("Mentorship", "Mentorship", "Ushauri"), ("Hygiene support", "Hygiene support", "Vifaa vya usafi")])}
    <fieldset class="how"><legend>{t("How would you like to pay?", "Ungependa kulipa vipi?")}</legend><div>
      <label><input type="radio" name="method" value="mpesa" checked><span><b>M-Pesa</b><img class="mpesa" src="images/mpesa.png" alt="" width="60" height="31"><small>{t("Shillings", "Shilingi")}</small></span></label>
      <label class="m-blik"><input type="radio" name="method" value="blik"><span><b>BLIK</b><img class="blik" src="images/blik.png" alt="" width="50" height="30"><small>{t("Send to", "Tuma kwa")} <span data-c="blik">+48 794 539 381</span>, <span data-c="blik_name">Marcella Abudho</span></small></span></label>
      <label><input type="radio" name="method" value="card"><span><b>{t("Credit or debit card", "Kadi ya mkopo au ya benki")}</b><small>{t("Shillings or dollars", "Shilingi au dola")}</small></span></label></div>
      <p class="paid">{t("M-Pesa and card payments are handled by Paystack.", "Malipo ya M-Pesa na kadi yanashughulikiwa na Paystack.")}</p>
      <p class="note" id="switched" role="status"></p></fieldset>
+   <p class="abroadtip mpesanext" id="mpesanext" hidden>{t("Now add your name and email, then tap Give. Enter your M-Pesa number on the next screen and the prompt will come to your phone.", "Sasa weka jina na barua pepe, kisha gusa Changia. Weka nambari yako ya M-Pesa kwenye skrini inayofuata na ombi litakuja kwa simu yako.")}</p>
    <div id="details">
-    <label>{t("Your name", "Jina lako")}<input name="name" maxlength="80" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
+    <label>{t("Your name", "Jina lako")}<input name="name" enterkeyhint="next" maxlength="80" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
     <label>{t("Email for your receipt", "Barua pepe ya risiti")}<input name="email" maxlength="120" type="email" autocomplete="email" required {ph(*EXAMPLE_EMAIL)}></label>
    </div>
    <p class="note" id="handoff" hidden>{t("You will finish on our Paystack page, and type your amount and details there.", "Utamalizia kwenye ukurasa wetu wa Paystack, na kuandika kiasi na maelezo yako hapo.")}</p>
