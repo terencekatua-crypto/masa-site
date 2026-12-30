@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Builds the pages. Edit the words here, then run:  python3 build.py
 Settings, questions, events, partners, reports and extra photos live in data/content.json."""
-import html, json, re, pathlib
+import base64, hashlib, html, json, re, pathlib
 
 ROOT = pathlib.Path(__file__).parent
 content = json.loads((ROOT / "data/content.json").read_text(encoding="utf-8"))
@@ -50,7 +50,7 @@ EXAMPLE_NAME = ("e.g. Jane Wanjiru", "mf. Jane Wanjiru")
 EXAMPLE_CONTACT = ("e.g. 0712 345 678", "mf. 0712 345 678")
 EXAMPLE_EMAIL = ("e.g. name@example.com", "mf. jina@mfano.com")
 
-SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'donorchair': (1079, 1080)}
+SIZES = {'consent': (1100, 867), 'elders': (1200, 666), 'handingout': (1400, 933), 'marcella': (342, 427), 'meeting': (1400, 1050), 'molly': (398, 446), 'newbooks': (1100, 870), 'opening': (1450, 960), 'sixsiblings': (714, 1141), 'student': (740, 925), 'students': (1400, 934), 'supplies': (1200, 891), 'visitor': (1400, 934), 'boysplay': (840, 1120), 'boysuniform': (682, 909), 'mothers': (1400, 934), 'oldchair': (1079, 899), 'newchair': (1200, 1000), 'beachfamily': (899, 1124), 'donorchair': (1079, 1080), 'bannergroup': (1780, 1126), 'mikingirini': (899, 750), 'market': (1080, 1440)}
 
 def pic(name, alt, alt_sw, cap, cap_sw, cls="", eager=False):
     w, h = SIZES[name]
@@ -75,10 +75,10 @@ TABS = [("home", "home", "Home", "Nyumbani", '<path d="M3 11l9-7 9 7"/><path d="
         ("stories", "story", "Stories", "Hadithi", '<path d="M5 5h14v11H9l-4 4z"/><path d="M9 9h6M9 12h4"/>'),
         ("join", "involved", "Join us", "Jiunge nasi", '<circle cx="9" cy="8" r="3"/><path d="M3 20c0-4 3-6 6-6s6 2 6 6"/><path d="M18 8v6M15 11h6"/>')]
 # which part each block of the home page belongs to, by its id (or its class when it has none)
-PARTS = {"home": "home", "grace": "home", "fund": "home", "who": "home", "about": "about",
-         "work": "work", "impact": "work", "events-box": "work", "photos": "work",
+PARTS = {"home": "home", "nyota": "home", "grace": "home", "fund": "home", "who": "home", "about": "about",
+         "work": "work", "road": "work", "impact": "work", "events-box": "work", "photos": "work",
          "kilifi": "about", "story": "stories", "month": "stories", "stories": "stories",
-         "involved": "join", "partners-box": "join", "reports": "join", "ask": "join", "last": "join"}
+         "involved": "join", "market": "join", "partners-box": "join", "reports": "join", "ask": "join", "last": "join"}
 # only listed in the phone and tablet menu, as short cuts into a tab
 MORE = [("index.html#impact", "Our impact", "Matokeo yetu"), ("index.html#kilifi", "Why Kilifi", "Kwa nini Kilifi")]
 
@@ -117,7 +117,7 @@ FOOTER = f'''<footer>
  <div class="cols">
   <div><img src="images/logo-mark.svg" alt="" width="96" height="67" class="footmark"><p>{t("Education by grace, for children and families in rural Kilifi.", "Elimu kwa neema, kwa watoto na familia vijijini Kilifi.")}</p></div>
   <div><h2>{t("Talk to us", "Wasiliana nasi")}</h2>
-   <p><a data-wa href="https://wa.me/{WA}"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>{t("Chat with us on WhatsApp", "Zungumza nasi kwa WhatsApp")}</a></p><div class="pays dark"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="payee" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="payee" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div><p><a data-c="email" href="mailto:{MAIL}">{MAIL}</a><br><span data-c="address">Obed Edom, Syokimau, Machakos</span></p></div>
+   <p><a data-wa href="https://wa.me/{WA}"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413Z"/></svg>{t("Chat with us on WhatsApp", "Zungumza nasi kwa WhatsApp")}</a></p><div class="pays dark"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="payee" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="payee" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div><p class="safe">{t("Before you confirm, check that the name on your phone matches the name shown here. MASA will never ask for your PIN.", "Kabla ya kuthibitisha, hakikisha jina kwenye simu yako linalingana na jina lililoonyeshwa hapa. MASA haitakuuliza nambari yako ya siri (PIN) kamwe.")}</p><p><a data-c="email" href="mailto:{MAIL}">{MAIL}</a><br><span data-c="address">Obed Edom, Syokimau, Machakos</span></p></div>
   <div><h2>{t("Follow and share", "Fuatilia na usambaze")}</h2>
    <p><a href="https://www.facebook.com/people/MASA-Elimu-Kwa-Neema/61579175669103/" target="_blank" rel="noopener" data-social="Facebook"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.101 23.691v-7.98H6.627v-3.667h2.474v-1.58c0-4.085 1.848-5.978 5.858-5.978.401 0 .955.042 1.468.103a8.68 8.68 0 0 1 1.141.195v3.325a8.623 8.623 0 0 0-.653-.036 26.805 26.805 0 0 0-.733-.009c-.707 0-1.259.096-1.675.309a1.686 1.686 0 0 0-.679.622c-.258.42-.374.995-.374 1.752v1.297h3.919l-.386 2.103-.287 1.564h-3.246v8.245C19.396 23.238 24 18.179 24 12.044c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.628 3.874 10.35 9.101 11.647Z"/></svg>Facebook</a><br><a href="https://www.instagram.com/masaelimukwaneema" target="_blank" rel="noopener" data-social="Instagram"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M7.0301.084c-1.2768.0602-2.1487.264-2.911.5634-.7888.3075-1.4575.72-2.1228 1.3877-.6652.6677-1.075 1.3368-1.3802 2.127-.2954.7638-.4956 1.6365-.552 2.914-.0564 1.2775-.0689 1.6882-.0626 4.947.0062 3.2586.0206 3.6671.0825 4.9473.061 1.2765.264 2.1482.5635 2.9107.308.7889.72 1.4573 1.388 2.1228.6679.6655 1.3365 1.0743 2.1285 1.38.7632.295 1.6361.4961 2.9134.552 1.2773.056 1.6884.069 4.9462.0627 3.2578-.0062 3.668-.0207 4.9478-.0814 1.28-.0607 2.147-.2652 2.9098-.5633.7889-.3086 1.4578-.72 2.1228-1.3881.665-.6682 1.0745-1.3378 1.3795-2.1284.2957-.7632.4966-1.636.552-2.9124.056-1.2809.0692-1.6898.063-4.948-.0063-3.2583-.021-3.6668-.0817-4.9465-.0607-1.2797-.264-2.1487-.5633-2.9117-.3084-.7889-.72-1.4568-1.3876-2.1228C21.2982 1.33 20.628.9208 19.8378.6165 19.074.321 18.2017.1197 16.9244.0645 15.6471.0093 15.236-.005 11.977.0014 8.718.0076 8.31.0215 7.0301.0839m.1402 21.6932c-1.17-.0509-1.8053-.2453-2.2287-.408-.5606-.216-.96-.4771-1.3819-.895-.422-.4178-.6811-.8186-.9-1.378-.1644-.4234-.3624-1.058-.4171-2.228-.0595-1.2645-.072-1.6442-.079-4.848-.007-3.2037.0053-3.583.0607-4.848.05-1.169.2456-1.805.408-2.2282.216-.5613.4762-.96.895-1.3816.4188-.4217.8184-.6814 1.3783-.9003.423-.1651 1.0575-.3614 2.227-.4171 1.2655-.06 1.6447-.072 4.848-.079 3.2033-.007 3.5835.005 4.8495.0608 1.169.0508 1.8053.2445 2.228.408.5608.216.96.4754 1.3816.895.4217.4194.6816.8176.9005 1.3787.1653.4217.3617 1.056.4169 2.2263.0602 1.2655.0739 1.645.0796 4.848.0058 3.203-.0055 3.5834-.061 4.848-.051 1.17-.245 1.8055-.408 2.2294-.216.5604-.4763.96-.8954 1.3814-.419.4215-.8181.6811-1.3783.9-.4224.1649-1.0577.3617-2.2262.4174-1.2656.0595-1.6448.072-4.8493.079-3.2045.007-3.5825-.006-4.848-.0608M16.953 5.5864A1.44 1.44 0 1 0 18.39 4.144a1.44 1.44 0 0 0-1.437 1.4424M5.8385 12.012c.0067 3.4032 2.7706 6.1557 6.173 6.1493 3.4026-.0065 6.157-2.7701 6.1506-6.1733-.0065-3.4032-2.771-6.1565-6.174-6.1498-3.403.0067-6.156 2.771-6.1496 6.1738M8 12.0077a4 4 0 1 1 4.008 3.9921A3.9996 3.9996 0 0 1 8 12.0077"/></svg>Instagram</a><br><a href="https://www.tiktok.com/@elimu.kwa.neema" target="_blank" rel="noopener" data-social="TikTok"><svg class="soc" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>TikTok</a><br><button class="linklike" type="button" data-share>{t("Share this page", "Sambaza ukurasa huu")}</button><br><a href="privacy.html">{t("Privacy policy", "Sera ya faragha")}</a><br><a href="cookies.html">{t("Cookie policy", "Sera ya vidakuzi")}</a><br><button class="linklike" type="button" data-consent hidden>{t("Cookie choices", "Chaguo za vidakuzi")}</button></p></div>
  </div>
@@ -156,13 +156,16 @@ FOOTER = FOOTER.replace("<!--quick-->", QUICK)
 # ---------- the opening book ----------
 SPREADS = [
  ("opening", "A large group of children in maroon MASA shirts with their families and the MASA team in Kilifi", "Kundi kubwa la watoto waliovaa fulana za MASA pamoja na familia zao na timu ya MASA", "Outreach day in Kilifi.", "Siku ya ziara Kilifi."),
+ ("bannergroup", "Women, a man and children posing together in front of a MASA banner outside a stone house", "Wanawake, mwanamume na watoto wakiwa pamoja mbele ya bango la MASA nje ya nyumba ya mawe", "Together under the MASA banner.", "Pamoja mbele ya bango la MASA."),
  ("students", "Students in MASA shirts holding new exercise books, with parents and the team standing behind them", "Wanafunzi wenye madaftari mapya, wazazi na timu wamesimama nyuma yao", "New books, and the grown-ups standing behind them.", "Vitabu vipya, na watu wazima wakiwa nyuma yao."),
  ("visitor", "A visitor standing to speak to families seated in a circle outdoors", "Mgeni akizungumza na familia zilizoketi kwa mduara nje", "Visitors sit and listen with us.", "Wageni huketi na kusikiliza pamoja nasi."),
 ]
 
+BOOK_POS = {"bannergroup": "50% 18%"}
+
 def book():
     first = SPREADS[0]
-    pages = json.dumps([{"src": f"photos/{n}.webp", "small": f"photos/{n}-s.webp", "alt": a, "altSw": b, "altPl": pl(a), "cap": c, "capSw": d, "capPl": pl(c)} for n, a, b, c, d in SPREADS])
+    pages = json.dumps([{"src": f"photos/{n}.webp", "small": f"photos/{n}-s.webp", "alt": a, "altSw": b, "altPl": pl(a), "cap": c, "capSw": d, "capPl": pl(c), "pos": BOOK_POS.get(n, "")} for n, a, b, c, d in SPREADS])
     def half(side):
         alt = html.escape(first[1]) if side == "l" else ""
         return f'<div class="page {side}"><img srcset="photos/{first[0]}-s.webp 760w, photos/{first[0]}.webp {SIZES[first[0]][0]}w" sizes="(max-width: 600px) 50vw, 100vw" src="photos/{first[0]}.webp" alt="{alt}" fetchpriority="high"></div>'
@@ -321,12 +324,22 @@ INDEX = f'''<section class="hero" id="home">
   <aside class="whoc"><h2>{t("Who we are", "Sisi ni nani")}</h2>
    <p class="say">{word("intro", "A Christian, community-driven group keeping children in school.", "Kundi la Kikristo linaloendeshwa na jamii, linalosaidia watoto kubaki shuleni.")}</p>
    <div class="leaves" data-leaves aria-hidden="true"><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg><svg viewBox="0 0 40 40"><path d="M2 38C2 16 16 2 38 2c0 22-14 36-36 36Z"/></svg></div>
-   <p class="whocount"><b>{figure("38 students", "wanafunzi 38")}</b> {t("in", "katika")} <b>{figure("16 schools", "shule 16")}</b>{t(", from PP1 to tertiary level.", ", kuanzia PP1 hadi elimu ya juu.")} <span data-leafline>{t("One leaf for each of them.", "Jani moja kwa kila mmoja.")}</span></p>
+   <p class="whocount"><b>{figure("38 students", "wanafunzi 38")}</b> {t("in", "katika")} <b>{figure("16 schools", "shule 16")}</b>{t(", from kindergarten to university.", ", kuanzia chekechea hadi chuo kikuu.")} <span data-leafline>{t("One leaf for each of them.", "Jani moja kwa kila mmoja.")}</span></p>
    <p class="lbl">{t("In rural Kilifi, schooling can stop for want of", "Vijijini Kilifi, masomo yanaweza kukatika kwa kukosa")}</p>
    <ul class="need"><li>{t("fees", "karo")}</li><li>{t("a uniform", "sare")}</li><li>{t("a meal", "chakula")}</li></ul></aside>
  </div>
  {book()}
  {giving_strip()}
+</section>
+
+<section class="sky curve" id="nyota" hidden>
+ <div class="wrap">
+  <h2 id="starsTitle">{t("Our All Stars", "Nyota wetu")}</h2>
+  <p class="lead">{t("Tap a star to see what they achieved.", "Gusa nyota kuona walichofanikisha.")}</p>
+  <div class="years" id="staryears" role="group" {aria("Choose a year", "Chagua mwaka")} hidden></div>
+  <div class="constellation" id="stars"><svg class="lines" aria-hidden="true"><path pathLength="1"/></svg></div>
+  <div class="starcard" id="starcard" aria-live="polite"></div>
+ </div>
 </section>
 
 <section class="grace" id="grace">
@@ -364,7 +377,7 @@ INDEX = f'''<section class="hero" id="home">
   <div>
    <h2 class="ink">{t("Poverty should not be a reason to miss school.", "Umaskini haupaswi kuwa sababu ya kukosa shule.")}</h2>
    <p class="lead">{t("What started with just two eager children has grown into a movement of hope. That same hunger to learn is still at the heart of everything we do.", "Kilichoanza na watoto wawili tu wenye hamu ya kusoma kimekua na kuwa harakati ya matumaini. Kiu hiyo ya kujifunza bado ndiyo kiini cha kila tunachofanya.")}</p>
-   <p>{t("Today, we support 38 students from PP1 to tertiary level across 16 schools, covering school fees, uniforms, books, and mentorship, alongside training young mothers and helping families with food and shelter. We are a Christian, community-driven group.", "Leo tunasaidia wanafunzi 38 kuanzia PP1 hadi vyuo katika shule 16, kwa karo, sare, vitabu na ushauri, pamoja na kuwafundisha akina mama wachanga na kusaidia familia kwa chakula na makazi. Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii.").replace("<span ", "<span data-figures ", 1)}</p>
+   <p>{t("Today, we support 38 students from kindergarten to university across 16 schools, covering school fees, uniforms, books, and mentorship, alongside training young mothers and helping families with food and shelter. We are a Christian, community-driven group.", "Leo tunasaidia wanafunzi 38 kuanzia chekechea hadi chuo kikuu katika shule 16, kwa karo, sare, vitabu na ushauri, pamoja na kuwafundisha akina mama wachanga na kusaidia familia kwa chakula na makazi. Sisi ni kikundi cha Kikristo kinachoendeshwa na jamii.").replace("<span ", "<span data-figures ", 1)}</p>
    <p><a class="btn pale" href="#work">{t("See what we do", "Tazama tunachofanya")}</a></p>
   </div>
   {film("day", 36.4, 48.4, "Video of an outreach day in Kilifi", "Video ya siku ya ziara Kilifi", "One day with the families: books, a wheelchair, singing.", "Siku moja na familia: vitabu, kiti cha magurudumu, na nyimbo.")}
@@ -379,6 +392,34 @@ INDEX = f'''<section class="hero" id="home">
  </div>
 </section>
 
+<section class="road curve" id="road">
+ <div class="wrap">
+  <h2>{t("With us in Kilifi", "Pamoja nasi Kilifi")}</h2>
+  <p class="lead">{t("Follow the road, from the boda boda ride to the circle under the palms.", "Fuata njia, kutoka kwenye bodaboda hadi kwenye mduara chini ya minazi.")}</p>
+  <div class="trip">
+   <svg class="way" aria-hidden="true"><path class="bed" pathLength="1"/><path class="dash"/></svg>
+   <ol class="stops">
+    <li class="stop s-boda"><span class="mark" aria-hidden="true">1</span>
+     <div class="say"><h3>{t("On the road", "Njiani")}</h3><p>{t("By boda boda, down sandy roads, to reach the families.", "Kwa bodaboda, kwenye barabara za mchanga, hadi kuzifikia familia.")}</p></div>
+     <div class="view">{film("boda", 0, 0, "Video of a team member riding a boda boda along a sandy road, with another motorcycle behind", "Video ya mwanatimu akiwa kwenye bodaboda katika barabara ya mchanga, pikipiki nyingine nyuma", "On the way.", "Tukiwa njiani.")}</div></li>
+    <li class="stop s-school"><span class="mark" aria-hidden="true">2</span>
+     <div class="say"><h3>{t("At the school", "Shuleni")}</h3><p>{t("At Mikingirini Comprehensive School, with MASA bags in hand.", "Katika shule ya Mikingirini Comprehensive, tukiwa na mikoba ya MASA.")}</p></div>
+     <div class="view"><figure class="card">{pic("mikingirini", "Three women holding MASA bags in front of the painted wall of Mikingirini Comprehensive School", "Wanawake watatu wameshika mikoba ya MASA mbele ya ukuta uliopakwa rangi wa shule ya Mikingirini", "At Mikingirini Comprehensive School.", "Katika shule ya Mikingirini Comprehensive.")}<figcaption>{t("Mikingirini, Kilifi", "Mikingirini, Kilifi")}</figcaption></figure></div></li>
+    <li class="stop s-walk"><span class="mark" aria-hidden="true">3</span>
+     <div class="say"><h3>{t("Walking in", "Tukiingia kwa miguu")}</h3><p>{t("On foot now, between the trees.", "Sasa kwa miguu, kati ya miti.")}</p></div>
+     <div class="view">{film("walk", 0, 0, "Video of two women in bright dresses walking along a sandy path between trees", "Video ya wanawake wawili waliovaa magauni ya rangi wakitembea kwenye njia ya mchanga kati ya miti", "Down the path.", "Kwenye njia.")}</div></li>
+    <li class="stop s-palms"><span class="mark" aria-hidden="true">4</span>
+     <div class="say"><h3>{t("Under the palms", "Chini ya minazi")}</h3><p>{t("Families and children gather on blue chairs, to read, listen and talk together.", "Familia na watoto hukusanyika kwenye viti vya bluu, kusoma, kusikiliza na kuzungumza pamoja.")}</p></div>
+     <div class="view"><div class="pair">{film("reading", 0, 0, "Video of a woman reading aloud from a book to families seated outdoors", "Video ya mwanamke akisoma kitabu kwa sauti mbele ya familia zilizoketi nje", "Reading together.", "Kusoma pamoja.", full=False)}{film("circle", 0, 0, "Video panning across children and parents listening on blue chairs", "Video ikiwaonyesha watoto na wazazi wakisikiliza kwenye viti vya bluu", "Young and old, listening.", "Wakubwa na wadogo, wakisikiliza.", full=False)}</div></div></li>
+    <li class="stop s-word"><span class="mark" aria-hidden="true">5</span>
+     <div class="say"><h3>{t("A word from our team", "Neno kutoka kwa timu yetu")}</h3><p>{t("Press Watch with sound to hear the message.", "Bonyeza Tazama na sauti ili kusikia ujumbe.")}</p>
+      <p class="actions"><a class="btn" href="give.html">{t("Donate to a child's schooling", "Changia elimu ya mtoto")}</a><a class="btn pale" href="#involved">{t("Come with us", "Jiunge nasi")}</a></p></div>
+     <div class="view">{film("message", 0, 0, "Video of a team member in a maroon MASA shirt speaking to the camera in a garden", "Video ya mwanatimu aliyevaa fulana ya MASA akiongea mbele ya kamera bustanini", "A message from our team.", "Ujumbe kutoka kwa timu yetu.")}</div></li>
+   </ol>
+  </div>
+ </div>
+</section>
+
 <section class="impact curve" id="impact" hidden>
  <div class="wrap">
   <h2>{t("Our impact", "Matokeo yetu")}</h2>
@@ -386,7 +427,6 @@ INDEX = f'''<section class="hero" id="home">
   <div class="years" id="years" role="group" {aria("Choose a year", "Chagua mwaka")} hidden></div>
   <div class="numbers" id="numbers"></div>
   <div id="trend" hidden><h3>{t("Students supported each year", "Wanafunzi wanaosaidiwa kila mwaka")}</h3><div class="trend" id="trendbars"></div></div>
-  <div id="allstars" hidden><h3 class="mid" id="starsTitle"></h3><div class="stars" id="stars"></div></div>
  </div>
 </section>
 
@@ -410,6 +450,22 @@ INDEX = f'''<section class="hero" id="home">
    <p>{t("Imagine watching your friends walk into class while you walk home. Then imagine six of you, from one family. A child in that place needs someone who will still be there next term.", "Fikiria kuwaona marafiki wako wakiingia darasani huku wewe ukirudi nyumbani. Kisha fikiria mko sita, kutoka familia moja. Mtoto katika hali hiyo anahitaji mtu atakayekuwepo hata muhula ujao.")}</p>
    <p><a class="btn" href="give.html">{t("Help keep a child in class", "Saidia mtoto abaki darasani")}</a></p>
   </div>
+ </div>
+ <div class="wrap">
+  <article class="tale" data-tale>
+   <header><h3>{t("Joel and Levi Katana: a journey from the beach to the classroom", "Joel na Levi Katana: safari kutoka ufukweni hadi darasani")}</h3><p class="lead">{t("During a mission visit in Kilifi to onboard 24 students under our programme, an unexpected encounter led us to a family whose story would deeply move us and expand our impact.", "Wakati wa ziara ya huduma Kilifi ya kuwapokea wanafunzi 24 katika mpango wetu, mkutano usiotarajiwa ulituongoza hadi familia ambayo hadithi yake ilitugusa sana na kupanua kazi yetu.")}</p></header>
+   <ol class="trail"><li><button type="button" data-ch="0"><b>1</b><span>{t("The beach", "Ufukweni")}</span></button></li><li><button type="button" data-ch="1"><b>2</b><span>{t("The family", "Familia")}</span></button></li><li><button type="button" data-ch="2"><b>3</b><span>{t("The obstacle", "Kikwazo")}</span></button></li><li><button type="button" data-ch="3"><b>4</b><span>{t("Back to school", "Kurudi shuleni")}</span></button></li><li><button type="button" data-ch="4"><b>5</b><span>{t("Why it matters", "Kwa nini ni muhimu")}</span></button></li></ol>
+   <div class="chapters">
+    <div role="group" class="chapter" aria-labelledby="ch0"><div class="words-col"><h4 id="ch0" tabindex="-1">{t("A chance encounter", "Mkutano wa bahati")}</h4><p>{t("The story begins with one of MASA's founders who, during a mid-morning routine beach walk, encounters two young, out-of-school boys, Joel and Levi. The boys reveal they've been kept out of school because their family can't afford the fees.", "Hadithi inaanza na mmoja wa waanzilishi wa MASA ambaye, akitembea ufukweni asubuhi kama kawaida yake, anakutana na wavulana wawili wadogo wasiokuwa shuleni, Joel na Levi. Wavulana hao wanaeleza kwamba hawako shuleni kwa sababu familia yao haiwezi kulipa karo.")}</p><p>{t("Feeling empathy and concern, she shares food with them, providing not just physical nourishment but also an emotional one. They draw together and share their big dreams: Joel wants to be a doctor, and Levi a police officer. Their determination moves her to buy groceries for their family and arrange a meeting with their mother.", "Akiguswa na kujali, anawagawia chakula, akiwalisha si mwili tu bali na moyo pia. Wanachora pamoja na wavulana wanaeleza ndoto zao kubwa: Joel anataka kuwa daktari, na Levi afisa wa polisi. Azma yao inamfanya ainunulie familia yao chakula na kupanga kukutana na mama yao.")}</p><div class="dreams"><p><b>Joel</b> <span>{t("wants to be a doctor", "anataka kuwa daktari")}</span></p><p><b>Levi</b> <span>{t("wants to be a police officer", "anataka kuwa afisa wa polisi")}</span></p></div></div><div class="side">{film("beach", 0, 0, "Video of two boys seen from behind, looking out to sea on a sandy beach", "Video ya wavulana wawili wakionekana kwa nyuma, wakitazama bahari ufukweni", "The beach, where the story began.", "Ufukweni, hadithi ilipoanzia.")}</div></div>
+    <div role="group" class="chapter" aria-labelledby="ch1"><div class="words-col"><h4 id="ch1" tabindex="-1">{t("A family's struggle", "Mapambano ya familia")}</h4><p>{t("The next day, the founder meets the entire family, a large family of 11 left to fend for themselves after the death of their father in 2021. Their mother works tirelessly, but her meagre income from selling vegetables and fish isn't enough to keep up with the family's needs.", "Siku iliyofuata, mwanzilishi anakutana na familia nzima, familia kubwa ya watu 11 iliyoachwa ijitegemee baada ya baba kufariki mwaka 2021. Mama yao anafanya kazi bila kuchoka, lakini kipato kidogo cha kuuza mboga na samaki hakitoshi mahitaji ya familia.")}</p><p>{t("The grim reality of their situation is clear: two older sons are working as boda-boda (motorcycle taxi) riders, and the six youngest children, including Joel and Levi, are all at home due to school fees. Moved by their story, MASA decides to take on the responsibility of supporting all six children's education, welcoming them into its programme.", "Ukweli mgumu wa hali yao uko wazi: wana wawili wakubwa wanaendesha boda-boda, na watoto sita wadogo, wakiwemo Joel na Levi, wako nyumbani kwa sababu ya karo. Ikiguswa na hadithi yao, MASA inaamua kubeba jukumu la kugharamia elimu ya watoto wote sita na kuwapokea katika mpango wake.")}</p><div class="facts"><p class="fact"><b>11</b> <span>{t("in the family", "katika familia")}</span></p><p class="fact"><b>6</b> <span>{t("children at home, out of school", "watoto nyumbani, nje ya shule")}</span></p></div></div><div class="side">{pic("beachfamily", "Two smiling boys holding MASA bags, standing between two women", "Wavulana wawili wakitabasamu wameshika mifuko ya MASA, kati ya wanawake wawili", "Joel and Levi, with their MASA bags.", "Joel na Levi, na mifuko yao ya MASA.")}</div></div>
+    <div role="group" class="chapter" aria-labelledby="ch2"><div class="words-col"><h4 id="ch2" tabindex="-1">{t("A challenging road to education", "Njia ngumu ya elimu")}</h4><p>{t("The journey to get the children back to school is not without obstacles. The first school the family was enrolled in, an NGO-run facility, proves to be exclusionary and unwelcoming. The school manager, seeing MASA as a competitor, refuses to accept the fee payment, revealing a disheartening truth about the school's practices.", "Safari ya kuwarudisha watoto shuleni haikosi vikwazo. Shule ya kwanza ambayo familia ilisajiliwa, inayoendeshwa na shirika lisilo la kiserikali, inaonekana kuwa ya kubagua na isiyokaribisha. Meneja wa shule, akiiona MASA kama mshindani, anakataa kupokea malipo ya karo, jambo linalofichua ukweli unaovunja moyo kuhusu mienendo ya shule hiyo.")}</p><p>{t("Information comes out that children are only called for photo sessions in school whenever international donors announce a visit to meet children in school.", "Inabainika kwamba watoto huitwa shuleni kupigwa picha tu kila wafadhili wa kimataifa wanapotangaza kuwa watatembelea kuwaona watoto shuleni.")}</p></div><div class="side"><p class="pull">{t("The road back was not easy.", "Njia ya kurudi haikuwa rahisi.")}</p></div></div>
+    <div role="group" class="chapter" aria-labelledby="ch3"><div class="words-col"><h4 id="ch3" tabindex="-1">{t("A new beginning and lasting impact", "Mwanzo mpya na matokeo ya kudumu")}</h4><p>{t("Determined to give the children a chance, MASA contacts the previous public school, which the children had left with overwhelming arrears after their father's death. The headmaster not only agrees to enrol all six children but also helps arrange uniforms and waive the previous fee arrears after an agreement with MASA.", "Ikiwa imeazimia kuwapa watoto nafasi, MASA inawasiliana na shule ya umma waliyosoma awali, ambayo watoto waliiacha wakiwa na deni kubwa baada ya baba yao kufariki. Mwalimu mkuu hakubali tu kuwasajili watoto wote sita, bali pia anasaidia kupata sare na kufuta deni la karo baada ya makubaliano na MASA.")}</p><p>{t("Joel, Levi and their siblings are finally back in the classroom, in a school close to home, giving them an opportunity to learn and chase their dreams.", "Joel, Levi na ndugu zao hatimaye wamerudi darasani, katika shule iliyo karibu na nyumbani, na kupata nafasi ya kujifunza na kufuata ndoto zao.")}</p></div><div class="side"><div class="pull big"><b>6</b> <span>{t("children back in the classroom", "watoto wamerudi darasani")}</span></div></div></div>
+    <div role="group" class="chapter last-chapter" aria-labelledby="ch4"><div class="words-col"><h4 id="ch4" tabindex="-1">{t("Reflections", "Tafakari")}</h4><p>{t("What began as a chance encounter with two boys on a beach grew into a powerful reminder of why we do this work. Joel and Levi's story highlights:", "Kilichoanza kama mkutano wa bahati na wavulana wawili ufukweni kiligeuka kuwa ukumbusho mzito wa kwa nini tunafanya kazi hii. Hadithi ya Joel na Levi inaonyesha:")}</p></div>
+    <ul class="lessons"><li>{t("The hidden struggles of many families, even within systems designed to help.", "Mapambano yaliyofichika ya familia nyingi, hata ndani ya mifumo iliyoundwa kusaidia.")}</li><li>{t("The resilience of children, who despite hunger and hardship still hold on to big dreams.", "Ustahimilivu wa watoto, ambao licha ya njaa na shida bado wanashikilia ndoto kubwa.")}</li><li>{t("The importance of intervention, even when unplanned, because sometimes the smallest act, stopping to talk to a child on the beach, can redirect the course of an entire family's future.", "Umuhimu wa kuchukua hatua, hata kama haikupangwa, kwa sababu wakati mwingine tendo dogo kabisa, kusimama kuzungumza na mtoto ufukweni, linaweza kubadilisha mustakabali wa familia nzima.")}</li></ul>
+    <p class="actions"><a class="btn" href="give.html?for=School%20fees">{t("Help a child like Joel or Levi", "Saidia mtoto kama Joel au Levi")}</a></p></div>
+   </div>
+   <div class="turn"><button type="button" class="btn pale" data-turn="-1">{t("Previous chapter", "Sura iliyopita")}</button><button type="button" class="btn" data-turn="1"><span data-n="0">{t("Next: the family", "Ifuatayo: familia")}</span><span data-n="1">{t("Next: the obstacle", "Ifuatayo: kikwazo")}</span><span data-n="2">{t("Next: back to school", "Ifuatayo: kurudi shuleni")}</span><span data-n="3">{t("Next: why it matters", "Ifuatayo: kwa nini ni muhimu")}</span><span data-n="4">{t("Start the story again", "Anza hadithi tena")}</span></button></div>
+  </article>
  </div>
 </section>
 
@@ -517,20 +573,30 @@ INDEX = f'''<section class="hero" id="home">
   <h2>{t("Come and stand with us", "Njoo usimame nasi")}</h2>
   <p class="lead">{t("Teach something you know. Mentor a student. Visit. Or bring your whole organisation.", "Fundisha unachokijua. Mshauri mwanafunzi. Tutembelee. Au njoo na shirika lako zima.")}</p>
   <div class="invite">
-   <form class="send paper" data-subject="Volunteer or partner application" novalidate>
-    <label>{t("Your name", "Jina lako")}<input name="name" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
-    <label>{t("Phone or email", "Simu au barua pepe")}<input name="contact" required {ph(*EXAMPLE_CONTACT)}></label>
+   <form class="send paper" data-subject="Volunteer or partner application" novalidate><input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>{t("Your name", "Jina lako")}<input name="name" maxlength="80" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
+    <label>{t("Phone or email", "Simu au barua pepe")}<input name="contact" maxlength="120" required {ph(*EXAMPLE_CONTACT)}></label>
     {choices("help", "How would you like to help?", "Ungependa kusaidia vipi?", [("Volunteer", "Volunteer", "Kujitolea"), ("Mentor a student", "Mentor a student", "Kumshauri mwanafunzi"), ("Partner as an organisation", "Partner as an organisation", "Ushirikiano wa shirika")])}
     <button class="btn">{t("Send my application", "Tuma maombi yangu")}</button><p class="status" role="status"></p>
    </form>
    {pic("handingout", "Volunteers and families packing bags of books and supplies", "Wajitoleaji na familia wakipakia mifuko ya vitabu na vifaa", "Many hands pack the bags.", "Mikono mingi hupakia mifuko.", "soft fill")}
    {film("dance", 22.3, 32, "Video of families and visitors singing and dancing", "Video ya familia na wageni wakiimba na kucheza", "Singing and dancing together.", "Kuimba na kucheza pamoja.")}
   </div>
-  <form class="send inline" data-subject="Newsletter sign-up" novalidate><label>{t("Hear from us by email", "Pata habari zetu kwa barua pepe")}<input name="email" type="email" autocomplete="email" required {ph(*EXAMPLE_EMAIL)}></label><button class="btn sun">{t("Sign me up for updates", "Niandikishe kwa habari")}</button><p class="status" role="status"></p></form>
+  <form class="send inline" data-subject="Newsletter sign-up" novalidate><input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true"><label>{t("Hear from us by email", "Pata habari zetu kwa barua pepe")}<input name="email" maxlength="120" type="email" autocomplete="email" required {ph(*EXAMPLE_EMAIL)}></label><button class="btn sun">{t("Sign me up for updates", "Niandikishe kwa habari")}</button><p class="status" role="status"></p></form>
  </div>
 </section>
 
 <section class="extra" id="photos" hidden><div class="wrap"><h2>{t("More from the ground", "Zaidi kutoka mashinani")}</h2><div class="more" id="gallery"></div></div></section>
+<section class="market" id="market">
+ <div class="wrap">
+  <figure class="stall">{pic("market", "A woman wrapped in a striped orange cloth smiling behind a table of beadwork, baskets and carvings, beside a MASA poster", "Mwanamke aliyejifunika kitambaa cha mistari cha rangi ya machungwa akitabasamu nyuma ya meza ya shanga, vikapu na vinyago, kando ya bango la MASA", "Our stall at market day in Poland.", "Meza yetu siku ya soko nchini Poland.")}<span class="hangtag"><b>100%</b><small>{t("of proceeds go to school", "ya mapato yanaenda shuleni")}</small></span></figure>
+  <div class="pitch"><h2>{t("Market day in Poland", "Siku ya soko nchini Poland")}</h2>
+   <p class="lead">{t("Every artifact sold here has a purpose: 100% of the proceeds are sent back to fund school fees, uniforms, and supplies for our students.", "Kila kazi ya sanaa inayouzwa hapa ina kusudi: asilimia 100 ya mapato hurudishwa kulipia karo, sare na vifaa vya wanafunzi wetu.")}</p>
+   <p class="big">{t("When you buy a piece of art, you’re directly keeping a child in school.", "Unaponunua kazi ya sanaa, unamsaidia mtoto moja kwa moja kubaki shuleni.")}</p>
+   <p class="actions"><a class="btn" data-wa href="https://wa.me/{WA}">{t("Ask about our art on WhatsApp", "Uliza kuhusu sanaa yetu kwa WhatsApp")}</a></p></div>
+ </div>
+</section>
+
 <section class="extra" id="partners-box" hidden><div class="wrap"><h2>{t("Our partners", "Washirika wetu")}</h2><ul class="list" id="partners"></ul></div></section>
 <section class="extra" id="reports" hidden><div class="wrap"><h2>{t("Where your money goes", "Pesa zako zinakwenda wapi")}</h2><ul class="list" id="reportlist"></ul></div></section>
 
@@ -539,10 +605,10 @@ INDEX = f'''<section class="hero" id="home">
   <div class="faq" id="faq"><h2>{t("Questions people ask", "Maswali yanayoulizwa")}</h2><div id="faqlist"></div></div>
   <div class="contact" id="contact"><h2>{t("Send us a message", "Tutumie ujumbe")}</h2>
    <p>{t("Ask about sponsoring a child, planning a visit, or anything else.", "Uliza kuhusu kumdhamini mtoto, kupanga ziara, au jambo lolote.")}</p>
-   <form class="send paper" data-subject="Website message" novalidate>
-    <label>{t("Your name", "Jina lako")}<input name="name" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
-    <label>{t("Phone or email", "Simu au barua pepe")}<input name="contact" required {ph(*EXAMPLE_CONTACT)}></label>
-    <label>{t("Your message", "Ujumbe wako")}<textarea name="message" rows="3" required {ph("e.g. I would like to sponsor a child", "mf. Ningependa kumdhamini mtoto")}></textarea></label>
+   <form class="send paper" data-subject="Website message" novalidate><input class="trap" type="checkbox" name="botcheck" tabindex="-1" autocomplete="off" aria-hidden="true">
+    <label>{t("Your name", "Jina lako")}<input name="name" maxlength="80" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
+    <label>{t("Phone or email", "Simu au barua pepe")}<input name="contact" maxlength="120" required {ph(*EXAMPLE_CONTACT)}></label>
+    <label>{t("Your message", "Ujumbe wako")}<textarea name="message" maxlength="2000" rows="3" required {ph("e.g. I would like to sponsor a child", "mf. Ningependa kumdhamini mtoto")}></textarea></label>
     <button class="btn">{t("Send my message", "Tuma ujumbe wangu")}</button><p class="status" role="status"></p>
    </form></div>
  </div>
@@ -559,7 +625,7 @@ GIVE = f'''<section class="givepage">
   <p class="lead">{t("Fees, a uniform, books, a meal. Choose what you want your gift to do.", "Karo, sare, vitabu, chakula. Chagua unachotaka mchango wako ufanye.")}</p>
   {pic("student", "A young woman in a maroon MASA shirt smiling, holding a book and a MASA bag", "Msichana mwenye fulana ya MASA akitabasamu, ameshika daftari na mfuko", "Holding her new books.", "Ameshika vitabu vyake vipya.", "soft givephoto", True)}
   <p><a data-wa href="https://wa.me/{WA}">{t("Questions about giving? Chat with us on WhatsApp", "Una swali kuhusu kuchangia? Zungumza nasi kwa WhatsApp")}</a></p>
-  <div class="pays light"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="payee" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="payee" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div>
+  <div class="pays light"><a href="tel:+254722755976"><b data-c="mpesa">+254 722 755 976</b><span class="payee" data-c="mpesa_name">Molly Katei</span><span class="pm"><img class="mpesa" src="images/mpesa.png" alt="M-Pesa" width="68" height="35">{t("Payment by M-Pesa", "Malipo kwa M-Pesa")}</span></a><a href="tel:+48794539381"><b data-c="blik">+48 794 539 381</b><span class="payee" data-c="blik_name">Marcella Abudho</span><span class="pm"><img class="blik" src="images/blik.png" alt="BLIK" width="62" height="37">{t("Payment by BLIK", "Malipo kwa BLIK")}</span></a></div><p class="safe">{t("Before you confirm, check that the name on your phone matches the name shown here. MASA will never ask for your PIN.", "Kabla ya kuthibitisha, hakikisha jina kwenye simu yako linalingana na jina lililoonyeshwa hapa. MASA haitakuuliza nambari yako ya siri (PIN) kamwe.")}</p>
  </div>
  <div class="panel">
   <form id="donate" novalidate>
@@ -577,8 +643,8 @@ GIVE = f'''<section class="givepage">
      <p class="paid">{t("M-Pesa and card payments are handled by Paystack.", "Malipo ya M-Pesa na kadi yanashughulikiwa na Paystack.")}</p>
      <p class="note" id="switched" role="status"></p></fieldset>
    <div id="details">
-    <label>{t("Your name", "Jina lako")}<input name="name" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
-    <label>{t("Email for your receipt", "Barua pepe ya risiti")}<input name="email" type="email" autocomplete="email" required {ph(*EXAMPLE_EMAIL)}></label>
+    <label>{t("Your name", "Jina lako")}<input name="name" maxlength="80" autocomplete="name" required {ph(*EXAMPLE_NAME)}></label>
+    <label>{t("Email for your receipt", "Barua pepe ya risiti")}<input name="email" maxlength="120" type="email" autocomplete="email" required {ph(*EXAMPLE_EMAIL)}></label>
    </div>
    <p class="note" id="handoff" hidden>{t("You will finish on our Paystack page, and type your amount and details there.", "Utamalizia kwenye ukurasa wetu wa Paystack, na kuandika kiasi na maelezo yako hapo.")}</p>
    <button class="btn wide" data-givelabel>{t("Continue", "Endelea")}</button>
@@ -641,7 +707,7 @@ for name, (title, body) in PAGES.items():
             continue
         clean = re.sub(r'<svg.*?</svg>|<ol class="ranks">.*?</ol>', " ", chunk, flags=re.S)
         words = re.sub(r"<[^>]+>", " ", clean) + " " + " ".join(re.findall(r'data-(?:sw|pl)="([^"]*)"', clean))
-        if sid and sid.group(1) == "impact":
+        if sid and sid.group(1) == "nyota":
             words += " " + " ".join(str(v) for a in content.get("allstars", []) for k, v in a.items() if k.startswith(("title", "text")))
         index.append({"u": name + (f"#{sid.group(1)}" if sid else ""), "en": head.group(3), "sw": html.unescape(head.group(1)), "pl": html.unescape(head.group(2)),
                       "x": html.unescape(" ".join(words.split())).lower()})
@@ -663,9 +729,20 @@ def into_parts(body):
     return "".join(out), ids
 
 # runs before anything is drawn: the right language and the right part from the first moment
+def guard(script):
+    """The browser refuses any code, frame or connection that is not on this list."""
+    mine = base64.b64encode(hashlib.sha256(script.encode()).digest()).decode()
+    rules = ("default-src 'self'", f"script-src 'self' 'sha256-{mine}' https://js.paystack.co",
+             "style-src 'self' 'unsafe-inline' https://paystack.com https://*.paystack.co",
+             "img-src 'self' data: blob: https://*.goatcounter.com", "media-src 'self' blob:", "font-src 'self'",
+             "connect-src 'self' https://api.web3forms.com https://api.paystack.co", "frame-src https://checkout.paystack.com",
+             "object-src 'none'", "base-uri 'none'", "form-action 'self'")
+    return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">'
+
 FIRST = """(function(d,parts){d.classList.add('js');var l;try{l=localStorage.getItem('lang')}catch(e){}
 if(l!=='en'&&l!=='sw'&&l!=='pl')l=/^pl\\b/i.test(navigator.language||'')?'pl':'en';
 if(l!=='en'){d.lang=l;d.classList.add('wait-lang');setTimeout(function(){d.classList.remove('wait-lang')},4000)}
+document.addEventListener('error',function(e){if(e.target&&/js\\/app\\.js/.test(e.target.src||''))d.classList.remove('js','wait-lang')},true);
 if(parts){d.dataset.tab=parts[location.hash.slice(1)]||'home'}})(document.documentElement,PARTSMAP)"""
 
 for name, (title, body) in PAGES.items():
@@ -677,6 +754,7 @@ for name, (title, body) in PAGES.items():
 <html lang="en">
 <head>
 <meta charset="utf-8">
+{guard(first)}
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{title}</title>
 <meta name="description" content="School fees, uniforms, mentorship and family support for children in rural Kilifi, Kenya.">
@@ -701,7 +779,7 @@ for name, (title, body) in PAGES.items():
 {CONSENT}
 <script type="application/json" id="fallback">{fallback}</script>
 <script src="js/search-index.js" defer></script>
-<script src="js/app.js" defer onerror="document.documentElement.classList.remove('js','wait-lang')"></script>
+<script src="js/app.js" defer></script>
 </body>
 </html>
 ''', encoding="utf-8")

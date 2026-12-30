@@ -13,6 +13,9 @@ Learned from: the MASA mark (leaf, open book, red sweep), the MASA banner (sun o
 - Feedback: every tap changes something visible. Forms say "Sent", "Not sent yet" or "Not sent", never only silence.
 - Phone: its own thumb bar, a pull-up giving panel, swipe to close photos, no tap flash: a soft press instead.
 - Signature: the opening book.
+- All Stars: a night sky on the home page. One gold star per achievement, joined like a constellation; a tap lights it and opens its card. Content comes from the dashboard.
+- With us in Kilifi (Our work): a sandy road that draws itself from stop to stop, each picture or clip in its own shape (arch, taped postcard, leaf corner, a pair of tilted prints).
+- Market day (Join us): a scalloped stall awning in the colours of the cloth in the photo, with a swinging price tag.
 
 ## Chosen on purpose
 

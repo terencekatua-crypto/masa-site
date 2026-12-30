@@ -258,7 +258,7 @@ function photo(g) {
 function render() {
   fill('gallery', 'photos', visible(data.gallery), photo);
   fill('storylist', 'stories', (data.stories || []).filter(s => s.show), s => el('blockquote', { textContent: pick(s, 'quote') }, el('cite', { textContent: s.name + ', ' + pick(s, 'role') })));
-  renderImpact(); renderEvents(); renderMonth(); renderFund();
+  renderImpact(); renderStars(); renderEvents(); renderMonth(); renderFund();
   fill('partners', 'partners-box', visible(data.partners), p => el('li', {}, /^https?:\/\//i.test(p.url || '') ? el('a', { href: p.url, textContent: p.name }) : p.name));
   fill('reportlist', 'reports', visible(data.reports), r => el('li', {}, el('a', { href: r.file, textContent: pick(r, 'title') })));
   const faq = $('#faqlist');
@@ -355,7 +355,7 @@ document.addEventListener('click', e => {
 /* ---------- impact numbers and All Stars ---------- */
 const reduce = () => calm();
 const NUMBERS = [
-  ['students', 'students supported, from PP1 to tertiary level', 'wanafunzi wanaosaidiwa, kuanzia PP1 hadi vyuo', 'wspieranych uczniów i studentów, od zerówki po studia'],
+  ['students', 'students supported, from kindergarten to university', 'wanafunzi wanaosaidiwa, kuanzia chekechea hadi chuo kikuu', 'wspieranych uczniów i studentów, od przedszkola po uniwersytet'],
   ['schools', 'schools', 'shule', 'szkół'],
   ['graduates', 'students who have graduated', 'wanafunzi waliohitimu', 'absolwentów'],
   ['mothers', 'young mothers supported', 'akina mama wachanga wanaosaidiwa', 'wspieranych młodych mam'],
@@ -382,8 +382,7 @@ const counter = new IntersectionObserver(es => es.forEach(e => { if (e.isInterse
 function renderImpact() {
   const sec = $('#impact'); if (!sec) return;
   const rows = visible(data.impact).filter(r => r.year).sort((a, b) => String(a.year).localeCompare(String(b.year)));
-  const stars = visible(data.allstars);
-  const years = [...new Set([...rows.map(r => String(r.year)), ...stars.map(a => String(a.year))])].sort();
+  const years = [...new Set(rows.map(r => String(r.year)))].sort();
   sec.hidden = !years.length;
   if (!years.length) return;
   if (!years.includes(year)) year = years[years.length - 1];
@@ -411,16 +410,116 @@ function renderImpact() {
     const i = el('i'); i.style.setProperty('--v', r.students / top);
     bars.append(el('div', { className: String(r.year) === year ? 'on' : '' }, el('span', { textContent: r.students }), i, el('small', { textContent: r.year })));
   });
-  const mine = stars.filter(a => String(a.year) === year);
-  $('#allstars').hidden = !mine.length;
-  $('#starsTitle').textContent = L(`Our ${year} All Stars`, `Nyota wetu wa ${year}`, `Nasze gwiazdy ${year}`);
-  const list = $('#stars'); list.textContent = '';
-  mine.forEach(a => {
-    const head = el('h4');
-    head.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon] || ICONS.trophy}</svg>`;
-    head.append(el('span', { textContent: pick(a, 'title') }));
-    list.append(el('article', {}, head, el('p', { textContent: pick(a, 'text') })));
+}
+
+/* ---------- All Stars: a night sky, one gold star for each achievement ---------- */
+let starYear = '', starAt = 0;
+const STAR = '<path d="M50 4l13.2 29.6 32.3 3.3-24.2 21.7 6.8 31.8L50 74l-28.1 16.4 6.8-31.8L4.5 36.9l32.3-3.3z"/>';
+const sky = $('#stars');
+function skyLines() {
+  if (!sky || !sky.offsetWidth) return;
+  const svg = $('.lines', sky), box = sky.getBoundingClientRect();
+  svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+  /* measured from the layout, not the screen, so a star that is still arriving does not bend the line */
+  const points = $$('.star', sky).map(b => { const shape = $('.shape', b); return [b.offsetLeft + b.offsetWidth / 2, b.offsetTop + shape.offsetTop + shape.offsetHeight / 2]; });
+  $('path', svg).setAttribute('d', points.map((p, i) => (i ? 'L' : 'M') + p.join(' ')).join(' '));
+}
+function showStar(mine, i, byHand) {
+  starAt = i;
+  $$('.star', sky).forEach((b, n) => { b.setAttribute('aria-pressed', n === i); b.classList.remove('burst'); });
+  const a = mine[i], card = $('#starcard');
+  if (byHand && !calm()) { const b = $$('.star', sky)[i]; void b.offsetWidth; b.classList.add('burst'); }
+  const icon = el('span', { className: 'badge' });
+  icon.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon] || ICONS.trophy}</svg>`;
+  const share = el('button', { type: 'button', className: 'btn pale', textContent: L('Share this good news', 'Sambaza habari hii njema', 'Podziel się dobrą wiadomością') });
+  share.onclick = async () => {
+    const url = new URL('index.html#nyota', location.href).href, text = 'MASA Elimu Kwa Neema: ' + pick(a, 'title') + '. ' + pick(a, 'text');
+    if (navigator.share) { try { await navigator.share({ title: pick(a, 'title'), text, url }); } catch {} return; }
+    if (!await copy(text + ' ' + url, L('Copied. Paste it anywhere to share.', 'Imenakiliwa. Ibandike popote ili kusambaza.', 'Skopiowano. Wklej gdziekolwiek, aby udostępnić.')))
+      window.open('https://wa.me/?text=' + encodeURIComponent(text + ' ' + url), '_blank', 'noopener');
+  };
+  const help = el('a', { className: 'btn', href: 'give.html?for=School%20fees', textContent: L('Help the next star', 'Saidia nyota anayefuata', 'Pomóż kolejnej gwieździe') });
+  const inside = el('div', { className: 'inside' }, icon, el('h3', { textContent: pick(a, 'title') }), el('p', { textContent: pick(a, 'text') }), el('p', { className: 'actions' }, help, share));
+  card.textContent = ''; card.append(inside);
+}
+function renderStars() {
+  const sec = $('#nyota'); if (!sec || !sky) return;
+  const all = visible(data.allstars).filter(a => a.title);
+  sec.hidden = !all.length;
+  if (!all.length) return;
+  const years = [...new Set(all.map(a => String(a.year)))].sort();
+  if (!years.includes(starYear)) { starYear = years[years.length - 1]; starAt = 0; }
+  const pickYear = $('#staryears');
+  pickYear.hidden = years.length < 2; pickYear.textContent = '';
+  years.forEach(y => {
+    const b = el('button', { type: 'button', textContent: y });
+    b.setAttribute('aria-pressed', y === starYear);
+    b.onclick = () => { starYear = y; starAt = 0; renderStars(); $$('#staryears button').find(x => x.textContent === y)?.focus({ preventScroll: true }); };
+    pickYear.append(b);
   });
+  $('#starsTitle').textContent = L(`Our ${starYear} All Stars`, `Nyota wetu wa ${starYear}`, `Nasze gwiazdy ${starYear}`);
+  const mine = all.filter(a => String(a.year) === starYear);
+  $$('.star', sky).forEach(b => b.remove());
+  mine.forEach((a, i) => {
+    const title = pick(a, 'title'), first = /^(\d+)(st|nd|rd|th)?\s+/.exec(a.title);
+    const shown = first ? (lang === 'en' ? first[1] + (first[2] || '') : first[1]) : '';
+    const shape = el('span', { className: 'shape' });
+    shape.innerHTML = `<svg viewBox="0 0 100 94" aria-hidden="true">${STAR}</svg>` + (shown ? '' : `<svg class="in" viewBox="0 0 24 24" aria-hidden="true">${ICONS[a.icon] || ICONS.trophy}</svg>`);
+    if (shown) shape.append(el('b', { textContent: shown }));
+    for (let n = 0; n < 8; n++) { const dot = el('i'); dot.style.setProperty('--n', n); shape.append(dot); }
+    const name = el('span', { className: 'name', textContent: lang === 'en' && first ? title.slice(first[0].length) : title });
+    const b = el('button', { type: 'button', className: 'star' }, shape, name);
+    b.setAttribute('aria-controls', 'starcard');
+    b.setAttribute('aria-label', title);
+    b.style.setProperty('--i', i);
+    b.onclick = e => { showStar(mine, i, true); if (e.detail) b.blur(); };
+    sky.append(b);
+  });
+  showStar(mine, Math.min(starAt, mine.length - 1), false);
+  requestAnimationFrame(skyLines);
+}
+if (sky) {
+  new ResizeObserver(skyLines).observe(sky);
+  /* the stars arrive one after another the first time the sky is seen */
+  if (!calm()) {
+    sky.classList.add('wait');
+    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { o.disconnect(); sky.classList.replace('wait', 'lit'); } }, { threshold: .2 }).observe(sky);
+  }
+}
+
+/* ---------- the road through Kilifi: it draws itself as each stop comes into view ---------- */
+const trip = $('.trip');
+if (trip) {
+  const way = $('.way', trip), stops = $$('.stop', trip);
+  let far = -1;
+  const reach = () => {
+    const bed = $('.bed', way);
+    /* how much of the road lies behind the furthest stop seen */
+    const ys = stops.map(s => s.offsetTop + $('.mark', s).offsetTop);
+    const all = ys[ys.length - 1] - ys[0];
+    bed.style.strokeDashoffset = far < 0 || !all ? 1 : 1 - Math.min(1, (ys[far] - ys[0]) / all);
+  };
+  const lay = () => {
+    if (!trip.offsetWidth) return;
+    const w = trip.offsetWidth, h = trip.offsetHeight, sway = w > 700 ? 52 : 10;
+    way.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const points = stops.map(s => { const m = $('.mark', s); return [s.offsetLeft + m.offsetLeft + m.offsetWidth / 2, s.offsetTop + m.offsetTop + m.offsetHeight / 2]; });
+    const d = points.map(([x, y], i) => {
+      if (!i) return `M${x} ${y}`;
+      const [px, py] = points[i - 1], side = i % 2 ? sway : -sway, third = (y - py) / 3;
+      return `C${px + side} ${py + third} ${x + side} ${y - third} ${x} ${y}`;
+    }).join(' ');
+    $$('path', way).forEach(p => p.setAttribute('d', d));
+    reach();
+  };
+  new ResizeObserver(lay).observe(trip);
+  const seen = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting) return;
+    const i = stops.indexOf(e.target.parentElement);
+    stops.slice(0, i + 1).forEach(s => s.classList.add('seen'));
+    if (i > far) { far = i; reach(); }
+  }), { rootMargin: '0px 0px -30% 0px' });
+  stops.forEach(s => seen.observe($('.mark', s)));
 }
 
 /* ---------- events ---------- */
@@ -531,8 +630,8 @@ if (book) {
   spreads = JSON.parse(book.dataset.pages);
   requestAnimationFrame(bookCaption);
   const [left, right] = $$('.page', book);
-  const set = (page, i) => { const img = $('img', page); img.removeAttribute('srcset'); img.src = source(i); if (page === left) img.alt = L(spreads[i].alt, spreads[i].altSw, spreads[i].altPl); };
-  const face = (side, i, back) => el('div', { className: `page ${side}${back ? ' back' : ''}` }, el('img', { src: source(i), alt: '' }));
+  const set = (page, i) => { const img = $('img', page); img.removeAttribute('srcset'); img.src = source(i); img.style.objectPosition = spreads[i].pos || ''; if (page === left) img.alt = L(spreads[i].alt, spreads[i].altSw, spreads[i].altPl); };
+  const face = (side, i, back) => el('div', { className: `page ${side}${back ? ' back' : ''}` }, el('img', { src: source(i), alt: '', style: `object-position:${spreads[i].pos || ''}` }));
   const leaf = (front, back, from, to, done) => {
     turning = true;
     const f = el('div', { className: 'flip' }, front, back);
@@ -923,7 +1022,7 @@ if (room) {
 }
 
 /* ---------- giving ---------- */
-const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100], PLN: [50, 100, 200, 500], EUR: [10, 25, 50, 100] };
+const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100], PLN: [10, 50, 100, 200], EUR: [10, 25, 50, 100] };
 const money = (cur, n) => (cur === 'KES' ? 'KSh ' : cur + ' ') + Number(n).toLocaleString('en-KE');
 const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
@@ -961,7 +1060,7 @@ function drawAmounts(f, want) {
   const cur = f.elements.cur.value, box = $('[data-amounts]', f);
   box.textContent = '';
   AMOUNTS[cur].forEach((n, i) => box.append(el('label', {},
-    el('input', { type: 'radio', name: 'amount', value: n, checked: want ? n === want : i === 1 }),
+    el('input', { type: 'radio', name: 'amount', value: n, checked: want ? n === want : i === (cur === 'PLN' ? 2 : 1) }),
     el('span', { textContent: money(cur, n) }))));
 }
 function giveLabels() {
@@ -986,7 +1085,7 @@ function giveLabels() {
 giveForms.forEach(f => {
   const q = new URLSearchParams(location.search);
   if (f.id === 'donate') {
-    if (AMOUNTS[q.get('cur')]) f.elements.cur.value = q.get('cur');
+    if (Object.prototype.hasOwnProperty.call(AMOUNTS, q.get('cur'))) f.elements.cur.value = q.get('cur');
     if (q.get('for')) f.elements.for.value = q.get('for');
     if (f.elements.cur.value === 'USD') f.elements.method.value = 'card';
     if (q.get('cur')) f.dataset.picked = '1';
@@ -1107,6 +1206,9 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
   e.preventDefault();
   if (invalid(form)) return;
   const fields = Object.fromEntries(new FormData(form)), s = data.settings, btn = $('button', form);
+  /* a box no person can see: only a junk-mail program fills it in */
+  if (fields.botcheck) { form.reset(); return; }
+  if (Date.now() - (+form.dataset.sentAt || 0) < 30000) { say(form, L('Already sent. Wait a moment before sending again.', 'Imeshatumwa. Subiri kidogo kabla ya kutuma tena.', 'Już wysłano. Poczekaj chwilę przed kolejnym wysłaniem.'), 'ok'); return; }
   const body = Object.entries(fields).map(([k, v]) => k + ': ' + v).join('\n');
   if (!s.web3forms_key) {
     location.href = 'mailto:' + s.email + '?subject=' + encodeURIComponent(form.dataset.subject) + '&body=' + encodeURIComponent(body);
@@ -1119,6 +1221,7 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
     const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify({ access_key: s.web3forms_key, subject: form.dataset.subject, ...fields }) });
     if (!(await r.json()).success) throw new Error();
     form.reset(); $$('label', form).forEach(l => l.classList.remove('ok'));
+    form.dataset.sentAt = Date.now();
     hit('message-sent', true);
     say(form, L('Sent. Thank you, we will be in touch.', 'Imetumwa. Asante, tutawasiliana nawe.'), 'ok');
   } catch {
@@ -1127,6 +1230,36 @@ $$('form.send').forEach(form => form.onsubmit = async e => {
       : L('Not sent: you are offline. Your words are still here. Press the button again when you are back.', 'Haikutumwa: huna mtandao. Maneno yako bado yako hapa. Bonyeza tena ukiunganishwa.'), 'bad', body);
   }
   rest(btn, label);
+});
+
+/* ---------- a long story, read one chapter at a time: tap a number, the button, or swipe ---------- */
+$$('[data-tale]').forEach(tale => {
+  const chapters = $$('.chapter', tale), marks = $$('.trail button', tale);
+  let at = 0;
+  const show = (to, moved) => {
+    const way = to > at ? 'from-right' : 'from-left';
+    at = to; tale.dataset.at = at;
+    chapters.forEach((c, i) => { c.hidden = i !== at; c.classList.remove('from-right', 'from-left'); if (i !== at) $$('video', c).forEach(v => v.pause()); });
+    marks.forEach((m, i) => { m.parentElement.classList.toggle('done', i <= at); if (i === at) m.setAttribute('aria-current', 'step'); else m.removeAttribute('aria-current'); });
+    $$('.turn [data-n]', tale).forEach(n => n.classList.toggle('on', +n.dataset.n === at));
+    if (!moved) return;
+    chapters[at].classList.add(way);
+    /* start the new chapter where it can be read: at the numbers, just under the menu */
+    const trail = $('.trail', tale), roof = ($('header.top')?.getBoundingClientRect().bottom || 0) + 8;
+    if (trail.getBoundingClientRect().top < roof) scrollTo({ top: scrollY + trail.getBoundingClientRect().top - roof, behavior: stillness() ? 'instant' : 'smooth' });
+    $('h4', chapters[at]).focus({ preventScroll: true });
+  };
+  marks.forEach((m, i) => m.onclick = () => { if (i !== at) show(i, true); });
+  $$('[data-turn]', tale).forEach(b => b.onclick = () => show((at + +b.dataset.turn + chapters.length) % chapters.length, true));
+  let x = null, y = 0;
+  const box = $('.chapters', tale);
+  box.addEventListener('touchstart', e => { x = e.target.closest('video,button,a') ? null : e.touches[0].clientX; y = e.touches[0].clientY; }, { passive: true });
+  box.addEventListener('touchend', e => {
+    if (x === null) return;
+    const dx = e.changedTouches[0].clientX - x, dy = e.changedTouches[0].clientY - y, to = at + (dx < 0 ? 1 : -1);
+    if (Math.abs(dx) > 60 && Math.abs(dx) > 2 * Math.abs(dy) && to >= 0 && to < chapters.length) show(to, true);
+  }, { passive: true });
+  show(0);
 });
 
 /* ---------- start ---------- */
