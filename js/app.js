@@ -157,14 +157,10 @@ function arrive() {
   void h.offsetWidth; h.classList.add('arrive');
 }
 
-/* the row of tabs on tablets sits exactly under the header, whatever its height */
-const headHeight = () => root.style.setProperty('--headh', $('header.top').offsetHeight + 'px');
-new ResizeObserver(headHeight).observe($('header.top'));
-
 /* ---------- phone touches ---------- */
 const buzz = () => { if (!calm() && navigator.userActivation?.hasBeenActive !== false) navigator.vibrate?.(12); };
 document.addEventListener('change', e => e.target.matches('input[type=radio]') && buzz());
-document.addEventListener('click', e => e.target.closest('[data-turn], .switch button, .tabs a') && buzz());
+document.addEventListener('click', e => e.target.closest('[data-turn], .switch button, #menu a') && buzz());
 /* pull the giving panel down to close it */
 const quick = $('#quick');
 let pull = null;
@@ -816,11 +812,9 @@ function pickCounty(name) {
   if (!county) return;
   holdView(counties.get(county).path);
   /* scroll until the whole card can be read, without pushing its top under the header */
-  const card = $('#ccard').getBoundingClientRect(), tabs = $('.tabs').getBoundingClientRect();
-  const low = tabs.height && tabs.top > innerHeight / 2;
-  const floor = low ? tabs.top : innerHeight;
-  const roof = Math.max($('header.top').getBoundingClientRect().bottom, !low && tabs.height ? tabs.bottom : 0);
-  const move = Math.min(card.top + $('#ccard').scrollHeight + 14 - floor, card.top - roof - 8);
+  const card = $('#ccard').getBoundingClientRect();
+  const roof = $('header.top').getBoundingClientRect().bottom;
+  const move = Math.min(card.top + $('#ccard').scrollHeight + 14 - innerHeight, card.top - roof - 8);
   if (move > 0) scrollBy({ top: move, behavior: calm() ? 'instant' : 'smooth' });
 }
 const barHint = () => L('Point at or tap a bar to name the county.', 'Gusa mstari kuona jina la kaunti.', 'Wskaż lub dotknij słupek, aby zobaczyć nazwę hrabstwa.');

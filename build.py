@@ -91,7 +91,6 @@ ICON_ACCESS = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="4
 def header():
     links = "".join(f'<a href="index.html#{at}" data-tablink="{k}">{t(a, b)}</a>' for k, at, a, b, _ in TABS)
     links += "".join(f'<a class="more" href="{u}">{t(a, b)}</a>' for u, a, b in MORE)
-    bar = "".join(f'<a href="index.html#{at}" data-tablink="{k}"><svg viewBox="0 0 24 24" aria-hidden="true">{d}</svg>{t(a, b)}</a>' for k, at, a, b, d in TABS)
     return f'''<a class="skip" href="#main">{t("Skip to content", "Ruka hadi maudhui")}</a>
 <header class="top">
  <a class="brand" href="index.html"><img src="images/logo-mark.svg" alt="MASA home" data-alt-sw="Mwanzo wa MASA" data-alt-pl="{html.escape(pl('MASA home'))}" width="58" height="40"><span><b>MASA</b><small>Elimu Kwa Neema</small></span></a>
@@ -111,8 +110,7 @@ def header():
   <a class="btn give-top" href="give.html">{t("Donate", "Changia")}</a>
   <button class="icon burger" id="burger" {aria("Menu", "Menyu")} aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg></button>
  </div>
-</header>
-<nav class="tabs" {aria("Parts of this website", "Sehemu za tovuti")}>{bar}</nav>'''
+</header>'''
 
 FOOTER = f'''<footer>
  <blockquote>{t("Learn to do right; seek justice. Defend the oppressed. Take up the cause of the fatherless; plead the case of the widow.", "Jifunzeni kutenda mema; takeni hukumu na haki; wasaidieni walioonewa; mpatieni yatima haki yake; mteteeni mjane.")}<cite>{t("Isaiah 1:17", "Isaya 1:17")}</cite></blockquote>
