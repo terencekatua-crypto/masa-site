@@ -755,12 +755,23 @@ document.addEventListener('click', e => {
   };
 });
 
-/* ---------- photos: a soft tint until each one arrives ---------- */
-$$('img[src^="photos/"]').forEach(i => {
-  if (i.complete && i.naturalWidth) return;
-  i.classList.add('loading');
-  const done = () => i.classList.remove('loading');
-  i.addEventListener('load', done); i.addEventListener('error', done);
+/* ---------- photos and videos: a shimmering stand-in holds each place until it arrives ---------- */
+function hold(i) {
+  if (i.dataset.held || (i.complete && i.naturalWidth) || i.getAttribute('src')?.startsWith('data:')) return;
+  i.dataset.held = '1'; i.classList.add('loading');
+  const done = e => { i.classList.remove('loading'); delete i.dataset.held; if (e.type === 'load') i.classList.add('arrived'); };
+  i.addEventListener('load', done, { once: true }); i.addEventListener('error', done, { once: true });
+}
+$$('img[src^="photos/"]').forEach(hold);
+/* photos added later (news, the story of the month, the photo book) get the same */
+new MutationObserver(list => list.forEach(m => m.addedNodes.forEach(n => {
+  if (n.nodeType === 1) (n.matches('img') ? [n] : $$('img', n)).forEach(hold);
+}))).observe(document.body, { childList: true, subtree: true });
+/* a video's still picture: the browser gives no sign when it lands, so watch the same file */
+$$('video[poster]').forEach(v => {
+  const still = new Image(), done = () => v.classList.remove('loading');
+  still.onload = still.onerror = done; still.src = v.getAttribute('poster');
+  if (!still.complete) v.classList.add('loading');
 });
 /* once the first screen is in, quietly get the first two photos of the other parts */
 addEventListener('load', () => setTimeout(() => {
@@ -1010,7 +1021,8 @@ if (room) {
 }
 
 /* ---------- giving ---------- */
-const AMOUNTS = { KES: [500, 1000, 2500, 5000], USD: [10, 25, 50, 100], PLN: [10, 50, 100, 200] };
+const AMOUNTS = { KES: [50, 100, 200, 500, 1000], USD: [5, 10, 25, 50], PLN: [20, 50, 100, 200] };
+const FIRST = { KES: 3, USD: 2, PLN: 2 };   /* which one starts picked */
 const money = (cur, n) => (cur === 'KES' ? 'KSh ' : cur + ' ') + Number(n).toLocaleString('en-KE');
 const giveForms = $$('.strip, #donate');
 const chosen = f => ({ cur: f.elements.cur.value, amount: Number(f.elements.other.value || f.elements.amount?.value || 0) });
@@ -1050,7 +1062,7 @@ function drawAmounts(f, want) {
   const cur = f.elements.cur.value, box = $('[data-amounts]', f);
   box.textContent = '';
   AMOUNTS[cur].forEach((n, i) => box.append(el('label', {},
-    el('input', { type: 'radio', name: 'amount', value: n, checked: want ? n === want : i === (cur === 'PLN' ? 2 : 1) }),
+    el('input', { type: 'radio', name: 'amount', value: n, checked: want ? n === want : i === FIRST[cur] }),
     el('span', { textContent: money(cur, n) }))));
 }
 /* small moves that answer a touch: start an animation again from the beginning */
@@ -1082,8 +1094,16 @@ function giveLabels() {
     slide($('#mpesanext'), m === 'popup' && method(f) === 'mpesa');
     slide($('#closed'), !(m !== 'closed' || (data.settings.giving_open && abroad(f))));
     slide($('#abroad'), !(!(data.settings.giving_open && abroad(f))));
+    /* PLN goes by BLIK from the giver's own bank app: nothing to send from here */
+    const blik = cur === 'PLN';
+    slide($('#blikbox'), blik);
+    $('[data-blikamount]').textContent = money('PLN', amount > 0 ? amount : AMOUNTS.PLN[FIRST.PLN]);
+    b.hidden = blik;
+    if (blik) { slide($('#abroad'), false); slide($('#closed'), false); }
+    const who = (blik && data.settings.whatsapp_pln) || data.settings.whatsapp;
+    if (who) $('#waq').href = 'https://wa.me/' + String(who).replace(/\D/g, '');
     const mail = $('#bymail');
-    mail.hidden = m !== 'closed' || !amount;
+    mail.hidden = blik || m !== 'closed' || !amount;
     mail.href = 'mailto:' + data.settings.email + '?subject=' + encodeURIComponent('I would like to give') + '&body=' + encodeURIComponent(wish(cur, amount, f.elements.for.value, method(f)));
     if (m === 'page') b.textContent = L('Continue to Paystack', 'Endelea hadi Paystack');
     else if (!(amount > 0)) b.textContent = L('Choose an amount', 'Chagua kiasi');
@@ -1103,7 +1123,7 @@ giveForms.forEach(f => {
   drawAmounts(f, amt);
   if (amt && !AMOUNTS[f.elements.cur.value].includes(amt)) { f.elements.other.value = amt; $$('[name=amount]', f).forEach(r => r.checked = false); }
   f.addEventListener('input', e => {
-    if (e.target.name === 'cur') { f.dataset.picked = '1'; f.elements.other.value = ''; drawAmounts(f); match(f, 'cur'); }
+    if (e.target.name === 'cur') { f.dataset.picked = '1'; f.elements.other.value = ''; drawAmounts(f); match(f, 'cur'); if (f.id === 'donate') say(f, ''); }
     if (e.target.name === 'method') match(f, 'method');
     if (e.target.name === 'amount') f.elements.other.value = '';
     if (e.target.name === 'other' && e.target.value) $$('[name=amount]', f).forEach(r => r.checked = false);
@@ -1131,7 +1151,8 @@ function onward(next) {
   const f = $('#donate');
   if (!f) return;
   const set = n => f.elements[n][0].closest('fieldset');
-  const afterHow = () => [$('#mpesanext'), $('#details'), $('[data-givelabel]', f)].find(shownPart);
+  const afterHow = () => [$('#blikbox'), $('#mpesanext'), $('#details'), $('[data-givelabel]', f)].find(shownPart);
+  const purpose = () => shownPart(set('for')) ? set('for') : $('.how', f);   /* BLIK has no "use my gift for" */
   let timer, downAt = 0;
   const go = (find, wait = 280) => { clearTimeout(timer); timer = setTimeout(() => onward(find()), wait); };
   document.addEventListener('pointerdown', () => downAt = Date.now(), true);
@@ -1139,11 +1160,11 @@ function onward(next) {
     const box = e.detail && e.target.closest('fieldset');   /* detail is 0 when a key made the click */
     if (!box || !e.target.closest('label')) return;
     if (box.classList.contains('cur')) go(() => $('.amounts', f));
-    else if (box.classList.contains('amounts')) go(() => set('for'));
+    else if (box.classList.contains('amounts')) go(purpose);
     else if (box.classList.contains('how')) go(afterHow, 340);
     else go(() => $('.how', f));
   });
-  const after = { other: () => set('for'), email: () => $('[data-givelabel]', f) };
+  const after = { other: purpose, email: () => $('[data-givelabel]', f) };
   f.addEventListener('keydown', e => {
     if (e.key !== 'Enter') return;
     if (e.target.name === 'other') { e.preventDefault(); e.target.blur(); go(after.other, 60); }
@@ -1226,9 +1247,20 @@ $$('[data-pick]').forEach(b => b.onclick = () => {
 function showPick() { const v = $('#donate')?.elements.for.value; $$('[data-pick]').forEach(b => b.setAttribute('aria-pressed', b.dataset.pick === v)); }
 $('#donate')?.addEventListener('input', showPick); showPick();
 const donate = $('#donate');
+$('#copyblik')?.addEventListener('click', async e => {
+  const b = e.currentTarget, shown = $('[data-c="blik"]').textContent.trim();
+  const number = shown.replace(/^\+48/, '').replace(/\s/g, '');   /* Polish bank apps take the nine digits */
+  try {
+    await navigator.clipboard.writeText(number);
+    say(donate, L('Number copied. Paste it in your bank app.', 'Nambari imenakiliwa. Ibandike kwenye programu ya benki.', 'Numer skopiowany. Wklej go w aplikacji banku.'), 'ok');
+  } catch {
+    say(donate, L('Copy this number: ', 'Nakili nambari hii: ', 'Skopiuj ten numer: ') + number, 'wait');
+  }
+});
 if (donate) donate.onsubmit = async e => {
   e.preventDefault();
   const s = data.settings, { cur, amount } = chosen(donate), f = donate.elements, m = mode(donate);
+  if (cur === 'PLN') return;
   if (m === 'page') { location.href = cur === 'KES' ? s.paystack_page_kes : s.paystack_page_usd; return; }
   if (!(amount >= 1)) { say(donate, L('Choose or type an amount.', 'Chagua au andika kiasi.'), 'bad'); f.other.focus(); return; }
   if (m === 'closed') {

@@ -873,8 +873,13 @@ footer a[data-social],footer a[data-wa]{display:inline-flex;align-items:center;g
 html.js[data-tab=about] :is(#about,#kilifi){padding-top:clamp(36px,9vw,75px)}
 header.top a.brand{min-height:44px}
 
-/* a soft tint while a photo is on its way */
-img.loading{background:linear-gradient(100deg,#eedfe2 35%,#fbf3f4 50%,#eedfe2 65%) 0 0/250% 100%;animation:shine 1.3s linear infinite}
+/* a shimmering stand-in while a photo or video is on its way, then it fades in */
+img.loading,.film video.loading{color:transparent;background:linear-gradient(100deg,#e6d3d7 35%,#fbf4f5 50%,#e6d3d7 65%) 0 0/250% 100%;animation:shine 1.3s linear infinite}
+img.arrived{animation:arrive .45s ease}
+@keyframes arrive{from{opacity:.01}}
+.zoom>img:not([width]){width:100%;aspect-ratio:4/3;object-fit:cover}
+@media (prefers-reduced-motion:reduce){img.loading,.film video.loading,img.arrived{animation:none}}
+html.still img.loading,html.still .film video.loading,html.still img.arrived{animation:none}
 @keyframes shine{to{background-position:-250% 0}}
 /* an empty box has no tick to make room for, so the whole example fits on the smallest phones */
 input:not([type=radio]):not([type=checkbox]):placeholder-shown{padding-right:12px}
@@ -1034,3 +1039,12 @@ html.calm .chapter{animation:none!important}
 @keyframes cuebtn{30%{scale:1.04}60%{scale:.99}}
 .mpesanext{margin:0 0 16px}
 html.still #donate .cue,html.still #donate .cue>*{animation:none}
+
+/* BLIK: the number, a button to copy it, and where to ask */
+#donate[data-cur=PLN] fieldset:has([name=for]),#donate [data-givelabel][hidden]{display:none}
+#copyblik{margin-top:14px}
+/* five amounts sit evenly */
+.amounts [data-amounts] label{flex:1 1 auto}.amounts label>span{min-width:0;padding-inline:8px}
+@media (max-width:520px){.amounts [data-amounts]:has(>label:nth-child(4):last-child)>label{flex:1 1 40%}}
+.queries{margin:14px 0 0;text-align:center}
+.queries a{display:inline-block;padding:10px 4px;font-weight:700}
