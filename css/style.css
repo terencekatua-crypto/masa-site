@@ -1048,3 +1048,9 @@ html.still #donate .cue,html.still #donate .cue>*{animation:none}
 @media (max-width:520px){.amounts [data-amounts]:has(>label:nth-child(4):last-child)>label{flex:1 1 40%}}
 .queries{margin:14px 0 0;text-align:center}
 .queries a{display:inline-block;padding:10px 4px;font-weight:700}
+
+/* quick giving bar: the label stays on one line, and a button that drops down sits at the end */
+.strip .other{white-space:nowrap;min-width:min-content}
+@media (min-width:821px){#strip .btn{margin-left:auto}}
+/* the MASA mark on the giving cover rides the photo's lower edge, clear of faces */
+.cover .seal{position:relative;top:auto;right:auto;display:block;box-sizing:content-box;margin:-38px 16px -14px auto;width:56px;height:auto}
